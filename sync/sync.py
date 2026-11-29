@@ -22,6 +22,11 @@ TMDB_KEY = os.environ.get("TMDB_API_KEY", "")
 UA = {"User-Agent": "what-should-i-watch-sync/1.0 (+github.com/catchymangos/what-should-i-watch)"}
 REGION = "CA"
 CRIME, MYSTERY = 80, 9648
+# animation, kids, sci-fi & fantasy, reality, documentary, soap, talk, news; and film sci-fi/fantasy/family/animation
+OFF_GENRES = {16, 10762, 10765, 10764, 99, 10766, 10767, 10763, 878, 14, 10751}
+MAKER_JOBS = {"Writer", "Screenplay", "Teleplay", "Story", "Novel", "Creator", "Showrunner", "Director", "Characters"}
+DETECTIVE_RX = re.compile(r"detective|police|investigat|murder|inspector|killer|cold case|missing|disappear|crime|forensic|"
+                          r"whodunit|mystery|homicide|sergeant|\bdci\b|\bdi\b|sleuth|corrupt|killing", re.I)
 log = []
 
 
@@ -386,11 +391,15 @@ def main():
             is_cast = p in a["cast"]
             for x in (cr.get("cast") if is_cast else cr.get("crew")) or []:
                 g = set(x.get("genre_ids") or [])
-                if not g & {CRIME, MYSTERY} or x.get("media_type") not in ("tv", "movie"):
+                if not g & {CRIME, MYSTERY} or g & OFF_GENRES or x.get("media_type") not in ("tv", "movie"):
                     continue
                 if x.get("media_type") == "tv" and is_cast and (x.get("episode_count") or 99) < 3:
                     continue  # guest spots are not a real link
-                add(x["media_type"], x["id"], {"type": "credit", "label": "Same actor" if is_cast else f"Same {p['job'].lower()}",
+                if not is_cast and x.get("job") not in MAKER_JOBS:
+                    continue  # producers and crew are not a real link
+                label = "Same actor" if is_cast else "Same director" if x["job"] == "Director" else \
+                        "Same creator" if x["job"] in ("Creator", "Showrunner") else "Same writer"
+                add(x["media_type"], x["id"], {"type": "credit", "label": label,
                                                "person": p["name"], "from": a["title"], "from_key": a["key"]})
         for r in (meta(a["mt"], a["tmdb_id"]).get("recs") or [])[:8]:
             add(r["mt"], r["id"], {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"]})
@@ -412,8 +421,14 @@ def main():
         m = meta(mt, tid)
         if not m.get("title") or m["title"].lower() in also_seen:
             continue
-        if mt == "tv" and not set(m.get("genres") or []) & {CRIME, MYSTERY} and (mt, tid) not in wl_keys:
-            continue
+        genres = set(m.get("genres") or [])
+        if (mt, tid) not in wl_keys and (mt, tid) not in seed_by_key:
+            if not genres & {CRIME, MYSTERY} or genres & OFF_GENRES:
+                continue
+            if not DETECTIVE_RX.search(" ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")):
+                continue  # crime-tagged but not about solving anything
+            if mt == "tv" and (m.get("episodes") or 0) < 2:
+                continue  # single specials
         c = card(mt, tid, m)
         s = seed_by_key.get((mt, tid), {})
         c.update(links=links[:6], logline=s.get("logline"), why=s.get("why"), caveat=s.get("caveat"),
@@ -443,6 +458,9 @@ def main():
     # well-known: explicit canon list, or very high IMDb vote counts
     for c in pool:
         v = c.get("imdb_votes") or 0
+        if not v:  # no IMDb match: estimate from TMDB vote count (roughly 1 TMDB vote per 40 IMDb votes)
+            v = (c.get("tmdb_votes") or 0) * 40
+            c["votes_estimated"] = True
         c["fame"] = "canon" if c["title"] in canon or v > 60000 else "known" if v > 20000 else "gem" if v < 8000 else "under-seen"
 
     # fit against taste profile
@@ -459,7 +477,9 @@ def main():
         c["anchor"] = best[0] if best else None
         c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
                           + min(len(c["links"]), 4) - (6 if c["fame"] == "canon" else 0)
-                          - (3 if c["source"] == "watchlist" else 0), 2)
+                          - (3 if c["source"] == "watchlist" else 0)
+                          + {"gem": 3, "under-seen": 1.5, "known": -2}.get(c["fame"], 0)  # lesser-known first
+                          - (4 if 35 in c["genres"] and MYSTERY not in c["genres"] else 0), 2)
     pool.sort(key=lambda c: -c["rank"])
 
     fav = [c["score"] for c in anchors[:15] if c.get("score")]
