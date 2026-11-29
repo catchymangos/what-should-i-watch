@@ -1,0 +1,1883 @@
+[
+ {
+  "title": "The Victim",
+  "mt": "tv",
+  "tmdb_id": 88129,
+  "imdb_id": "tt8178650",
+  "logline": "Edinburgh: a grieving mother is accused of inciting an attack on the man she believes murdered her son \u2014 and the show refuses to tell you whose side you're on.",
+  "why": [
+   "The victim and the accused trade places: the accused carries as much weight as anyone investigating \u2014 the criminal's-gravity thread with the detective nearly removed.",
+   "Scottish law, no genius detective, and a courtroom that can't settle the moral question the show actually asks."
+  ],
+  "caveat": null,
+  "fameNote": "A BBC One four-parter that played well in Scotland and barely travelled. It appears on no anglophone best-of lists; almost nobody outside the UK has heard of it.",
+  "anchor": {
+   "from": "Deadwater Fell",
+   "meta": "4 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "Scottish and parent-centred \u2014 the accused is the centre of the story, not the case against her."
+  },
+  "score": {
+   "blend": 77.4,
+   "imdb": 7.6,
+   "votes": 8701,
+   "tmdb": 71.9,
+   "rt": 92,
+   "mc": null,
+   "trakt": 75,
+   "lb": 72
+  },
+  "watch": "BritBox",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Kettering Incident",
+  "mt": "tv",
+  "tmdb_id": 63840,
+  "imdb_id": "tt4228802",
+  "logline": "A doctor returns to the Tasmanian town where a girl vanished fifteen years ago \u2014 and another girl disappears the same way, under the same strange lights.",
+  "why": [
+   "Place does the haunting: the town and the forest feel complicit, the Red King / Midnight Sun register pushed into gothic.",
+   "The returning doctor is a suspect in the town's eyes \u2014 the investigated person is the centre, not the investigator."
+  ],
+  "caveat": "Ends unresolved \u2014 the mystery outlives the show, and that frustrates some viewers. Better to know before you start.",
+  "fameNote": "Foxtel's first Australian drama, in the same Tasmanian-gothic register as The Gloaming (now watched). Elizabeth Debicki carries it, and it still never crossed over internationally.",
+  "anchor": {
+   "from": "Scrublands",
+   "meta": "7 eps \u00b7 also Mystery Road (film)",
+   "type": "thread",
+   "label": "Thread",
+   "text": "an Australian disappearance where the place itself is complicit \u2014 the town, the forest, the old sin."
+  },
+  "score": {
+   "blend": 65.7,
+   "imdb": 6.6,
+   "votes": 4503,
+   "tmdb": 64,
+   "rt": 67,
+   "mc": null,
+   "trakt": 65,
+   "lb": 68
+  },
+  "watch": "Hoopla, Tubi (free)",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Code",
+  "mt": "tv",
+  "tmdb_id": 61496,
+  "imdb_id": "tt3914672",
+  "logline": "Canberra: a journalist and his hacker brother pull at a hit-and-run cover-up and find the state itself on the other end of the thread.",
+  "why": [
+   "The case is the system, not a killer: ordinary people up against a conspiracy that can actually hurt them, outmatched rather than brilliant.",
+   "The brothers' loyalty is the moral engine \u2014 people over plot mechanics, inside a properly worked thriller."
+  ],
+  "caveat": null,
+  "fameNote": "An acclaimed ABC Australia political thriller that North America essentially never saw \u2014 no streaming push, no list presence, nothing.",
+  "anchor": {
+   "from": "Mystery Road",
+   "meta": "the film \u00b7 watched",
+   "type": "credit",
+   "label": "Same actor",
+   "text": "Aaron Pedersen is Jay Swan in the film; here he's Malcolm Coover, caught up in a Canberra cover-up."
+  },
+  "score": {
+   "blend": 72.3,
+   "imdb": 7.4,
+   "votes": 4652,
+   "tmdb": 71,
+   "rt": null,
+   "mc": null,
+   "trakt": 68,
+   "lb": null
+  },
+  "watch": "Hoopla (free with a library card)",
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "A Confession",
+  "mt": "tv",
+  "tmdb_id": 93168,
+  "imdb_id": "tt9131050",
+  "logline": "The true story of DS Steve Fulcher, who caught a killer by breaking the rules that protect suspects \u2014 and nearly lost the case, and his career, doing it.",
+  "why": [
+   "The detective's compromise is the drama: procedure followed honestly would have freed a murderer, and the show makes you sit in that.",
+   "The killer is given real, chilling presence rather than puzzle-box treatment \u2014 gravity on the criminal's side, consequences on the detective's."
+  ],
+  "caveat": null,
+  "fameNote": "An ITV true-crime drama with Martin Freeman that reviewed strongly and then vanished from the conversation entirely. Not a list title anywhere.",
+  "anchor": {
+   "from": "The Pembrokeshire Murders",
+   "meta": "2 eps \u00b7 also Love & Death, 7 eps",
+   "type": "thread",
+   "label": "Thread",
+   "text": "ITV true crime \u2014 a real case, and the detective's methods, not just the killer, under scrutiny."
+  },
+  "score": {
+   "blend": 77,
+   "imdb": 7.6,
+   "votes": 13082,
+   "tmdb": 70.3,
+   "rt": 93,
+   "mc": null,
+   "trakt": 72.5,
+   "lb": 73
+  },
+  "watch": "BritBox",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Nest",
+  "mt": "tv",
+  "tmdb_id": 100762,
+  "imdb_id": "tt9059820",
+  "logline": "A wealthy Glasgow couple, desperate for a child, make a surrogacy pact with a troubled teenager \u2014 who turns out to hold all the leverage, and all the secrets.",
+  "why": [
+   "The power runs the wrong way: the teenage surrogate is the one with gravity, and class runs through every scene \u2014 money buying, poverty holding the cards.",
+   "No detective, no case of the week \u2014 the suspicion is domestic, and everyone in the house is compromised."
+  ],
+  "caveat": null,
+  "fameNote": "A BBC One five-parter that aired in 2020 and was promptly forgotten by everyone except the people who saw it. No list presence at all.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "credit",
+   "label": "Same actor",
+   "text": "Martin Compston is DS Arnott there; here he's the expectant father in a Glasgow surrogacy pact \u2014 same face, opposite side of the story."
+  },
+  "score": {
+   "blend": 72.8,
+   "imdb": 7.1,
+   "votes": 5017,
+   "tmdb": 68,
+   "rt": 93,
+   "mc": 68,
+   "trakt": 67,
+   "lb": 68
+  },
+  "watch": "Acorn TV, AMC+, Hoopla",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Bay",
+  "mt": "tv",
+  "tmdb_id": 87773,
+  "imdb_id": "tt8425404",
+  "logline": "Morecambe Bay: a family-liaison detective whose own family is entangled in the case from episode one \u2014 coastal cases, worked a season at a time.",
+  "why": [
+   "The neat-procedural thread at full length: case-of-the-season, a working detective who is compromised rather than clever (the lead changes across the run \u2014 Morven Christie, then Marsha Thomason).",
+   "The detective's family entanglement means the people on the other side of the tape are never just evidence."
+  ],
+  "caveat": null,
+  "fameNote": "A long-running ITV fixture in the UK that North American lists somehow never picked up \u2014 five seasons deep and still effectively invisible over here.",
+  "anchor": {
+   "from": "Deadwater Fell",
+   "meta": "4 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the family liaison officer personally tied to the case \u2014 the family at the centre, not the puzzle."
+  },
+  "score": {
+   "blend": 69.7,
+   "imdb": 7.2,
+   "votes": 14446,
+   "tmdb": 65,
+   "rt": null,
+   "mc": 68,
+   "trakt": 71.5,
+   "lb": null
+  },
+  "watch": "BritBox",
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Sister",
+  "mt": "tv",
+  "tmdb_id": 112159,
+  "imdb_id": "tt10642480",
+  "logline": "No detective at all: an ordinary man whose buried secret \u2014 a death, years ago \u2014 walks back into his life in the shape of Bertie Carvel. Written by Neil Cross, from his own novel.",
+  "why": [
+   "The man with the secret has all the gravity \u2014 the purest form of your first thread, with the law barely in the room.",
+   "Four episodes, one bad decision compounding: a taste-length commitment with a closed shape."
+  ],
+  "caveat": "Reviews are mixed \u2014 the hook is the premise, not flawless execution. Worth knowing before you commit an evening.",
+  "fameNote": "A four-part ITV thriller that came and went in a fortnight. Neil Cross's name is the only famous thing about it, and it isn't on any list.",
+  "anchor": {
+   "from": "Deadwater Fell",
+   "meta": "4 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "an ordinary man hiding a dark secret while the past closes in \u2014 no detective to hide behind."
+  },
+  "score": {
+   "blend": 60.4,
+   "imdb": 5.9,
+   "votes": 3474,
+   "tmdb": 61,
+   "rt": 61,
+   "mc": 62,
+   "trakt": 60,
+   "lb": 64
+  },
+  "watch": "Hoopla, Tubi (free)",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Drowning",
+  "mt": "tv",
+  "tmdb_id": 117946,
+  "imdb_id": "tt11818430",
+  "logline": "Nine years after her son drowned \u2014 no body ever found \u2014 a mother sees a boy she is certain is him, and starts following him home.",
+  "why": [
+   "The victim as the unreliable centre: the whole show is whether she's right or unravelling, and there's no detective hero to settle it for you.",
+   "Grief doing the work that procedure does elsewhere \u2014 interiority first, answers last."
+  ],
+  "caveat": null,
+  "fameNote": "A Channel 5 thriller with Jill Halfpenny that did strong numbers at home and exported almost nowhere. Unknown in North America.",
+  "anchor": {
+   "from": "Deadwater Fell",
+   "meta": "4 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "parent-centred, the child at the centre, the family under suspicion \u2014 grief where procedure would usually be."
+  },
+  "score": {
+   "blend": 62.6,
+   "imdb": 5.6,
+   "votes": 2915,
+   "tmdb": 58,
+   "rt": 80,
+   "mc": 73,
+   "trakt": 62,
+   "lb": null
+  },
+  "watch": "AMC+, Acorn TV",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Gold",
+  "mt": "tv",
+  "tmdb_id": 218351,
+  "imdb_id": "tt14063678",
+  "logline": "The 1983 Brink's-Mat robbery \u2014 \u00a326 million in gold bullion \u2014 told from the criminals' side: the robbers, the launderers, the fences, and the decade the money spent moving.",
+  "why": [
+   "The purest criminal's-gravity pick in the set: the robbers, launderers and fences are the story; the police are the steady counterweight, not the heroes.",
+   "Two seasons that follow the money rather than the manhunt \u2014 the crime as an economy, with its own codes and casualties. And it's free."
+  ],
+  "caveat": null,
+  "fameNote": "A BBC hit that North America has barely noticed, sitting free on CBC Gem. Of everything in this pool, it's the one whose obscurity here is hardest to explain.",
+  "anchor": {
+   "from": "Slow Horses",
+   "meta": "7 eps watched",
+   "type": "credit",
+   "label": "Same actor",
+   "text": "Jack Lowden is River Cartwright there; here he plays Kenneth Noye, the criminal \u2014 the flip is the point."
+  },
+  "score": {
+   "blend": 77,
+   "imdb": 7.4,
+   "votes": 10810,
+   "tmdb": 73,
+   "rt": 96,
+   "mc": 75.5,
+   "trakt": 72,
+   "lb": 74
+  },
+  "watch": "CBC Gem (free)",
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Long Shadow",
+  "mt": "tv",
+  "tmdb_id": 231811,
+  "imdb_id": "tt13323596",
+  "logline": "The Yorkshire Ripper hunt told from the victims and their families \u2014 five years of police failure, misogyny and missed chances, with the killer kept at the edge of the frame.",
+  "why": [
+   "The anti-genius-detective pick outright: David Morrissey's DCS Oldfield is fallible, the police fail repeatedly, and the show's weight sits with the women the investigation failed.",
+   "The criminal is deliberately denied gravity-as-glamour \u2014 presence without centre stage, which is its own answer to your thread."
+  ],
+  "caveat": null,
+  "fameNote": "An ITV series that was acclaimed on broadcast in 2023 and then almost never mentioned again. It is not the Ripper show people cite; it's the one they missed.",
+  "anchor": {
+   "from": "Sherwood",
+   "meta": "4 eps \u00b7 also Line of Duty",
+   "type": "credit",
+   "label": "Same actor & director",
+   "text": "David Morrissey leads both (DCS St Clair there, DCS Oldfield here) and Lewis Arnold directed both \u2014 and Daniel Mays, Line of Duty's Danny Waldron, is in the hunt."
+  },
+  "score": {
+   "blend": 77.5,
+   "imdb": 7.7,
+   "votes": 11544,
+   "tmdb": 75,
+   "rt": 87,
+   "mc": 76,
+   "trakt": 73,
+   "lb": 76
+  },
+  "watch": "AMC+, Hoopla",
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "River",
+  "mt": "tv",
+  "tmdb_id": 64158,
+  "imdb_id": "tt4258440",
+  "logline": "DI John River sees and talks with the dead \u2014 including his murdered partner, who walks beside him through the case. Stellan Skarsg\u00e5rd, quietly devastating.",
+  "why": [
+   "The detective is haunted, not brilliant \u2014 his gift is presented as damage, and the show's weight is grief, not deduction.",
+   "Six episodes, closed: the haunted-investigator thread at taste length, with Nicola Walker as the partner he can't let go."
+  ],
+  "caveat": null,
+  "fameNote": "A single BBC series from Abi Morgan that critics praised and audiences largely missed. It never became a reference point; it stayed a word-of-mouth one.",
+  "anchor": {
+   "from": "Waking the Dead",
+   "meta": "90 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the detective who can't let the dead go \u2014 River takes it literally: his murdered partner walks beside him."
+  },
+  "score": {
+   "blend": 81,
+   "imdb": 7.9,
+   "votes": 30831,
+   "tmdb": 74.1,
+   "rt": 100,
+   "mc": null,
+   "trakt": 76,
+   "lb": 78
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "No Offence",
+  "mt": "tv",
+  "tmdb_id": 62620,
+  "imdb_id": "tt3922704",
+  "logline": "A Manchester Friday-night murder squad led by a DI who swears like a docker and reads people like files \u2014 Paul Abbott's procedural, equal parts case work and gallows humour.",
+  "why": [
+   "Neat procedural bones \u2014 a serial case per series, properly worked \u2014 with dialogue that has actual wit instead of banter-by-numbers.",
+   "The squad is the character study: flawed, funny, loyal people whose private messes inform the work without replacing it."
+  ],
+  "caveat": null,
+  "fameNote": "From the creator of Shameless, and it shares that show's overshadowing problem: acclaimed at home, close to invisible abroad.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the cop shop as a living place \u2014 the workplace grind and gallows humour, no genius detective."
+  },
+  "score": {
+   "blend": 77.7,
+   "imdb": 8,
+   "votes": 7890,
+   "tmdb": 74.6,
+   "rt": null,
+   "mc": null,
+   "trakt": 75,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Hinterland",
+  "mt": "tv",
+  "tmdb_id": 60605,
+  "imdb_id": "tt2575968",
+  "logline": "DCI Tom Mathias, exiled from London to Aberystwyth, works murders along the Ceredigion coast \u2014 filmed in Welsh and English, in weather that does half the accusing.",
+  "why": [
+   "Welsh noir in the Wisting / Midnight Sun register: bleak landscapes, slow-burn cases, a detective carrying everything and saying little.",
+   "Feature-length episodes, case per episode \u2014 a long commitment that still lets one episode stand alone tonight."
+  ],
+  "caveat": null,
+  "fameNote": "A S4C/BBC Wales production that built a cult following and never crossed into the general canon. Most anglophone noir fans know it by rumour at most.",
+  "anchor": {
+   "from": "The Pembrokeshire Murders",
+   "meta": "2 eps watched",
+   "type": "credit",
+   "label": "Same director",
+   "text": "Marc Evans directed Hinterland's first case and The Pembrokeshire Murders, and producer Ed Talfan is on both \u2014 Welsh noir from the same hands."
+  },
+  "score": {
+   "blend": 74.7,
+   "imdb": 7.6,
+   "votes": 16397,
+   "tmdb": 72.5,
+   "rt": null,
+   "mc": null,
+   "trakt": 74,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Guilt",
+  "mt": "tv",
+  "tmdb_id": 94853,
+  "imdb_id": "tt9644058",
+  "logline": "Two Edinburgh brothers run down an old man on the way home from a wedding \u2014 and drive away. The lie compounds from there, season after season.",
+  "why": [
+   "No detective at the centre at all \u2014 the guilty men carry the show, and every episode tightens what their secret costs. Criminal's gravity, domestic scale.",
+   "Dark and genuinely funny in the same scenes; three short series, complete, so the lie never outlives its welcome."
+  ],
+  "caveat": null,
+  "fameNote": "A BBC Scotland series that built its audience almost entirely by word of mouth. It never trended; people who found it pressed it on friends.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "credit",
+   "label": "Same actor",
+   "text": "Mark Bonnar is Max here, covering up a hit-and-run; in Line of Duty S2 he was DCC Dryden, the bent copper \u2014 same moral rot, opposite chair."
+  },
+  "score": {
+   "blend": 72.8,
+   "imdb": 7.4,
+   "votes": 6269,
+   "tmdb": 65.5,
+   "rt": 96,
+   "mc": 52,
+   "trakt": 69,
+   "lb": 72
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "The Tower",
+  "mt": "tv",
+  "tmdb_id": 138181,
+  "imdb_id": "tt14364876",
+  "logline": "A veteran officer and a teenage girl fall from a London tower block; a rookie constable who saw it won't say what she saw. DS Sarah Collins has to investigate her own service.",
+  "why": [
+   "Institutional gravity: the pressure on the investigation comes from inside policing \u2014 the Line of Duty thread, without that show's fame or puzzle-box plotting.",
+   "The people on the other side of the tape \u2014 witnesses, families, the accused \u2014 are written as principals, not evidence."
+  ],
+  "caveat": null,
+  "fameNote": "An ITV adaptation of Kate London's novels that reviewed well and travelled poorly \u2014 most North American viewers who would love it have never been shown it.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the Met under scrutiny \u2014 the institution, not the case, is the suspect."
+  },
+  "score": {
+   "blend": 74.5,
+   "imdb": 7,
+   "votes": 9315,
+   "tmdb": 67.9,
+   "rt": 100,
+   "mc": 74,
+   "trakt": 71,
+   "lb": 68
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Single-Handed",
+  "mt": "tv",
+  "tmdb_id": 30716,
+  "imdb_id": "tt0991266",
+  "logline": "A young garda returns to his home village on Ireland's west coast and has to police the people he grew up with \u2014 smugglers, neighbours, family.",
+  "why": [
+   "Small-town cases with real weight: the detective is part of the community, so every arrest costs him something personal \u2014 the neat procedural at village scale.",
+   "The west-of-Ireland coast does the same quiet haunting work as your Wisting and Red King runs."
+  ],
+  "caveat": null,
+  "fameNote": "An RT\u00c9 series that barely left Ireland. Even committed Irish-noir watchers tend to have missed this one entirely.",
+  "anchor": {
+   "from": "Shadow Line",
+   "meta": "watched \u00b7 hand anchor",
+   "type": "credit",
+   "label": "Same actor",
+   "text": "Stephen Rea is Gatehouse there; here he guest-stars as Sean Doyle \u2014 and Simone Lahbib, Wire in the Blood's DI Fielding, is in series 2 alongside him."
+  },
+  "score": {
+   "blend": 71.3,
+   "imdb": 7.5,
+   "votes": 1691,
+   "tmdb": 68,
+   "rt": null,
+   "mc": null,
+   "trakt": 63,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Between the Lines",
+  "mt": "tv",
+  "tmdb_id": 2997,
+  "imdb_id": "tt0103362",
+  "logline": "The Met's Complaints Investigation Bureau: officers who investigate other officers, in an early-90s London of bent coppers, political pressure and compromised loyalties.",
+  "why": [
+   "Police investigating police, done straight and sharp thirty years before it became a genre: procedure, politics, no showboating.",
+   "The investigators are compromised themselves \u2014 nobody in it has clean hands, which is the gravity you look for, applied to the law's side."
+  ],
+  "caveat": null,
+  "fameNote": "A BAFTA-winning BBC series that predates the streaming era and was never resurfaced by it \u2014 the direct ancestor of Line of Duty that almost nobody under fifty has seen.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "credit",
+   "label": "Same company",
+   "text": "World Productions made both \u2014 the Complaints Investigation Bureau is AC-12's 1990s original: bent coppers, political pressure, no clean hands."
+  },
+  "score": {
+   "blend": 69,
+   "imdb": 8.1,
+   "votes": 728,
+   "tmdb": 54,
+   "rt": null,
+   "mc": null,
+   "trakt": 51,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Mystery Road: Origin",
+  "mt": "tv",
+  "tmdb_id": 205242,
+  "imdb_id": "tt16343844",
+  "logline": "Jay Swan before the film: a young detective goes home to a town that doesn't want him, in Ivan Sen's prequel to the Mystery Road you watched.",
+  "why": [
+   "The same world and the same director as the film \u2014 the franchise filling in its own lead, not a spin-off cash-in.",
+   "Outback noir at series length: place, family and old grudges doing the haunting."
+  ],
+  "caveat": null,
+  "fameNote": "An ABC Australia prequel that North America barely registered \u2014 it lives in the long shadow of a film that itself stayed a connoisseur's item.",
+  "anchor": {
+   "from": "Mystery Road",
+   "meta": "the film \u00b7 watched",
+   "type": "credit",
+   "label": "Same director",
+   "text": "Ivan Sen directed the film and built this \u2014 Jay Swan's origin story, with Mark Coles Smith as the young Swan."
+  },
+  "score": {
+   "blend": 79.1,
+   "imdb": 7.6,
+   "votes": 2777,
+   "tmdb": 72.5,
+   "rt": 100,
+   "mc": null,
+   "trakt": 73.5,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Goldstone",
+  "mt": "movie",
+  "tmdb_id": 393834,
+  "imdb_id": "tt4911996",
+  "logline": "Jay Swan, drunk and exiled to a mining town, looks for a missing girl and finds the town's whole economy arranged around not finding her.",
+  "why": [
+   "Pedersen again, but Swan diminished \u2014 the sequel as erosion, which is its own kind of gravity.",
+   "One sitting, complete: the outback-noir thread at film length."
+  ],
+  "caveat": null,
+  "fameNote": "Sen's follow-up to Mystery Road played festivals and vanished \u2014 even Pedersen's Jay Swan couldn't carry it across the Pacific. PMDB's \u201cFrom directors you love\u201d list surfaced it.",
+  "anchor": {
+   "from": "Mystery Road",
+   "meta": "the film \u00b7 watched",
+   "type": "credit",
+   "label": "Same director & lead",
+   "text": "Ivan Sen directs the film's direct sequel \u2014 Aaron Pedersen is Jay Swan again, three years on and falling apart."
+  },
+  "score": {
+   "blend": 67.5,
+   "imdb": 6.6,
+   "votes": 6836,
+   "tmdb": 59.5,
+   "rt": 76,
+   "mc": 78,
+   "trakt": 66,
+   "lb": 68
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Limbo",
+  "mt": "movie",
+  "tmdb_id": 1077670,
+  "imdb_id": "tt21833834",
+  "logline": "A detective who injects heroin to get through the day reopens a 20-year-old missing-girl case in an opal-mining town that has decided to forget.",
+  "why": [
+   "Sen again \u2014 the third panel of his outback work: a cold case, an Indigenous girl the town failed, a detective barely holding.",
+   "Black-and-white, with near-wordless stretches \u2014 atmosphere doing the accusing."
+  ],
+  "caveat": null,
+  "fameNote": "Shot in black and white in Coober Pedy; a festival film that never got a North American conversation. PMDB's \u201cFrom directors you love\u201d list surfaced it.",
+  "anchor": {
+   "from": "Mystery Road",
+   "meta": "the film \u00b7 watched",
+   "type": "credit",
+   "label": "Same director",
+   "text": "Ivan Sen again \u2014 the third of his outback films, after the Mystery Road you watched and its sequel, Goldstone."
+  },
+  "score": {
+   "blend": 67.6,
+   "imdb": 6.2,
+   "votes": 2743,
+   "tmdb": 59.5,
+   "rt": 91,
+   "mc": 78,
+   "trakt": 61.5,
+   "lb": 66
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "discovery"
+ },
+ {
+  "title": "Foyle's War",
+  "mt": "tv",
+  "tmdb_id": 3163,
+  "imdb_id": "tt0310455",
+  "logline": "Hastings, the home front: DCS Foyle polices black-marketeers, collaborators and murderers while the war does its own killing offshore.",
+  "why": [
+   "The definition of the neat procedural you favour \u2014 Michael Kitchen's quiet, exact detective; self-contained film-length cases, no soapy filler.",
+   "On your watchlist, unwatched \u2014 each episode is a complete case, so one tonight stands entirely on its own."
+  ],
+  "caveat": null,
+  "fameNote": "A long-running staple in the UK that North American lists file under \u201ccosy\u201d \u2014 unfairly: the cases are about collaboration, profiteering and moral compromise.",
+  "anchor": {
+   "from": "Perry Mason",
+   "meta": "7 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "period, methodical, the case worked properly \u2014 no showboating, no genius worship."
+  },
+  "score": {
+   "blend": 82.4,
+   "imdb": 8.6,
+   "votes": 21804,
+   "tmdb": 79,
+   "rt": null,
+   "mc": 78,
+   "trakt": 79,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Babylon Berlin",
+  "mt": "tv",
+  "tmdb_id": 66980,
+  "imdb_id": "tt4378376",
+  "logline": "Weimar Berlin, 1929: a Cologne detective and a flapper-turned-clerk circle the same conspiracy as the republic rots from inside.",
+  "why": [
+   "Weimar at full tilt \u2014 lavish, political, and the case always leads somewhere bigger; it rhymes with your Perry Mason viewing at ten times the scale.",
+   "On your watchlist and completely unwatched, despite sitting next to things you've finished."
+  ],
+  "caveat": null,
+  "fameNote": "Prestige-famous by name and budget; far fewer people have actually watched it. It earns its place here on fit, not obscurity.",
+  "anchor": {
+   "from": "The Day of the Jackal",
+   "meta": "2 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "a European political thriller where the case is bigger than the crime, and the operator at its centre is compromised."
+  },
+  "score": {
+   "blend": 84.9,
+   "imdb": 8.4,
+   "votes": 35047,
+   "tmdb": 77.5,
+   "rt": 100,
+   "mc": null,
+   "trakt": 80.5,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Southland",
+  "mt": "tv",
+  "tmdb_id": 17611,
+  "imdb_id": "tt1299368",
+  "logline": "LAPD patrol and detectives, shot like a documentary. Cases end the way real shifts end \u2014 unfinished, or worse than expected.",
+  "why": [
+   "LA patrol cops, handheld and raw \u2014 the street-level ensemble shape you watched 77 episodes of in Without a Trace, with the job as it actually feels.",
+   "On your watchlist for a while and still untouched \u2014 a multi-season commitment that earns it."
+  ],
+  "caveat": null,
+  "fameNote": "A critics' favourite audiences missed twice \u2014 cancelled by NBC, saved by TNT, still mostly a rumour. Its reputation lives in \u201cshows you missed\u201d lists, not best-of ones.",
+  "anchor": {
+   "from": "Without a Trace",
+   "meta": "77 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the ensemble procedural \u2014 the job done properly by a team; the grind rather than the puzzle."
+  },
+  "score": {
+   "blend": 83.5,
+   "imdb": 8.5,
+   "votes": 35665,
+   "tmdb": 78.9,
+   "rt": 90,
+   "mc": 77,
+   "trakt": 83,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Adult Material",
+  "mt": "tv",
+  "tmdb_id": 100444,
+  "imdb_id": "tt8905884",
+  "logline": "Jolene Dollar, a porn performer in her forties with three kids and a mortgage, watches her industry \u2014 and her certainty about it \u2014 start to crack.",
+  "why": [
+   "Dark, funny, and not a crime show in the usual sense \u2014 a woman with total command of her world losing it, played straight by Hayley Squires.",
+   "Four episodes: the character-first end of your watchlist, at taste length."
+  ],
+  "caveat": null,
+  "fameNote": "A Channel 4 one-off that got a fierce critical response and a tiny audience. It's on your watchlist; almost nobody else's list has it.",
+  "anchor": {
+   "from": "State of the Union",
+   "meta": "watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the workplace as the relationship under the microscope \u2014 here the adult industry as a workplace, not a scandal."
+  },
+  "score": {
+   "blend": 72.4,
+   "imdb": 6.8,
+   "votes": 2834,
+   "tmdb": 64.8,
+   "rt": 93,
+   "mc": 80,
+   "trakt": 65.5,
+   "lb": 74
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Get Millie Black",
+  "mt": "tv",
+  "tmdb_id": 201646,
+  "imdb_id": "tt16369304",
+  "logline": "A Scotland Yard detective returns to Kingston, Jamaica, and takes the missing-persons cases nobody else will touch \u2014 including one tied to her own family.",
+  "why": [
+   "A Jamaican-British detective back in Kingston \u2014 Tamara Lawrance, sharp and prickly; Marlon James wrote it, so the people on the other side of the case are fully written.",
+   "A tight five-episode arc: the shape you reliably finish, with place as pressure."
+  ],
+  "caveat": null,
+  "fameNote": "A recent Channel 4 / HBO co-production that hasn't had its moment yet \u2014 new enough that recommending it is still a find, not a recap.",
+  "anchor": {
+   "from": "Criminal Record",
+   "meta": "16 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the detective as outsider, the institution pushing back \u2014 a Black British detective Scotland Yard forced out, coming home to a force that doesn't want her either."
+  },
+  "score": {
+   "blend": 72.5,
+   "imdb": 6.6,
+   "votes": 2360,
+   "tmdb": 64,
+   "rt": 100,
+   "mc": 80,
+   "trakt": 67,
+   "lb": 71
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Benidorm",
+  "mt": "tv",
+  "tmdb_id": 11567,
+  "imdb_id": "tt0959601",
+  "logline": "The Solana resort, all-inclusive: the same British holidaymakers, the same sun loungers, ten series of escalating chaos.",
+  "why": [
+   "The sun-lounger sitcom \u2014 pure escape, ten series of it, and the lightest thing the flow can offer.",
+   "On your watchlist, unwatched: past you clearly wanted an exit from the noir run at some point."
+  ],
+  "caveat": null,
+  "fameNote": "Huge in the UK, a non-event in North America. It's here because it's on your watchlist \u2014 fame is irrelevant for your own picks.",
+  "anchor": {
+   "from": "It's Always Sunny in Philadelphia",
+   "meta": "45 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "an ensemble of misfits and the world as a stage for bad behaviour \u2014 the resort as the gang's bar."
+  },
+  "score": {
+   "blend": 75.3,
+   "imdb": 7.6,
+   "votes": 9117,
+   "tmdb": 75.5,
+   "rt": null,
+   "mc": null,
+   "trakt": 72,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "White Gold",
+  "mt": "tv",
+  "tmdb_id": 71683,
+  "imdb_id": "tt6010920",
+  "logline": "Essex, 1983: Vincent Swan sells double glazing the way other men sell contraband \u2014 charm, patter, and absolutely no shame.",
+  "why": [
+   "Ed Westwick selling double glazing in 80s Essex \u2014 daft, warm, and very watchable; a con man's gravity played for comedy.",
+   "Two short series of half-hours: a few nights, no commitment hangover."
+  ],
+  "caveat": null,
+  "fameNote": "A BBC Two comedy-drama that ran two series and kept its cult small. On your watchlist, which is the only list that matters here.",
+  "anchor": {
+   "from": "The Gentlemen",
+   "meta": "11 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "Essex wheeler-dealers \u2014 the criminal world as a workplace comedy-drama, amoral salesmen at the centre."
+  },
+  "score": {
+   "blend": 73.8,
+   "imdb": 7.3,
+   "votes": 14329,
+   "tmdb": 67.5,
+   "rt": 88,
+   "mc": null,
+   "trakt": 68,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "gentler",
+   "steady"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Godzilla Minus One",
+  "mt": "movie",
+  "tmdb_id": 940721,
+  "imdb_id": "tt23289160",
+  "logline": "Post-war Japan, zero hour: a failed kamikaze pilot meets the one thing bigger than his guilt. A monster film that's really about who gets to live.",
+  "why": [
+   "Post-war Tokyo, a traumatised pilot, and Godzilla \u2014 the most human monster movie in years; the human story carries the spectacle.",
+   "Top of your film watchlist and still unwatched. A complete story in one sitting."
+  ],
+  "caveat": null,
+  "fameNote": "Oscar-winning and widely praised \u2014 it makes no obscurity claim. It's here because it's the top of your own film watchlist and the character fit is exact.",
+  "anchor": {
+   "from": "The Brutalist",
+   "meta": "film \u00b7 watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "post-war trauma and rebuilding \u2014 a man carrying guilt through a ruined city, priced by what starting over costs."
+  },
+  "score": {
+   "blend": 81,
+   "imdb": 7.7,
+   "votes": 241499,
+   "tmdb": 76.2,
+   "rt": 99,
+   "mc": 81,
+   "trakt": 79,
+   "lb": 82
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "The Iron Claw",
+  "mt": "movie",
+  "tmdb_id": 850165,
+  "imdb_id": "tt21064584",
+  "logline": "The Von Erich brothers, Texas wrestling royalty, and a father whose love was indistinguishable from a curse.",
+  "why": [
+   "The Von Erich brothers and the price of the family business \u2014 a wrestling drama that hits like a tragedy; interiority over plot mechanics.",
+   "On your film watchlist, unwatched."
+  ],
+  "caveat": null,
+  "fameNote": "Well reviewed and much discussed for one awards season \u2014 included on watchlist fit, not discovery value.",
+  "anchor": {
+   "from": "I Know This Much Is True",
+   "meta": "1 ep \u00b7 an open thread",
+   "type": "thread",
+   "label": "Thread",
+   "text": "brothers, family tragedy, a father's control destroying his sons. The anchor is a show you've started, not finished \u2014 flagged, not hidden."
+  },
+  "score": {
+   "blend": 77.5,
+   "imdb": 7.5,
+   "votes": 123706,
+   "tmdb": 75,
+   "rt": 89,
+   "mc": 73,
+   "trakt": 77,
+   "lb": 82
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Portrait of a Lady on Fire",
+  "mt": "movie",
+  "tmdb_id": 531428,
+  "imdb_id": "tt8613070",
+  "logline": "Brittany, 1770: a painter commissioned to paint a bride in secret, and the slow reversal of who is looking at whom.",
+  "why": [
+   "An artist, a bride-to-be, and a week on a Breton island \u2014 one of the great love stories, and a film about withholding, which is your stated reading taste exactly.",
+   "On your watchlist, unwatched \u2014 the gentlest option in the film pool."
+  ],
+  "caveat": null,
+  "fameNote": "A modern canon film by any measure \u2014 no discovery claim at all. The argument is purely personal: it's the withholding film on your list.",
+  "anchor": {
+   "from": "Normal People",
+   "meta": "7 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "an intimate love story of two people and the gaze \u2014 who is looking at whom, and the cost of leaving."
+  },
+  "score": {
+   "blend": 85,
+   "imdb": 8,
+   "votes": 131522,
+   "tmdb": 80.5,
+   "rt": 98,
+   "mc": 95,
+   "trakt": 83,
+   "lb": 88
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Millennium Mambo",
+  "mt": "movie",
+  "tmdb_id": 11553,
+  "imdb_id": "tt0283283",
+  "logline": "Taipei, the turn of the millennium: Vicky drifts between a possessive boyfriend, club lights and a city that never quite lets her leave.",
+  "why": [
+   "Hou's Taipei drift \u2014 a young woman, a bad boyfriend, and the city at night; mood and interiority over event.",
+   "On your film watchlist, unwatched, and unlike anything else the flow can offer tonight."
+  ],
+  "caveat": null,
+  "fameNote": "A Hou Hsiao-hsien film \u2014 canonical inside arthouse circles, invisible outside them. It's on your watchlist, which is what counts.",
+  "anchor": {
+   "from": "Normal People",
+   "meta": "7 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "a relationship tracked across years and told in retrospect \u2014 the people you attach to, and what they cost."
+  },
+  "score": {
+   "blend": 72.3,
+   "imdb": 6.9,
+   "votes": 8915,
+   "tmdb": 70,
+   "rt": 84,
+   "mc": 72,
+   "trakt": 71,
+   "lb": 76
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Ma Rainey's Black Bottom",
+  "mt": "movie",
+  "tmdb_id": 615667,
+  "imdb_id": "tt10514222",
+  "logline": "Chicago, 1927: one recording session, a blues legend who knows her worth, and a trumpeter who wants more than the room will give him.",
+  "why": [
+   "One recording session in 1927 Chicago \u2014 Viola Davis and Chadwick Boseman going toe to toe; power, money and who owns the music, in a single room.",
+   "On your film watchlist, unwatched \u2014 and at 94 minutes, the shortest full meal in the pool."
+  ],
+  "caveat": null,
+  "fameNote": "An acclaimed August Wilson adaptation \u2014 no obscurity claim. Watchlist fit is the argument.",
+  "anchor": {
+   "from": "The Brutalist",
+   "meta": "film \u00b7 watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "an artist whose work is controlled by the money \u2014 here a blues singer fighting her manager and producer for her own music, in one room."
+  },
+  "score": {
+   "blend": 74.7,
+   "imdb": 6.9,
+   "votes": 78989,
+   "tmdb": 66.2,
+   "rt": 97,
+   "mc": 87,
+   "trakt": 71,
+   "lb": 70
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Columbus",
+  "mt": "movie",
+  "tmdb_id": 414453,
+  "imdb_id": "tt5990474",
+  "logline": "Two strangers walk the modernist architecture of Columbus, Indiana, and talk their way toward the decisions they're avoiding.",
+  "why": [
+   "Two strangers talking architecture in a small Indiana town \u2014 quiet, precise, and unexpectedly moving; conversation as the whole event.",
+   "Under two hours and complete: a palate cleanser with nothing cosy about it."
+  ],
+  "caveat": null,
+  "fameNote": "A critics' darling that general audiences never found \u2014 the closest thing to a deep cut in your film pool.",
+  "anchor": {
+   "from": "Normal People",
+   "meta": "7 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "two strangers talking their way through grief and stuckness \u2014 staying or leaving, with no plot machinery."
+  },
+  "score": {
+   "blend": 77.6,
+   "imdb": 7.2,
+   "votes": 25100,
+   "tmdb": 70.4,
+   "rt": 96,
+   "mc": 89,
+   "trakt": 74,
+   "lb": 80
+  },
+  "watch": null,
+  "moods": [
+   "gentler"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Infinity Pool",
+  "mt": "movie",
+  "tmdb_id": 667216,
+  "imdb_id": "tt10365998",
+  "logline": "A resort in a fictional dictatorship where rich tourists can pay to have their clones executed for their crimes. It gets worse from there.",
+  "why": [
+   "Brandon Cronenberg's resort nightmare \u2014 rich tourists, a violent accident, and a very bad idea; decadence and impunity among the wealthy, the \u201cBarn Burning\u201d themes at full volume.",
+   "One sitting, no sequel debt, and a genuine change of register from police work."
+  ],
+  "caveat": null,
+  "fameNote": "A cult item rather than a conversation piece \u2014 Brandon Cronenberg's audience is loyal and small.",
+  "anchor": {
+   "from": "The Gentlemen",
+   "meta": "11 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the rich amusing themselves without consequence \u2014 violence among the wealthy, bought off as a holiday activity."
+  },
+  "score": {
+   "blend": 65.4,
+   "imdb": 6,
+   "votes": 76209,
+   "tmdb": 60.1,
+   "rt": 87,
+   "mc": 72,
+   "trakt": 60,
+   "lb": 62
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": true,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Down Cemetery Road",
+  "mt": "tv",
+  "tmdb_id": 252000,
+  "imdb_id": "tt32132630",
+  "logline": "An Oxford house explodes, a girl vanishes, and a restless art restorer hires a chaotic private investigator. From Mick Herron's first novel.",
+  "why": [
+   "Emma Thompson as Zo\u00eb Boehm, a private investigator who won't leave a missing girl alone \u2014 chaos on the surface, method underneath, in an Oxford that rots politely.",
+   "On your watchlist since it premiered and still unwatched \u2014 with season 2 in production, the catch-up now has a deadline."
+  ],
+  "caveat": null,
+  "fameNote": "Premiered in October 2025 and renewed \u2014 season 2 is in production. It rides the Herron name more than its own fame; the book predates the spies and is stranger than them.",
+  "anchor": {
+   "from": "Slow Horses",
+   "meta": "7 eps watched",
+   "type": "credit",
+   "label": "Same novelist",
+   "text": "Mick Herron wrote both; Morwenna Banks writes on Slow Horses and adapts this; 60Forty Films produces both. Same DNA, earlier and stranger book."
+  },
+  "score": {
+   "blend": 71.2,
+   "imdb": 7,
+   "votes": 16947,
+   "tmdb": 67.5,
+   "rt": 81,
+   "mc": 71,
+   "trakt": 69,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "How to Get to Heaven from Belfast",
+  "mt": "tv",
+  "tmdb_id": 233079,
+  "imdb_id": "tt31709373",
+  "logline": "Three friends reunite at a wake in Donegal and decide their schoolfriend's death doesn't add up. A comedy-thriller from the Derry Girls creator.",
+  "why": [
+   "Three Belfast friends, a death, and a very dark joke of a plan \u2014 new, and very much your kind of black comedy; people first, mystery second.",
+   "On your watchlist, unwatched \u2014 eight episodes, easily split across two nights."
+  ],
+  "caveat": null,
+  "fameNote": "New this year and still gathering its audience \u2014 known by its creator's name more than its own.",
+  "anchor": {
+   "from": "It's Always Sunny in Philadelphia",
+   "meta": "45 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "ensemble dark comedy \u2014 old friends, a shared secret, and a funeral that pulls them back together."
+  },
+  "score": {
+   "blend": 77.2,
+   "imdb": 7.4,
+   "votes": 16362,
+   "tmdb": 70.4,
+   "rt": 95,
+   "mc": 79,
+   "trakt": 75,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "gentler"
+  ],
+  "offGenre": false,
+  "v2source": "watchlist"
+ },
+ {
+  "title": "Happy Valley",
+  "mt": "tv",
+  "tmdb_id": 61244,
+  "imdb_id": "tt3428912",
+  "logline": "Sergeant Catherine Cawood polices the Calder Valley while the man who destroyed her family walks back into it. Sally Wainwright's masterpiece.",
+  "why": [
+   "Why it fits your threads, not its reputation: Catherine Cawood is the opposite of a genius detective \u2014 a working sergeant ground down by the job \u2014 and Tommy Lee Royce has his own gravity, a rival centre of the story rather than a mirror for her.",
+   "It's also the one genuine gap in your watched history at this level \u2014 absent from all 117 titles \u2014 and complete in three short seasons, so the debt is bounded."
+  ],
+  "caveat": null,
+  "fameNote": "Canon, full stop \u2014 you know this show, and this card won't pretend otherwise. It's only here because you unlocked the well-known pool.",
+  "anchor": {
+   "from": "Shadow Line",
+   "meta": "watched \u00b7 hand anchor",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the criminal as a rival centre of the story \u2014 Tommy Lee Royce carries his own gravity: the Shadow Line thread, at canon scale."
+  },
+  "score": {
+   "blend": 85.8,
+   "imdb": 8.5,
+   "votes": 75731,
+   "tmdb": 79.2,
+   "rt": 98,
+   "mc": 87,
+   "trakt": 83,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Unforgotten",
+  "mt": "tv",
+  "tmdb_id": 62505,
+  "imdb_id": "tt4192812",
+  "logline": "Cold cases reopened from a single bone, a suitcase, a motorway burial \u2014 and four suspects whose present-day lives quietly come apart.",
+  "why": [
+   "Why it fits your threads: cold cases where the past is the suspect \u2014 the victims' families and the suspects carry the weight, not a brilliant detective; the suspects get equal writing weight with the investigators.",
+   "It rhymes with the two deepest grooves in your history, Cardinal and Waking the Dead: old bones, present consequences, procedure over theatrics."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 a fixture of every British-procedural list ever written, yours to unlock only. No discovery is being claimed.",
+  "anchor": {
+   "from": "Waking the Dead",
+   "meta": "90 eps \u00b7 also Cardinal, 18 eps",
+   "type": "thread",
+   "label": "Thread",
+   "text": "cold cases where the past is the suspect \u2014 old bones, present consequences, procedure over theatrics."
+  },
+  "score": {
+   "blend": 82.2,
+   "imdb": 8.4,
+   "votes": 38637,
+   "tmdb": 75.2,
+   "rt": 91,
+   "mc": 78,
+   "trakt": 80,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Broadchurch",
+  "mt": "tv",
+  "tmdb_id": 1427,
+  "imdb_id": "tt2249364",
+  "logline": "A boy is found dead on a Dorset beach, and a small town that thought it knew itself comes apart under the investigation.",
+  "why": [
+   "Why it fits your threads: a town, not a detective, under the microscope \u2014 the case breaks the community open, which is the place-and-secrets thread at its most famous.",
+   "Absent from your watched history despite its fame \u2014 if the well-known pool is open tonight, this is its most place-rooted entry."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 the defining British procedural of the 2010s, and you already know it exists. Opt-in only, argued on fit.",
+  "anchor": {
+   "from": "The Red King",
+   "meta": "6 eps \u00b7 finished Nov 18",
+   "type": "thread",
+   "label": "Thread",
+   "text": "a small town that thought it knew itself, broken open by one case \u2014 the place-and-secrets thread at its most famous."
+  },
+  "score": {
+   "blend": 83.5,
+   "imdb": 8.3,
+   "votes": 145700,
+   "tmdb": 79,
+   "rt": 92,
+   "mc": 84,
+   "trakt": 81,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Shetland",
+  "mt": "tv",
+  "tmdb_id": 46923,
+  "imdb_id": "tt2396135",
+  "logline": "Murder in the Shetland Islands, where the weather, the ferries and 23,000 neighbours all constrain the investigation.",
+  "why": [
+   "Why it fits your threads: place-rooted and slow; the detective is part of the community, not above it \u2014 remoteness as a plot mechanic, the same frequency as The Red King, which you finished today.",
+   "Case-based across nine seasons, so a single episode tonight is a fair test without buying the whole run."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 long-running, much exported, thoroughly listed. Held back by default like the rest of this pool.",
+  "anchor": {
+   "from": "The Red King",
+   "meta": "6 eps \u00b7 finished Nov 18",
+   "type": "thread",
+   "label": "Thread",
+   "text": "remoteness as a plot mechanic; the detective part of the community, not above it."
+  },
+  "score": {
+   "blend": 78.8,
+   "imdb": 8.3,
+   "votes": 33159,
+   "tmdb": 75,
+   "rt": null,
+   "mc": 70,
+   "trakt": 78.5,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Vera",
+  "mt": "tv",
+  "tmdb_id": 39185,
+  "imdb_id": "tt1693592",
+  "logline": "DCI Vera Stanhope, Northumberland: shambolic, sharp, entirely uninterested in being liked, working feature-length cases out of a Land Rover.",
+  "why": [
+   "Why it fits your threads: the neat-procedural itch done straight \u2014 steady, no showboating, a lead whose authority is earned in interviews rather than announced.",
+   "Self-contained film-length cases, so the commitment is per-episode even inside a fourteen-series run."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 fourteen series of Sunday-night institution. Nobody needs a tool to find Vera; it's here only because you opened the gate.",
+  "anchor": {
+   "from": "Waking the Dead",
+   "meta": "90 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the neat-procedural groove at full length \u2014 steady case work, authority earned in interviews."
+  },
+  "score": {
+   "blend": 79.2,
+   "imdb": 8.2,
+   "votes": 25217,
+   "tmdb": 73.9,
+   "rt": null,
+   "mc": null,
+   "trakt": 78.5,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Luther",
+  "mt": "tv",
+  "tmdb_id": 1426,
+  "imdb_id": "tt1474684",
+  "logline": "DCI John Luther catches killers by understanding them too well \u2014 and keeps a murderer he couldn't prove guilty as his closest confidante.",
+  "why": [
+   "Why it fits your threads: the detective is the compromised one \u2014 the famous version of that thread \u2014 and Alice Morgan is a criminal written with her own gravity from the first episode.",
+   "If the well-known pool is open and you want the criminal's-side thread at full wattage rather than a deep cut's quieter version, this is the one."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 Idris Elba's signature role and a fixture of every list. Opt-in only.",
+  "anchor": {
+   "from": "Shadow Line",
+   "meta": "watched \u00b7 hand anchor",
+   "type": "thread",
+   "label": "Thread",
+   "text": "Alice Morgan \u2014 a criminal written with her own gravity from the first episode, not as the detective's mirror."
+  },
+  "score": {
+   "blend": 82.3,
+   "imdb": 8.4,
+   "votes": 166023,
+   "tmdb": 78.5,
+   "rt": 88,
+   "mc": 75,
+   "trakt": 82,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Sherlock",
+  "mt": "tv",
+  "tmdb_id": 19885,
+  "imdb_id": "tt1475582",
+  "logline": "Holmes and Watson in modern London: text messages, nicotine patches, and a consulting detective who treats every room as a stage.",
+  "why": [
+   "Why it's here at all: only because you unlocked the well-known pool. On your threads it scores lowest of the fifteen \u2014 the detective is a worshipped savant, which is exactly what you ask this tool to avoid.",
+   "If you pick it tonight, pick it as a palate item \u2014 famous, slick, feature-length \u2014 not as a fit. The tool won't dress it up as one."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 and flagged honestly: this is the genius-detective show, the opposite pole of your taste. It sits in the opt-in pool for completeness, not as a recommendation the tool would push.",
+  "anchor": null,
+  "score": {
+   "blend": 86.6,
+   "imdb": 9,
+   "votes": 1105743,
+   "tmdb": 85,
+   "rt": 78,
+   "mc": 88,
+   "trakt": 88,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "The Killing",
+  "mt": "tv",
+  "tmdb_id": 32368,
+  "imdb_id": "tt0826760",
+  "logline": "Copenhagen: Sarah Lund, one case per season, twenty episodes of rain, politics and a family being dismantled by grief in real time.",
+  "why": [
+   "Why it fits your threads: the case is the system, and it takes its time \u2014 the victim's family carries as much of the series as the investigation does.",
+   "Your deep-cut pool exists downstream of this show; if the gate is open, this is its most historically load-bearing title."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 the original Scandi slow-burn that started the whole wave, and the reason subtitled noir is on this page at all. You know it; it's gated accordingly.",
+  "anchor": {
+   "from": "Midnight Sun",
+   "meta": "watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the original of the subtitled-noir thread you follow in Wisting and Midnight Sun \u2014 one case, taken at the speed of grief."
+  },
+  "score": {
+   "blend": 79.5,
+   "imdb": 8.4,
+   "votes": 33042,
+   "tmdb": 79.6,
+   "rt": 71,
+   "mc": 72,
+   "trakt": 81.5,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Top of the Lake",
+  "mt": "tv",
+  "tmdb_id": 46638,
+  "imdb_id": "tt2103085",
+  "logline": "A pregnant twelve-year-old walks into a freezing New Zealand lake and won't say who the father is. A detective home from Sydney starts asking; the town starts closing.",
+  "why": [
+   "Why it fits your threads: New Zealand gothic \u2014 the place is complicit, the community closes ranks, and the detective's own past is part of the case. Your place-does-the-haunting thread, at its most decorated.",
+   "Two short seasons: the smallest commitment in the well-known pool."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 Jane Campion's name carries this one onto every serious list. Prestige-famous, gated like the rest.",
+  "anchor": {
+   "from": "Midnight Sun",
+   "meta": "watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the place is complicit and the town closes ranks \u2014 your place-does-the-haunting thread, at its most decorated."
+  },
+  "score": {
+   "blend": 75.3,
+   "imdb": 7.4,
+   "votes": 40249,
+   "tmdb": 70.2,
+   "rt": 83,
+   "mc": 81,
+   "trakt": 72,
+   "lb": 78
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Blue Lights",
+  "mt": "tv",
+  "tmdb_id": 218344,
+  "imdb_id": "tt14466018",
+  "logline": "Belfast response cops \u2014 rookies learning the job on streets where the history never left. No genius detective, no case-of-the-week gloss.",
+  "why": [
+   "Why it fits your threads: Belfast response cops, an ensemble with no genius detective \u2014 criminals with their own gravity, the Shadow Line frequency, at ground level.",
+   "Why now: season 4 landed on BritBox on Nov 12, so the run is current \u2014 start at season 1 and the new episodes are waiting at the end of it."
+  ],
+  "caveat": null,
+  "fameNote": "Not canon exactly \u2014 but it is the current standard answer to \u201cwhat British procedural should I watch,\u201d which is why it was moved out of the default pool into this opt-in tier. You may well have heard of it; the tool won't pretend otherwise.",
+  "anchor": {
+   "from": "Line of Duty",
+   "meta": "9 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "Belfast response cops \u2014 the institution and the street both compromised; your Line of Duty thread at ground level."
+  },
+  "score": {
+   "blend": 82.1,
+   "imdb": 8.2,
+   "votes": 25372,
+   "tmdb": 75,
+   "rt": 92.5,
+   "mc": 82,
+   "trakt": 81,
+   "lb": null
+  },
+  "watch": "BritBox",
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Dalgliesh",
+  "mt": "tv",
+  "tmdb_id": 137127,
+  "imdb_id": "tt13430420",
+  "logline": "1970s England: Commander Adam Dalgliesh \u2014 poet, widower, Scotland Yard \u2014 works P.D. James's cases at a pace television rarely allows anymore.",
+  "why": [
+   "Why it fits your threads: Bertie Carvel as P.D. James's poet-detective \u2014 quiet, precise, period procedurals; the neat thread with the volume turned down.",
+   "Three seasons in and case-based, so one two-parter tonight is a fair, bounded test."
+  ],
+  "caveat": null,
+  "fameNote": "Mid-fame rather than canon: the standard \u201cif you like British procedurals\u201d answer of the last few years, which is precisely why it lives behind the opt-in, not in the default pool.",
+  "anchor": {
+   "from": "Perry Mason",
+   "meta": "7 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "a period detective worked at a pace television rarely allows \u2014 quiet, precise, the neat thread with the volume down."
+  },
+  "score": {
+   "blend": 73,
+   "imdb": 7.6,
+   "votes": 7834,
+   "tmdb": 67,
+   "rt": 77,
+   "mc": 69,
+   "trakt": 71,
+   "lb": null
+  },
+  "watch": "Acorn TV",
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "The Long Call",
+  "mt": "tv",
+  "tmdb_id": 136397,
+  "imdb_id": "tt13610872",
+  "logline": "A body on a North Devon beach pulls DI Matthew Venn back to the strict religious community that cast him out \u2014 and that his husband's work keeps him orbiting.",
+  "why": [
+   "Why it fits your threads: small community, long-buried secrets, a detective investigating the world that exiled him \u2014 place and past doing the haunting.",
+   "Four episodes, one case: the only taste-length title in the well-known pool."
+  ],
+  "caveat": null,
+  "fameNote": "Ann Cleeves's name makes this a known quantity rather than a find \u2014 Vera and Shetland's creator, so it sits in the opt-in tier by the same rule as hers.",
+  "anchor": {
+   "from": "The Red King",
+   "meta": "6 eps \u00b7 finished Nov 18",
+   "type": "thread",
+   "label": "Thread",
+   "text": "a detective investigating the community that cast him out \u2014 place and past doing the haunting, on the Devon coast."
+  },
+  "score": {
+   "blend": 63.2,
+   "imdb": 6.5,
+   "votes": 4432,
+   "tmdb": 62,
+   "rt": 60,
+   "mc": null,
+   "trakt": 63,
+   "lb": null
+  },
+  "watch": "BritBox",
+  "moods": [
+   "dark",
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Traces",
+  "mt": "tv",
+  "tmdb_id": 96335,
+  "imdb_id": "tt9788012",
+  "logline": "A Dundee forensics lab: a lab assistant spots her own mother's unsolved murder inside a training exercise, and the science starts pointing home.",
+  "why": [
+   "Why it fits your threads: the science does the detecting \u2014 procedure as protagonist, no savant \u2014 and the personal stakes creep up on the lab team rather than being announced.",
+   "Two series, complete: a few nights, bounded."
+  ],
+  "caveat": null,
+  "fameNote": "A solid, much-recommended BritBox staple \u2014 exactly the mid-fame tier this tool demoted out of the default pool. Good show; not a discovery.",
+  "anchor": {
+   "from": "Waking the Dead",
+   "meta": "90 eps watched",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the science does the detecting \u2014 a cold case, the lead's own mother, worked by a lab rather than a savant."
+  },
+  "score": {
+   "blend": 67.7,
+   "imdb": 7,
+   "votes": 7729,
+   "tmdb": 63.5,
+   "rt": null,
+   "mc": null,
+   "trakt": 67,
+   "lb": null
+  },
+  "watch": "BritBox",
+  "moods": [
+   "steady",
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Magpie Murders",
+  "mt": "tv",
+  "tmdb_id": 130766,
+  "imdb_id": "tt13186264",
+  "logline": "A book editor receives the new Atticus P\u00fcnd mystery with its final chapter missing \u2014 then its author turns up dead. A cosy mystery nested inside a darker one.",
+  "why": [
+   "Why it fits your threads, loosely: it's the form played with intelligence \u2014 a murder mystery inside a murder mystery \u2014 for a night when the neat thread can run lighter.",
+   "Six episodes, self-contained: the gentlest commitment among the well-known titles."
+  ],
+  "caveat": null,
+  "fameNote": "Anthony Horowitz's adaptation was a PBS/BritBox event \u2014 well known on both sides of the Atlantic, so: opt-in tier, not the default pool.",
+  "anchor": null,
+  "score": {
+   "blend": 78.4,
+   "imdb": 7.5,
+   "votes": 10647,
+   "tmdb": 70.7,
+   "rt": 100,
+   "mc": 79,
+   "trakt": 74,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "Annika",
+  "mt": "tv",
+  "tmdb_id": 130273,
+  "imdb_id": "tt13643704",
+  "logline": "DI Annika Strandhed heads Glasgow's Marine Homicide Unit \u2014 and confides in the camera, in Viking sagas and dry asides, while the bodies come out of the Clyde.",
+  "why": [
+   "Why it fits your threads: Nicola Walker solving Glasgow murders and breaking the fourth wall \u2014 team procedure with a wry, literate lead rather than a tortured one.",
+   "The lightest thing on this list: the well-known pool's change-of-temperature option."
+  ],
+  "caveat": null,
+  "fameNote": "Nicola Walker's name and two well-covered series make this a known quantity \u2014 the lightest title in the opt-in pool, and gated like the rest.",
+  "anchor": null,
+  "score": {
+   "blend": 72.9,
+   "imdb": 7.3,
+   "votes": 12525,
+   "tmdb": 69.7,
+   "rt": 83,
+   "mc": 64,
+   "trakt": 73,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "steady",
+   "gentler"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ },
+ {
+  "title": "MINDHUNTER",
+  "mt": "tv",
+  "tmdb_id": 67744,
+  "imdb_id": "tt5290382",
+  "logline": "Two FBI agents interview serial killers to learn how they think \u2014 and the killers, given the room, become the show's centre of gravity.",
+  "why": [
+   "Why it fits your threads: the criminal's gravity in its purest mainstream form \u2014 the show sits across from Ed Kemper and lets him hold the room, while the agents' own lives quietly corrode.",
+   "Two seasons and done \u2014 Fincher walked away, so the commitment is bounded, and what ending there is has become famous in its own right."
+  ],
+  "caveat": null,
+  "fameNote": "Canon \u2014 David Fincher's name puts it on every serious list. PMDB's streak list surfaced it too; it's here only because you opened the well-known gate, argued on the one thread that is unmistakably yours.",
+  "anchor": {
+   "from": "Shadow Line",
+   "meta": "watched \u00b7 hand anchor",
+   "type": "thread",
+   "label": "Thread",
+   "text": "the criminal given the room and the weight \u2014 the Shadow Line thread, at canon scale."
+  },
+  "score": {
+   "blend": 85.9,
+   "imdb": 8.6,
+   "votes": 410272,
+   "tmdb": 81.2,
+   "rt": 97,
+   "mc": 80,
+   "trakt": 84,
+   "lb": null
+  },
+  "watch": null,
+  "moods": [
+   "dark"
+  ],
+  "offGenre": false,
+  "v2source": "familiar"
+ }
+]

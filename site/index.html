@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What Should I Watch</title>
+<meta name="description" content="A detective-show tracker that knows the kind of case you're in the mood for.">
+<meta name="theme-color" content="#0f1217">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%23d6a75c' stroke-width='3'/%3E%3Cpath d='M19 19l8 8' stroke='%23d6a75c' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Late-evening viewing room: dark only, one warm accent, posters do the colour. */
+:root{
+  --bg:#0f1217; --surface:#161a21; --raised:#1d222b; --line:#2a303b;
+  --fg:#ede7db; --muted:#a2a7b0; --faint:#6f747e;
+  --accent:#d6a75c; --accent-ink:#1a1408; --good:#8fbf8a; --low:#c98d7a;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tab{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--muted);font-weight:500}
+.tab[aria-selected="true"]{background:var(--raised);color:var(--fg)}
+.sync{color:var(--faint);font-size:.76rem}
+@media (max-width:620px){.top .wrap{flex-wrap:wrap}.tabs{order:3;width:100%;justify-content:stretch}.tab{flex:1}.sync{display:none}}
+
+main{padding-block:22px 72px}
+.view{display:flex;flex-direction:column;gap:36px}
+h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sechead p{margin:0;color:var(--faint);font-size:.84rem}
+.empty{color:var(--faint);font-size:.9rem;padding:18px;border:1px dashed var(--line);border-radius:var(--r)}
+
+/* craving bar */
+.crave{display:flex;flex-direction:column;gap:10px}
+.crave-q{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.crave-q h2{font-size:1.25rem}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:.85rem;white-space:nowrap;color:var(--muted);transition:background .15s,color .15s,border-color .15s;flex:none}
+.chip:hover{color:var(--fg);border-color:var(--faint)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.sm{padding:4px 10px;font-size:.8rem}
+.refine{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.refine .k{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.linkish{background:none;border:0;padding:0;color:var(--accent);font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);background:none;border:0;padding:4px 0;white-space:nowrap}
+.toggle .sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--fg);transition:transform .15s}
+.toggle[aria-pressed="true"] .sw{background:var(--accent)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(12px);background:var(--accent-ink)}
+.controls{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+
+/* tonight */
+.tonight{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
+@media (max-width:780px){.tonight{grid-template-columns:minmax(0,1fr)}}
+.lead{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.hero{position:relative;min-height:210px;display:flex;align-items:flex-end;padding:18px 20px;background-size:cover;background-position:center 25%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,18,23,.1) 0%,rgba(15,18,23,.55) 55%,rgba(22,26,33,1) 100%)}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{position:absolute;top:14px;left:20px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.85);background:rgba(0,0,0,.4);padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
+.hero h3{font-family:var(--display);font-weight:600;font-size:2.3rem;line-height:1.05;margin:0;color:#fff;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.hero .sub{color:rgba(255,255,255,.75);font-size:.86rem;margin-top:4px}
+.lead .body{padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.because{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.because strong{color:var(--fg);font-weight:500}
+.badge{font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.credit{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)}
+.badge.gem{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
+.logline{margin:0;font-size:1rem;max-width:62ch;color:var(--fg)}
+.traits{display:flex;flex-wrap:wrap;gap:6px}
+.trait{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--raised);color:var(--muted);border:1px solid transparent}
+.trait.hit{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--fg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.84rem;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:500}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border-radius:10px;padding:9px 14px;font-size:.88rem;font-weight:500;border:1px solid var(--line);background:var(--raised)}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.quiet{background:transparent}
+
+.ring{--v:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--v)*1%),var(--line) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--surface)}
+.ring span{position:relative;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums}
+.scoreline{display:flex;align-items:center;gap:12px}
+.scoreline small{display:block;color:var(--faint);font-size:.78rem;line-height:1.35}
+.scoreline small b{color:var(--muted);font-weight:500}
+
+.alts{display:flex;flex-direction:column;gap:12px}
+.alt{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.alt:hover{border-color:var(--faint)}
+.alt h4{margin:0;font-family:var(--display);font-weight:600;font-size:1.12rem;line-height:1.2}
+.alt p{margin:3px 0 0;font-size:.8rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alt .ring{width:38px;height:38px}.alt .ring span{font-size:.8rem}
+.thumb{width:64px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--raised);display:flex;align-items:flex-end;padding:5px;font-family:var(--display);font-size:.66rem;line-height:1.1;color:rgba(255,255,255,.9)}
+.thumb img{width:100%;height:100%;object-fit:cover;margin:-5px;width:calc(100% + 10px);height:calc(100% + 10px);max-width:none}
+
+/* shelves */
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.tile{scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;text-align:left;background:none;border:0;padding:0;min-width:0}
+.poster{aspect-ratio:2/3;width:100%;border-radius:10px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.06);transition:transform .15s;background:var(--raised)}
+.tile:hover .poster{transform:translateY(-2px)}
+.poster img{width:100%;height:100%;object-fit:cover}
+.poster .fallback{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.poster .fallback .t{font-family:var(--display);font-weight:600;font-size:1.1rem;line-height:1.1;color:#fff;text-wrap:balance}
+.pill{position:absolute;top:7px;right:7px;font-variant-numeric:tabular-nums;font-weight:600;font-size:.74rem;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;backdrop-filter:blur(4px)}
+.pill.gem{background:rgba(40,60,38,.85);color:#cfe8c9}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.5)}
+.prog i{display:block;height:100%;background:var(--accent)}
+.tile .name{font-size:.86rem;font-weight:500;line-height:1.25;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .cap{font-size:.76rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* tracker */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.upnext{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.un{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;text-align:left;width:100%}
+.un:hover{border-color:var(--faint)}
+.un .thumb{width:48px}
+.un h4{margin:0;font-size:.98rem;font-weight:600}
+.un .line{font-size:.8rem;color:var(--muted)}
+.un .bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.un .bar i{display:block;height:100%;background:var(--accent)}
+.un .when{font-size:.76rem;color:var(--faint);text-align:right;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 12px}
+.status{position:absolute;left:7px;bottom:9px;font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff}
+
+/* taste */
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.axis{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.axis h3{margin:0 0 10px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 10px;align-items:center;font-size:.86rem;margin-bottom:6px}
+.hbar .tr{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--accent)}
+.hbar:first-of-type .tr i{background:var(--accent)} .hbar:not(:first-of-type) .tr i{background:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.summary{font-family:var(--display);font-size:1.25rem;line-height:1.45;margin:0;max-width:60ch;text-wrap:pretty}
+.summary em{color:var(--accent);font-style:normal}
+.people{display:flex;flex-wrap:wrap;gap:6px}
+.anchors{display:flex;flex-direction:column;gap:6px}
+.anc{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-align:left;width:100%}
+.anc .thumb{width:40px}
+.anc h4{margin:0 0 4px;font-size:.92rem;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* sheet */
+dialog{border:0;padding:0;background:transparent;color:var(--fg);max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,100%);max-height:92%;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:781px){.sheet{top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:20px;border-bottom:1px solid var(--line);max-height:88%}}
+.sheet .hero{min-height:200px}
+.close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:1.05rem;z-index:2}
+.inner{padding:8px 22px 18px;display:flex;flex-direction:column;gap:18px}
+.inner h5{margin:0 0 6px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.inner p{margin:0}
+.inner ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.anchorbox{background:var(--raised);border-radius:12px;padding:12px 14px;font-size:.92rem;display:flex;flex-direction:column;gap:6px}
+.caveat{border-left:3px solid var(--low);padding-left:12px;font-size:.9rem;color:var(--muted)}
+.bars{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:6px 10px;align-items:center;font-size:.82rem;font-variant-numeric:tabular-nums}
+.bars .k{color:var(--muted)} .bars .k small{color:var(--faint)}
+.bars .tr{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--accent)}
+.bars .v{text-align:right} .bars .na{color:var(--faint)}
+.fame{display:flex;gap:4px;margin-top:4px}
+.fame i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.fame i.on{background:var(--good)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:.88rem;display:flex;gap:14px;align-items:center;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+.toast button{background:none;border:0;color:#8a5a12;font-weight:600;padding:0}
+.foot{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--faint);font-size:.8rem;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:560px){.hero h3{font-size:1.9rem}.hero{min-height:180px}.refine{grid-template-columns:minmax(0,1fr)}.refine .k{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1 class="brand">what should i watch<span>?</span></h1>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="tonight" aria-selected="true">Tonight</button>
+      <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
+      <button class="tab" role="tab" data-tab="taste" aria-selected="false">Taste</button>
+    </div>
+    <div class="sync" id="sync">Loading…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TONIGHT -->
+  <section class="view" id="v-tonight">
+    <div class="crave">
+      <div class="crave-q"><h2>What are you craving?</h2><button class="linkish" id="refineBtn" type="button" aria-expanded="false">Fine-tune</button></div>
+      <div class="row" id="presets"></div>
+      <div class="refine" id="refine" hidden></div>
+      <div class="controls">
+        <div class="row" id="lengths"></div>
+        <button class="toggle" id="canon" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Include well-known</button>
+      </div>
+    </div>
+    <section aria-label="Tonight's picks"><div class="tonight" id="tonight"><div class="empty">Loading picks…</div></div></section>
+    <section><div class="sechead"><h2>Pick up where you left off</h2><p>Detective shows first</p></div><div class="shelf" id="s-cont"></div></section>
+    <section><div class="sechead"><h2>More in this vein</h2><p id="deepNote">Each one tied to something you watched</p></div><div class="shelf" id="s-deep"></div></section>
+    <section id="sec-wl"><div class="sechead"><h2>From your watchlist</h2><p>Crime and mystery you flagged</p></div><div class="shelf" id="s-wl"></div></section>
+    <div class="foot"><span id="footCounts"></span><button class="linkish" id="openHidden" type="button">Seen and skipped</button><button class="linkish" id="openHow" type="button">How picks are made</button></div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="view" id="v-tracker" hidden>
+    <div class="stats" id="stats"></div>
+    <section><div class="sechead"><h2>Up next</h2><p>Your in-progress shows, most recent first</p></div><div class="upnext" id="upnext"></div></section>
+    <section>
+      <div class="sechead"><h2>Library</h2><p id="libCount"></p></div>
+      <div class="controls" style="margin-bottom:14px"><div class="row" id="libFilter"></div><button class="toggle" id="detOnly" type="button" aria-pressed="true"><span class="sw" aria-hidden="true"></span>Detective &amp; mystery only</button></div>
+      <div class="grid" id="library"></div>
+    </section>
+  </section>
+
+  <!-- TASTE -->
+  <section class="view" id="v-taste" hidden>
+    <section><p class="label" style="margin-bottom:8px">Your detective fingerprint</p><p class="summary" id="summary"></p></section>
+    <div class="axes" id="axes"></div>
+    <section><div class="sechead"><h2>People you keep following</h2><p>Writers, creators and actors across your history</p></div><div class="people" id="people"></div></section>
+    <section><div class="sechead"><h2>Your anchor shows</h2><p>Every pick ties back to one of these. Traits marked “draft” need your eye</p></div><div class="anchors" id="anchors"></div></section>
+  </section>
+</main>
+
+<dialog id="dlg" aria-label="Details"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var D=null, marks={}, byKey={};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+var PRESETS=[
+  ["any","Anything good",[]],
+  ["cold","Cold case",[["case","Cold cases"]]],
+  ["rural","Bleak & remote",[["tone","Bleak"],["focus","Small-town secrets"]]],
+  ["nordic","Nordic noir",[["place","Nordic"]]],
+  ["scot","Scottish & Irish",[["place","Scotland"],["place","Ireland"]]],
+  ["ausnz","Outback & island",[["place","Australia & NZ"]]],
+  ["cotw","Case of the week",[["case","Case of the week"]]],
+  ["duo","Two detectives",[["lead","Partner duo"]]],
+  ["mind","Inside the killer's head",[["focus","Killer's side"],["lead","Specialist"]]],
+  ["rot","Rotten institutions",[["focus","Institutional rot"],["lead","Anti-corruption"]]],
+  ["spy","Spies",[["focus","Espionage"]]]
+];
+var LENGTHS=[["any","Any length"],["taste","One sitting"],["nights","A few nights"],["allin","All in"]];
+var saved=store("wsiw2-state")||{};
+var st={preset:saved.preset||"any",picked:saved.picked||[],len:saved.len||"any",canon:!!saved.canon,skip:[],tab:saved.tab||"tonight",lib:"all",det:true};
+function save(){store("wsiw2-state",{preset:st.preset,picked:st.picked,len:st.len,canon:st.canon,tab:st.tab})}
+
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function grad(id){var h=hash(id),a=h%360,b=(a+28+(h>>9)%40)%360;return "background:linear-gradient(155deg,hsl("+a+" 30% 30%),hsl("+b+" 36% 14%) 70%,hsl("+b+" 40% 9%))"}
+function n1(v){return (Math.round(v*10)/10).toFixed(1)}
+function k(v){return v>=1000?(v/1000).toFixed(v>=10000?0:1)+"k":String(v)}
+function ago(ts){if(!ts)return"";var d=(Date.now()-Date.parse(ts.replace(" ","T")))/864e5;if(d<1)return"today";if(d<2)return"yesterday";if(d<14)return Math.round(d)+" days ago";if(d<60)return Math.round(d/7)+" weeks ago";return Math.round(d/30)+" months ago"}
+function isDet(c){return (c.genres||[]).some(function(g){return g===80||g===9648})}
+function lenOf(c){if(c.mt==="movie")return"taste";var e=c.episodes||0;return e&&e<=4?"taste":e&&e<=12?"nights":"allin"}
+function sub(c){var b=[];if(c.year)b.push(c.year+(c.ended&&c.ended!==c.year?"–"+c.ended:""));if(c.mt==="movie")b.push("Film");else if(c.episodes)b.push((c.seasons>1?c.seasons+" seasons · ":"")+c.episodes+" eps");if(c.country)b.push(c.country);return b.join(" · ")}
+
+/* craving */
+function wanted(){
+  var p=PRESETS.filter(function(x){return x[0]===st.preset})[0];
+  var w=(p?p[2]:[]).concat(st.picked.map(function(s){return s.split("|")}));
+  return w;
+}
+function hits(c,w){var n=0;w.forEach(function(x){if((c.traits[x[0]]||[]).indexOf(x[1])>=0)n++});return n}
+function isHit(c,ax,v){return wanted().some(function(x){return x[0]===ax&&x[1]===v})}
+
+function renderCrave(){
+  $("presets").innerHTML=PRESETS.map(function(p){return '<button class="chip" type="button" data-preset="'+p[0]+'" aria-pressed="'+(st.preset===p[0])+'">'+esc(p[1])+'</button>'}).join("");
+  $("lengths").innerHTML=LENGTHS.map(function(l){return '<button class="chip sm" type="button" data-len="'+l[0]+'" aria-pressed="'+(st.len===l[0])+'">'+l[1]+'</button>'}).join("");
+  var names={case:"Case",lead:"Lead",focus:"Focus",place:"Place",tone:"Tone",pace:"Pace"};
+  $("refine").innerHTML=Object.keys(D.axes).map(function(ax){
+    return '<span class="k">'+names[ax]+'</span><div class="row">'+D.axes[ax].map(function(v){var id=ax+"|"+v;return '<button class="chip sm" type="button" data-pick="'+esc(id)+'" aria-pressed="'+(st.picked.indexOf(id)>=0)+'">'+esc(v)+'</button>'}).join("")+'</div>'}).join("");
+  $("canon").setAttribute("aria-pressed",st.canon);
+}
+
+function eligible(c){
+  if(marks[c.key])return false;
+  if(!st.canon&&c.fame==="canon")return false;
+  if(st.len!=="any"&&lenOf(c)!==st.len)return false;
+  return true;
+}
+var today=new Date().toISOString().slice(0,10);
+function ranked(src){
+  var w=wanted();
+  var list=D.pool.filter(function(c){return src.indexOf(c.source)>=0&&eligible(c)});
+  list.forEach(function(c){c._h=w.length?hits(c,w):0;c._r=c.rank+((hash(today+c.key)%500)/100)-2.5+c._h*6});
+  if(w.length){
+    var all=list.filter(function(c){return c._h>=Math.min(w.length,2)||(w.length===1&&c._h===1)});
+    if(all.length<3)all=list.filter(function(c){return c._h>0});
+    list=all;
+  }
+  return list.sort(function(a,b){return b._r-a._r});
+}
+
+function becauseHtml(c){
+  var a=c.anchor;if(!a)return"";
+  var who=a.person?' <strong>'+esc(a.person)+'</strong>':'';
+  if(a.type==="watchlist")return '<span class="badge">On your watchlist</span>';
+  return '<span class="badge'+(a.type==="credit"?" credit":"")+'">'+esc(a.label)+'</span><span>'+(a.type==="credit"?who+' from ':'Like ')+'<strong>'+esc(a.from)+'</strong></span>';
+}
+function traitsHtml(c,limit){
+  var out=[];Object.keys(D.axes).forEach(function(ax){(c.traits[ax]||[]).forEach(function(v){out.push('<span class="trait'+(isHit(c,ax,v)?" hit":"")+'">'+esc(v)+'</span>')})});
+  return '<div class="traits">'+out.slice(0,limit||99).join("")+'</div>';
+}
+function fameLabel(c){return {gem:"Hidden gem",["under-seen"]:"Under-seen",known:"Fairly known",canon:"Well known"}[c.fame]||""}
+function scoreHtml(c){
+  if(c.score==null)return"";
+  var d=D.fav_baseline!=null?c.score-D.fav_baseline:null;
+  return '<div class="scoreline"><span class="ring" style="--v:'+c.score+'"><span>'+Math.round(c.score)+'</span></span><small><b>'+fameLabel(c)+'</b>'+(c.imdb_votes?' · '+k(c.imdb_votes)+' IMDb votes':'')+(d!=null?'<br>'+(d>=0?'+':'−')+n1(Math.abs(d))+' vs your favourites':'')+'</small></div>';
+}
+function whereHtml(c){var w=(c.where||[]).concat(c.where_free||[]);if(!w.length&&c.seed&&c.seed.watch)w=[c.seed.watch];return w.length?'<span>▶ <b>'+esc(w.slice(0,2).join(", "))+'</b></span>':''}
+function heroStyle(c){var img=c.backdrop||c.poster;return img?"background-image:url('"+esc(img).replace(/'/g,"%27")+"')":grad(c.key)}
+function thumb(c){return '<span class="thumb" style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':esc(c.title))+'</span>'}
+
+function renderTonight(){
+  var src=["discovery","watchlist"];
+  var p=ranked(src).filter(function(c){return st.skip.indexOf(c.key)<0});
+  var el=$("tonight");
+  if(!p.length){el.innerHTML='<div class="empty">Nothing left that fits. Loosen the craving, change the length, or include well-known shows.</div>';return[]}
+  var L=p[0],alts=p.slice(1,3);
+  el.innerHTML='<article class="lead"><div class="hero" style="'+heroStyle(L)+'"><span class="eyebrow">Start here · '+fameLabel(L)+'</span><div><h3>'+esc(L.title)+'</h3><div class="sub">'+esc(sub(L))+'</div></div></div>'+
+    '<div class="body"><div class="because">'+becauseHtml(L)+'</div>'+
+    (L.logline||L.overview?'<p class="logline">'+esc(L.logline||clip(L.overview,220))+'</p>':'')+
+    traitsHtml(L)+
+    '<div class="meta">'+scoreHtml(L)+whereHtml(L)+'</div>'+
+    '<div class="actions"><button class="btn primary" data-open="'+L.key+'">Why this one</button><button class="btn" data-mark="seen" data-id="'+L.key+'">Seen it</button><button class="btn quiet" data-next="'+L.key+'">Not tonight</button></div></div></article>'+
+    '<div class="alts"><p class="label">Or</p>'+alts.map(function(c){
+      return '<button class="alt" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><p>'+(c.anchor&&c.anchor.type==="watchlist"?'On your watchlist · ':c.anchor&&c.anchor.from?(c.anchor.type==="credit"?esc(c.anchor.label)+' · ':'Like ')+esc(c.anchor.from)+' · ':'')+esc(sub(c))+'</p></span>'+(c.score!=null?'<span class="ring" style="--v:'+c.score+'"><span>'+Math.round(c.score)+'</span></span>':'')+'</button>'}).join("")+'</div>';
+  return [L].concat(alts).map(function(c){return c.key});
+}
+function clip(s,n){s=s||"";return s.length>n?s.slice(0,n).replace(/\s+\S*$/,"")+"…":s}
+
+function tile(c,cap,opts){
+  opts=opts||{};
+  var pill=opts.pill!==false&&c.score!=null?'<span class="pill'+(c.fame==="gem"?" gem":"")+'">'+Math.round(c.score)+'</span>':'';
+  var prog=opts.prog!=null?'<span class="prog"><i style="width:'+Math.round(opts.prog*100)+'%"></i></span>':'';
+  var stat=opts.status?'<span class="status">'+esc(opts.status)+'</span>':'';
+  return '<button class="tile" type="button" data-open="'+c.key+'"><span class="poster" style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':'<span class="fallback"><span class="t">'+esc(c.title)+'</span></span>')+pill+stat+prog+'</span><span class="name">'+esc(c.title)+'</span>'+(cap?'<span class="cap">'+cap+'</span>':'')+'</button>';
+}
+function shelf(id,list,capFn,empty,opts){$(id).innerHTML=list.length?list.map(function(c){return tile(c,capFn(c),opts&&opts(c))}).join(""):'<div class="empty">'+empty+'</div>'}
+function nextLine(c){
+  if(c.resume&&c.resume.s)return 'S'+c.resume.s+' E'+c.resume.e+' · '+Math.round(c.resume.pct)+'% in';
+  if(c.resume)return Math.round(c.resume.pct)+'% in';
+  if(c.last_ep)return 'Next after S'+c.last_ep[0]+' E'+c.last_ep[1];
+  return '';
+}
+function inProgress(){return D.library.filter(function(c){return (c.status==="watching"||c.status==="paused")&&!marks["done:"+c.key]}).sort(function(a,b){return (isDet(b)-isDet(a))||((b.last_watched||"")>(a.last_watched||"")?1:-1)})}
+
+function renderTonightView(){
+  renderCrave();
+  var shown=renderTonight();
+  var sh={};shown.forEach(function(x){sh[x]=1});
+  shelf("s-cont",inProgress().slice(0,16),function(c){return esc(nextLine(c))},"Nothing half-finished.",function(c){return {pill:false,prog:c.progress||0.05}});
+  var w=wanted();
+  $("deepNote").textContent=w.length?"Matching what you're craving":"Each one tied to something you watched";
+  shelf("s-deep",ranked(["discovery"]).filter(function(c){return !sh[c.key]}).slice(0,24),function(c){return c.anchor?(c.anchor.type==="credit"?'<b>'+esc(c.anchor.label)+'</b> · ':'Like ')+esc(c.anchor.from||""):""},"No other picks fit. Try a different craving.");
+  var wl=ranked(["watchlist"]).filter(function(c){return !sh[c.key]});
+  $("sec-wl").hidden=!wl.length;
+  shelf("s-wl",wl,function(c){return esc(sub(c))},"");
+  var n=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0}).length;
+  $("footCounts").textContent=D.library.length+" titles you've watched are never suggested"+(n?" · "+n+" more you've marked":"");
+}
+
+/* tracker */
+function renderTracker(){
+  var lib=D.library, month=new Date().toISOString().slice(0,7);
+  var eps=lib.reduce(function(s,c){return s+(c.watched_eps||0)},0);
+  var hrs=Math.round(lib.reduce(function(s,c){return s+(c.mt==="movie"?(c.runtime||100):(c.watched_eps||0)*(c.runtime||50))},0)/60);
+  var active=lib.filter(function(c){return c.status==="watching"}).length;
+  var det=lib.filter(isDet).length;
+  $("stats").innerHTML=[[lib.length,"titles tracked"],[det,"detective & mystery"],[k(eps),"episodes watched"],[hrs.toLocaleString("en-CA"),"hours"]].map(function(s){return '<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join("");
+  var up=inProgress().slice(0,10);
+  $("upnext").innerHTML=up.length?up.map(function(c){
+    var pct=c.progress!=null?c.progress:0;
+    return '<button class="un" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><span class="line">'+esc(nextLine(c))+(c.episodes?' · '+(c.watched_eps||0)+' of '+c.episodes+' eps':'')+'</span><span class="bar"><i style="width:'+Math.round(pct*100)+'%"></i></span></span><span class="when">'+ago(c.last_watched)+'</span></button>'}).join(""):'<div class="empty">Nothing in progress.</div>';
+  var F=[["all","All"],["watching","Watching"],["paused","Paused"],["finished","Finished"],["sampled","Tried"]];
+  $("libFilter").innerHTML=F.map(function(f){return '<button class="chip sm" type="button" data-lib="'+f[0]+'" aria-pressed="'+(st.lib===f[0])+'">'+f[1]+'</button>'}).join("");
+  $("detOnly").setAttribute("aria-pressed",st.det);
+  var list=lib.filter(function(c){return (st.lib==="all"||c.status===st.lib)&&(!st.det||isDet(c))});
+  $("libCount").textContent=list.length+" titles";
+  var SL={watching:"Watching",paused:"Paused",finished:"Done",sampled:"Tried"};
+  $("library").innerHTML=list.length?list.map(function(c){return tile(c,esc(c.mt==="movie"?"Film · "+(c.year||""):(c.watched_eps||0)+(c.episodes?"/"+c.episodes:"")+" eps · "+ago(c.last_watched)),{pill:false,prog:c.mt==="tv"?c.progress:null,status:SL[c.status]})}).join(""):'<div class="empty">No titles here.</div>';
+}
+
+/* taste */
+function renderTaste(){
+  var t=D.taste, top=function(ax){return (t[ax]||[])[0]};
+  var parts=[];
+  var c=top("case"),l=top("lead"),f=top("focus"),p=top("place"),to=top("tone"),pa=top("pace");
+  $("summary").innerHTML='You keep coming back to <em>'+esc((to?to[0]:"").toLowerCase()+" "+(c?c[0]:"").toLowerCase())+'</em> stories led by a <em>'+esc(l?l[0].toLowerCase():"detective")+'</em>, '+(f?'drawn to <em>'+esc(f[0].toLowerCase())+'</em>, ':'')+(p?'most often set in <em>'+esc(p[0])+'</em>':'')+(pa?', at a <em>'+esc(pa[0].toLowerCase())+'</em> pace':'')+'.';
+  var names={case:"Case shape",lead:"Lead",focus:"Focus",place:"Place",tone:"Tone",pace:"Pace"};
+  $("axes").innerHTML=Object.keys(D.axes).map(function(ax){
+    var rows=(t[ax]||[]).slice(0,5),max=rows.length?rows[0][1]:1;
+    return '<div class="axis"><h3>'+names[ax]+'</h3>'+(rows.length?rows.map(function(r){return '<div class="hbar"><span>'+esc(r[0])+'</span><span class="tr"><i style="width:'+Math.round(r[1]/max*100)+'%"></i></span></div>'}).join(""):'<p class="empty">Not enough yet</p>')+'</div>'}).join("");
+  $("people").innerHTML=(D.taste_people||[]).map(function(p){return '<span class="trait">'+esc(p[0])+'</span>'}).join("")||'<span class="empty">Credits arrive with the TMDB sync.</span>';
+  $("anchors").innerHTML=D.anchors.map(function(key){var c=byKey[key];if(!c)return"";
+    return '<button class="anc" type="button" data-open="'+key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+(c.traits_checked?'':' <span class="badge">Draft</span>')+'</h4>'+traitsHtml(c)+'</span></button>'}).join("");
+}
+
+/* detail sheet */
+function bar(name,w,val,max){
+  if(val==null)return '<span class="k">'+name+' <small>'+w+'</small></span><span class="tr"></span><span class="v na">—</span>';
+  return '<span class="k">'+name+' <small>'+w+'</small></span><span class="tr"><i style="width:'+Math.max(0,Math.min(100,val/max*100))+'%"></i></span><span class="v">'+(max===10?val.toFixed(1):Math.round(val))+'</span>';
+}
+function openShow(key){
+  var c=byKey[key];if(!c)return;
+  var inLib=c.status!==undefined&&!c.source;
+  var h='<div class="hero" style="'+heroStyle(c)+'"><button class="close" type="button" data-close aria-label="Close">✕</button><div><h3>'+esc(c.title)+'</h3><div class="sub">'+esc(sub(c))+(c.network?' · '+esc(c.network):'')+'</div></div></div><div class="inner">';
+  if(inLib){
+    h+='<div class="meta"><span><b>'+esc({watching:"Watching",paused:"Paused",finished:"Finished",sampled:"Tried"}[c.status]||"")+'</b></span>'+(c.mt==="tv"?'<span>'+(c.watched_eps||0)+(c.episodes?' of '+c.episodes:'')+' episodes</span>':'')+'<span>Last watched '+ago(c.last_watched)+'</span>'+(nextLine(c)?'<span>'+esc(nextLine(c))+'</span>':'')+'</div>';
+  } else {
+    h+='<div class="meta">'+scoreHtml(c)+whereHtml(c)+'</div>';
+  }
+  if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
+  if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).length>1?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
+  h+='<div><h5>Micro-genre'+(c.traits_checked?'':' · draft')+'</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
+  if(c.why&&c.why.length)h+='<div><h5>Why it fits you</h5><ul>'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul></div>';
+  if(c.caveat)h+='<p class="caveat"><strong>Worth knowing:</strong> '+esc(c.caveat)+'</p>';
+  if(!inLib&&c.imdb_votes){var lv=c.fame==="gem"?4:c.fame==="under-seen"?3:c.fame==="known"?2:1;h+='<div><h5>How hidden</h5><p style="font-size:.9rem">'+esc(fameLabel(c))+' · '+c.imdb_votes.toLocaleString("en-CA")+' IMDb votes'+(c.fame_note?'. '+esc(c.fame_note):'')+'</p><div class="fame">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=lv?"on":"")+'"></i>'}).join("")+'</div></div>'}
+  var sc=c.seed_scores||{};
+  if(!inLib&&c.score!=null)h+='<div><h5>Score breakdown</h5><div class="bars">'+bar("IMDb","40",c.imdb,10)+bar("TMDB","20",c.tmdb_votes>=20?c.tmdb_vote*10:sc.tmdb,100)+bar("Rotten T.","15",sc.rt,100)+bar("Metacritic","10",sc.mc,100)+bar("Trakt","10",sc.trakt,100)+bar("Letterboxd","5",sc.lb,100)+'</div></div>';
+  var ppl=(c.people||[]).slice(0,4).map(function(p){return esc(p.name)+' <small style="color:var(--faint)">'+esc(p.job)+'</small>'}).concat((c.cast||[]).slice(0,4).map(function(p){return esc(p.name)}));
+  if(ppl.length)h+='<div><h5>Made by and starring</h5><p style="font-size:.9rem;color:var(--muted)">'+ppl.join(" · ")+'</p></div>';
+  if(!inLib)h+='<div class="actions">'+(marks[key]?'<button class="btn" data-unmark="'+key+'">Bring it back</button>':'<button class="btn" data-mark="seen" data-id="'+key+'">Seen it</button><button class="btn quiet" data-mark="skip" data-id="'+key+'">Not for me</button>')+'</div>';
+  else if(c.status==="watching"||c.status==="paused")h+='<div class="actions"><button class="btn quiet" data-mark="done" data-id="'+key+'">Hide from Up next</button></div>';
+  h+='</div>';
+  sheet(h);
+}
+function sheet(h){$("sheet").innerHTML=h;var d=$("dlg");if(!d.open)d.showModal();$("sheet").scrollTop=0}
+$("dlg").addEventListener("click",function(e){if(e.target===this||e.target.closest("[data-close]"))this.close()});
+function simpleSheet(title,body){sheet('<div class="hero" style="'+grad(title)+';min-height:110px"><button class="close" type="button" data-close aria-label="Close">✕</button><h3>'+esc(title)+'</h3></div><div class="inner">'+body+'</div>')}
+function openHidden(){
+  var ids=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0});
+  simpleSheet("Seen and skipped",ids.length?'<div class="upnext">'+ids.map(function(id){var c=byKey[id];return '<div class="un" style="grid-template-columns:minmax(0,1fr) auto">'+'<span><h4>'+esc(c?c.title:id)+'</h4><span class="line">'+(marks[id].state==="seen"?"Seen":"Not for me")+'</span></span><button class="btn quiet" data-unmark="'+id+'">Bring back</button></div>'}).join("")+'</div><p style="color:var(--faint);font-size:.84rem">Saved in this browser. Mark it in PMDB too and it carries everywhere after the nightly sync.</p>':'<p>Nothing yet. Tap “Seen it” or “Not for me” on any pick and it stops being suggested.</p>');
+}
+function openHow(){
+  simpleSheet("How picks are made",
+  '<div><h5>Tied to what you watched</h5><p>Every pick links to a show in your history. <span class="badge credit">Same writer</span> or <span class="badge credit">Same actor</span> is a real credit. <span class="badge">Thread</span> means it picks up the same kind of story.</p></div>'+
+  '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint comes from how far you got into each show, so a finished series counts more than a sampled one. The craving chips narrow picks to the axes you choose.</p></div>'+
+  '<div><h5>Never something you\'ve seen</h5><p>Everything in your PMDB history is excluded, plus anything you mark here or in PMDB.</p></div>'+
+  '<div><h5>Famous shows wait</h5><p>Well-known titles, and anything with over 60,000 IMDb votes, only appear when you turn on “Include well-known”. Under 8,000 votes counts as a hidden gem.</p></div>'+
+  '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. Fit and the link to your history come first. The score breaks ties.</p></div>'+
+  '<p style="color:var(--faint);font-size:.84rem">Synced from PMDB '+ago(D.synced_at)+(D.has_tmdb?' with TMDB credits and Canadian streaming.':'. TMDB details arrive with the next sync.')+'</p>');
+}
+
+/* marks */
+var tt;
+function toast(msg,undo){var t=$("toast");t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" data-unmark="'+undo+'">Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},4000)}
+function mark(id,s){
+  var key=s==="done"?"done:"+id:id;
+  marks[key]={state:s,at:new Date().toISOString()};store("wsiw2-marks",marks);render();
+  var c=byKey[id];toast((c?c.title:"Show")+(s==="seen"?" marked as seen":s==="done"?" hidden from Up next":" hidden"),key);
+}
+function unmark(id){delete marks[id];store("wsiw2-marks",marks);render();$("toast").hidden=true}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-open],[data-mark],[data-unmark],[data-next],[data-preset],[data-pick],[data-len],[data-lib],[data-tab]");if(!b)return;
+  var ds=b.dataset;
+  if(ds.tab){st.tab=ds.tab;save();showTab();return}
+  if(ds.preset){st.preset=ds.preset;st.skip=[];save();render();return}
+  if(ds.pick){var i=st.picked.indexOf(ds.pick);if(i>=0)st.picked.splice(i,1);else st.picked.push(ds.pick);st.skip=[];save();render();return}
+  if(ds.len){st.len=ds.len;st.skip=[];save();render();return}
+  if(ds.lib){st.lib=ds.lib;render();return}
+  if(ds.mark){mark(ds.id,ds.mark);if($("dlg").open)$("dlg").close();return}
+  if(ds.unmark){unmark(ds.unmark);if($("dlg").open)$("dlg").close();return}
+  if(ds.next){st.skip.push(ds.next);render();return}
+  if(ds.open)openShow(ds.open);
+});
+$("refineBtn").onclick=function(){var r=$("refine"),o=r.hidden;r.hidden=!o;this.setAttribute("aria-expanded",o);this.textContent=o?"Done":"Fine-tune"};
+$("canon").onclick=function(){st.canon=!st.canon;save();render()};
+$("detOnly").onclick=function(){st.det=!st.det;render()};
+$("openHidden").onclick=openHidden;$("openHow").onclick=openHow;
+
+function showTab(){
+  ["tonight","tracker","taste"].forEach(function(t){$("v-"+t).hidden=st.tab!==t;document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected",st.tab===t)});
+  render();window.scrollTo(0,0);
+}
+function render(){
+  if(!D)return;
+  if(st.tab==="tonight")renderTonightView();
+  else if(st.tab==="tracker")renderTracker();
+  else renderTaste();
+}
+
+marks=store("wsiw2-marks")||{};
+fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
+  D=d;
+  d.library.forEach(function(c){byKey[c.key]=c});
+  d.pool.forEach(function(c){c.source=c.source||"discovery";byKey[c.key]=c});
+  // a show you've since watched in PMDB drops out of the pool automatically; tidy stale marks
+  $("sync").textContent=d.library.length+" tracked · synced "+ago(d.synced_at);
+  showTab();
+}).catch(function(){$("tonight").innerHTML='<div class="empty">Couldn\'t load your shows. Reload to try again.</div>'});
+})();
+</script>
+</body>
+</html>

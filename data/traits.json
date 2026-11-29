@@ -1,0 +1,943 @@
+{
+ "tv:4860": {
+  "title": "Waking the Dead",
+  "traits": {
+   "case": [
+    "Cold cases"
+   ],
+   "lead": [
+    "Squad",
+    "Specialist"
+   ],
+   "focus": [
+    "Procedure",
+    "Character study"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Cold Case Unit with a psychologist and pathologist at the table; two-part stories.",
+  "checked_by_sameer": false
+ },
+ "tv:2593": {
+  "title": "Without a Trace",
+  "traits": {
+   "case": [
+    "Case of the week"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Victim's family",
+    "Procedure"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "FBI missing persons; the 48-hour clock drives every episode.",
+  "checked_by_sameer": false
+ },
+ "tv:66023": {
+  "title": "Marcella",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Character study"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "A DS with blackouts who may be part of the crime.",
+  "checked_by_sameer": false
+ },
+ "tv:85526": {
+  "title": "Der Pass",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Killer's side",
+    "Small-town secrets"
+   ],
+   "place": [
+    "Europe"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "German and Austrian detectives on an Alpine ritual killer (Pagan Peak).",
+  "checked_by_sameer": false
+ },
+ "tv:67743": {
+  "title": "Cardinal",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Character study",
+    "Killer's side"
+   ],
+   "place": [
+    "Canada"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Northern Ontario winter; we see the killers early.",
+  "checked_by_sameer": false
+ },
+ "tv:213306": {
+  "title": "Cross",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Specialist"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "Detective-psychologist versus a showy serial killer.",
+  "checked_by_sameer": false
+ },
+ "tv:204490": {
+  "title": "Criminal Record",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Institutional rot"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Old DCI and young DS fight over a possible wrongful conviction.",
+  "checked_by_sameer": false
+ },
+ "tv:239909": {
+  "title": "High Country",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "Australia & NZ"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "A city cop posted to a remote Victorian town where people go missing.",
+  "checked_by_sameer": false
+ },
+ "tv:84661": {
+  "title": "The Outsider",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Squad",
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Victim's family"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Procedural that turns supernatural; Holly Gibney as outsider investigator.",
+  "checked_by_sameer": false
+ },
+ "tv:43982": {
+  "title": "Line of Duty",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Anti-corruption"
+   ],
+   "focus": [
+    "Institutional rot",
+    "Procedure"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "AC-12 interviews; police investigating police.",
+  "checked_by_sameer": false
+ },
+ "tv:245703": {
+  "title": "Dept. Q",
+  "traits": {
+   "case": [
+    "Cold cases"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Character study"
+   ],
+   "place": [
+    "Scotland"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "A basement cold-case unit of misfits in Edinburgh.",
+  "checked_by_sameer": false
+ },
+ "tv:93481": {
+  "title": "Dublin Murders",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Character study",
+    "Small-town secrets"
+   ],
+   "place": [
+    "Ireland"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Two detectives, two linked cases, one carrying a buried childhood trauma.",
+  "checked_by_sameer": false
+ },
+ "tv:234212": {
+  "title": "Scrublands",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "Australia & NZ"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "A journalist reopens a priest's shooting in a drought town.",
+  "checked_by_sameer": false
+ },
+ "tv:95480": {
+  "title": "Slow Horses",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Espionage",
+    "Institutional rot"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "Disgraced MI5 rejects; dry humour over real stakes.",
+  "checked_by_sameer": false
+ },
+ "tv:124800": {
+  "title": "Love & Death",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "True crime told from the accused's side (Candy Montgomery).",
+  "checked_by_sameer": false
+ },
+ "tv:85853": {
+  "title": "Perry Mason",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Institutional rot"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "1930s LA PI turned lawyer against a corrupt city.",
+  "checked_by_sameer": false
+ },
+ "tv:252284": {
+  "title": "The Red King",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "UK rural & coast"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "A DS exiled to a Welsh island with a pagan cult.",
+  "checked_by_sameer": false
+ },
+ "tv:194636": {
+  "title": "Karen Pirie",
+  "traits": {
+   "case": [
+    "Cold cases"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Procedure",
+    "Small-town secrets"
+   ],
+   "place": [
+    "Scotland"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Val McDermid's cold-case DS in Fife.",
+  "checked_by_sameer": false
+ },
+ "tv:157062": {
+  "title": "The Suspect",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "A psychologist becomes the prime suspect; the accused is the centre.",
+  "checked_by_sameer": false
+ },
+ "tv:6322": {
+  "title": "Wire in the Blood",
+  "traits": {
+   "case": [
+    "Case of the week"
+   ],
+   "lead": [
+    "Specialist"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Clinical psychologist profiling killers in the North.",
+  "checked_by_sameer": false
+ },
+ "tv:82681": {
+  "title": "The Cry",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Victim's family"
+   ],
+   "place": [
+    "Scotland",
+    "Australia & NZ"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "A missing baby, told through the mother.",
+  "checked_by_sameer": false
+ },
+ "tv:248852": {
+  "title": "Untamed",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "A national parks agent on a death in Yosemite.",
+  "checked_by_sameer": false
+ },
+ "tv:88358": {
+  "title": "Wisting",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Procedure"
+   ],
+   "place": [
+    "Nordic"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Norwegian detective, patient casework, snow.",
+  "checked_by_sameer": false
+ },
+ "tv:155243": {
+  "title": "Sherwood",
+  "traits": {
+   "case": [
+    "One case a season"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Small-town secrets",
+    "Institutional rot"
+   ],
+   "place": [
+    "UK rural & coast"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Mining-town killings opening old strike wounds.",
+  "checked_by_sameer": false
+ },
+ "tv:67394": {
+  "title": "Midnight Sun",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "Nordic"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "French detective and Sámi prosecutor in Kiruna.",
+  "checked_by_sameer": false
+ },
+ "tv:95442": {
+  "title": "Deadwater Fell",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Victim's family",
+    "Character study"
+   ],
+   "place": [
+    "Scotland"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "A house fire in a Scottish village; the family is the mystery.",
+  "checked_by_sameer": false
+ },
+ "tv:46648": {
+  "title": "True Detective",
+  "traits": {
+   "case": [
+    "Anthology"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Character study"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Two detectives across years; mood over method.",
+  "checked_by_sameer": false
+ },
+ "tv:233324": {
+  "title": "The Jetty",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Lone detective"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "UK rural & coast"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "A Lancashire lake town and a podcaster digging into the past.",
+  "checked_by_sameer": false
+ },
+ "tv:116500": {
+  "title": "The Pembrokeshire Murders",
+  "traits": {
+   "case": [
+    "Cold cases"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Procedure"
+   ],
+   "place": [
+    "UK rural & coast"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "True-story cold case solved through forensics.",
+  "checked_by_sameer": false
+ },
+ "tv:2171": {
+  "title": "Cold Case",
+  "traits": {
+   "case": [
+    "Case of the week",
+    "Cold cases"
+   ],
+   "lead": [
+    "Squad"
+   ],
+   "focus": [
+    "Victim's family"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Philadelphia unit reopening old murders.",
+  "checked_by_sameer": false
+ },
+ "tv:2651": {
+  "title": "Profiler",
+  "traits": {
+   "case": [
+    "Case of the week"
+   ],
+   "lead": [
+    "Specialist"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "Forensic psychologist with an FBI task force.",
+  "checked_by_sameer": false
+ },
+ "tv:97082": {
+  "title": "The Gloaming",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "Australia & NZ"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Tasmanian ex-lovers on a ritual killing.",
+  "checked_by_sameer": false
+ },
+ "tv:61874": {
+  "title": "Quirke",
+  "traits": {
+   "case": [
+    "Case of the week"
+   ],
+   "lead": [
+    "Specialist"
+   ],
+   "focus": [
+    "Institutional rot",
+    "Character study"
+   ],
+   "place": [
+    "Ireland"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "1950s Dublin pathologist, Church and state secrets.",
+  "checked_by_sameer": false
+ },
+ "tv:248698": {
+  "title": "The Crow Girl",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Partner duo",
+    "Specialist"
+   ],
+   "focus": [
+    "Killer's side"
+   ],
+   "place": [
+    "UK city"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Measured"
+   ]
+  },
+  "note": "Bristol detective and a psychotherapist.",
+  "checked_by_sameer": false
+ },
+ "tv:279283": {
+  "title": "Genombrottet",
+  "traits": {
+   "case": [
+    "Cold cases"
+   ],
+   "lead": [
+    "Specialist"
+   ],
+   "focus": [
+    "Procedure"
+   ],
+   "place": [
+    "Nordic"
+   ],
+   "tone": [
+    "Steady"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "Genealogy cracks a 16-year-old double murder (The Breakthrough).",
+  "checked_by_sameer": false
+ },
+ "tv:259731": {
+  "title": "His & Hers",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Partner duo"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "US"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Propulsive"
+   ]
+  },
+  "note": "A detective and his ex-wife, a reporter, on a murder in their hometown.",
+  "checked_by_sameer": false
+ },
+ "tv:271823": {
+  "title": "Playing Gracie Darling",
+  "traits": {
+   "case": [
+    "Single-case limited"
+   ],
+   "lead": [
+    "Civilian sleuth"
+   ],
+   "focus": [
+    "Small-town secrets"
+   ],
+   "place": [
+    "Australia & NZ"
+   ],
+   "tone": [
+    "Bleak"
+   ],
+   "pace": [
+    "Slow burn"
+   ]
+  },
+  "note": "A childhood séance game and a girl who vanished.",
+  "checked_by_sameer": false
+ }
+}

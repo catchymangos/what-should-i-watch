@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""Nightly sync: PMDB history + TMDB metadata + IMDb ratings -> site/data.json.
+
+Env: PMDB_API_KEY (required), TMDB_API_KEY (optional; without it, TV metadata
+comes from TVmaze and the candidate pool does not grow).
+
+Inputs in data/:
+  traits.json      hand-checked micro-genre traits, keyed "tv:<tmdb_id>" / "movie:<tmdb_id>"
+  seed_pool.json   hand-picked candidate shows (from v1/v2), with loglines and anchors
+  canon.json       well-known titles held back unless "Include well-known" is on
+  cache.json       metadata cache (committed so nightly runs stay fast)
+Output: site/data.json
+"""
+import csv, gzip, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+from collections import Counter, defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = lambda *p: os.path.join(ROOT, "data", *p)
+PMDB = "https://publicmetadb.com/api/external"
+PMDB_KEY = os.environ.get("PMDB_API_KEY", "")
+TMDB_KEY = os.environ.get("TMDB_API_KEY", "")
+UA = {"User-Agent": "what-should-i-watch-sync/1.0 (+github.com/catchymangos/what-should-i-watch)"}
+REGION = "CA"
+CRIME, MYSTERY = 80, 9648
+log = []
+
+
+def say(*a):
+    msg = " ".join(str(x) for x in a)
+    log.append(msg); print(msg, file=sys.stderr)
+
+
+def load(p, default):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return default
+
+
+cache = load(D("cache.json"), {})
+
+
+def http(url, headers=None, retries=4):
+    h = dict(UA, **(headers or {}))
+    for i in range(retries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30) as r:
+                body = r.read()
+                return json.loads(body) if body[:1] in (b"{", b"[") else body
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 404):
+                return None
+            time.sleep(3 * (i + 1))
+        except Exception:
+            time.sleep(2 * (i + 1))
+    return None
+
+
+def pmdb(path):
+    return http(f"{PMDB}/{path}", {"Authorization": f"Bearer {PMDB_KEY}"})
+
+
+def pmdb_pages(path):
+    out, p = [], 1
+    while True:
+        d = pmdb(f"{path}{'&' if '?' in path else '?'}page={p}") or {}
+        out += d.get("items", [])
+        if p >= (d.get("totalPages") or 1):
+            return out
+        p += 1
+
+
+def tmdb(path, **q):
+    if not TMDB_KEY:
+        return None
+    q = urllib.parse.urlencode(q)
+    # v4 read tokens are long JWTs; v3 keys are 32 hex chars
+    if len(TMDB_KEY) > 40:
+        return http(f"https://api.themoviedb.org/3/{path}?{q}", {"Authorization": f"Bearer {TMDB_KEY}"})
+    return http(f"https://api.themoviedb.org/3/{path}?api_key={TMDB_KEY}&{q}")
+
+
+def cached(key, fn, max_age_days=None):
+    hit = cache.get(key)
+    if hit is not None and (max_age_days is None or time.time() - hit.get("_t", 0) < max_age_days * 86400):
+        return hit.get("v")
+    v = fn()
+    cache[key] = {"v": v, "_t": time.time()}
+    return v
+
+
+# ---------- metadata ----------
+def tmdb_title(mt, tid):
+    """Normalised record from TMDB (details + credits + keywords + CA providers)."""
+    app = "aggregate_credits,keywords,watch/providers,external_ids,recommendations" if mt == "tv" else \
+          "credits,keywords,watch/providers,external_ids,recommendations"
+    d = tmdb(f"{mt}/{tid}", append_to_response=app)
+    if not d:
+        return None
+    kw = [k["name"] for k in (d.get("keywords") or {}).get("results" if mt == "tv" else "keywords", [])]
+    prov = ((d.get("watch/providers") or {}).get("results") or {}).get(REGION) or {}
+    people = []
+    if mt == "tv":
+        for c in d.get("created_by", []):
+            people.append({"id": c["id"], "name": c["name"], "job": "Creator"})
+        crew = (d.get("aggregate_credits") or {}).get("crew", [])
+        for c in sorted(crew, key=lambda c: -c.get("total_episode_count", 0)):
+            jobs = {j["job"] for j in c.get("jobs", [])}
+            j = next((x for x in ("Writer", "Screenplay", "Showrunner", "Director", "Executive Producer") if x in jobs), None)
+            if j and len([p for p in people if p["job"] == j]) < 4:
+                people.append({"id": c["id"], "name": c["name"], "job": j})
+        cast = (d.get("aggregate_credits") or {}).get("cast", [])[:8]
+    else:
+        crew = (d.get("credits") or {}).get("crew", [])
+        for c in crew:
+            if c.get("job") in ("Director", "Screenplay", "Writer", "Novel"):
+                people.append({"id": c["id"], "name": c["name"], "job": c["job"]})
+        cast = (d.get("credits") or {}).get("cast", [])[:8]
+    return {
+        "title": d.get("name") or d.get("title"),
+        "original_title": d.get("original_name") or d.get("original_title"),
+        "year": (d.get("first_air_date") or d.get("release_date") or "")[:4] or None,
+        "ended": (d.get("last_air_date") or "")[:4] if d.get("status") in ("Ended", "Canceled") else None,
+        "status": d.get("status"),
+        "overview": d.get("overview"),
+        "genres": [g["id"] for g in d.get("genres", [])],
+        "genre_names": [g["name"] for g in d.get("genres", [])],
+        "country": (d.get("origin_country") or [c["iso_3166_1"] for c in d.get("production_countries", [])] or [None])[0],
+        "language": d.get("original_language"),
+        "network": ((d.get("networks") or d.get("production_companies") or [{}])[0]).get("name"),
+        "companies": [c["name"] for c in d.get("production_companies", [])[:4]],
+        "seasons": d.get("number_of_seasons"),
+        "episodes": d.get("number_of_episodes"),
+        "runtime": (d.get("episode_run_time") or [None])[0] if mt == "tv" else d.get("runtime"),
+        "tmdb_vote": d.get("vote_average"), "tmdb_votes": d.get("vote_count"), "popularity": d.get("popularity"),
+        "poster": f"https://image.tmdb.org/t/p/w342{d['poster_path']}" if d.get("poster_path") else None,
+        "backdrop": f"https://image.tmdb.org/t/p/w780{d['backdrop_path']}" if d.get("backdrop_path") else None,
+        "keywords": kw[:40],
+        "people": people[:14],
+        "cast": [{"id": c["id"], "name": c["name"]} for c in cast],
+        "imdb_id": (d.get("external_ids") or {}).get("imdb_id"),
+        "where": [p["provider_name"] for p in prov.get("flatrate", [])][:4],
+        "where_free": [p["provider_name"] for p in prov.get("free", []) + prov.get("ads", [])][:3],
+        "recs": [{"id": r["id"], "mt": r.get("media_type", mt)} for r in (d.get("recommendations") or {}).get("results", [])[:12]],
+        "seasons_eps": [s.get("episode_count") for s in d.get("seasons", []) if s.get("season_number", 0) > 0] if mt == "tv" else None,
+    }
+
+
+def fallback_title(mt, tid):
+    """No TMDB key: PMDB mapping -> TVmaze (TV) / IMDb suggestion (title, year)."""
+    m = (pmdb(f"mappings?tmdb_id={tid}&media_type={mt}") or {}).get("mappings", {})
+    ids = {t: (m.get(t) or [{}])[0].get("value") for t in ("imdb", "tvdb")}
+    rec = {"imdb_id": ids.get("imdb"), "keywords": [], "people": [], "cast": [], "where": [], "where_free": [], "recs": [], "genres": []}
+    tt = ids.get("imdb")
+    if mt == "tv":
+        show = (tt and http(f"https://api.tvmaze.com/lookup/shows?imdb={tt}")) or \
+               (ids.get("tvdb") and http(f"https://api.tvmaze.com/lookup/shows?thetvdb={ids['tvdb']}"))
+        if isinstance(show, dict):
+            full = http(f"https://api.tvmaze.com/shows/{show['id']}?embed[]=cast&embed[]=crew&embed[]=seasons") or show
+            emb = full.get("_embedded", {})
+            net = full.get("network") or full.get("webChannel") or {}
+            gmap = {"Crime": CRIME, "Mystery": MYSTERY, "Drama": 18, "Comedy": 35, "Thriller": 53}
+            rec.update({
+                "title": full.get("name"), "year": (full.get("premiered") or "")[:4] or None,
+                "ended": (full.get("ended") or "")[:4] or None, "status": full.get("status"),
+                "overview": re.sub("<[^>]+>", "", full.get("summary") or ""),
+                "genre_names": full.get("genres"), "genres": [gmap[g] for g in full.get("genres", []) if g in gmap],
+                "country": (net.get("country") or {}).get("code"), "language": (full.get("language") or "")[:2].lower() or None,
+                "network": net.get("name"), "runtime": full.get("averageRuntime") or full.get("runtime"),
+                "poster": (full.get("image") or {}).get("medium"),
+                "people": [{"id": f"m{c['person']['id']}", "name": c["person"]["name"], "job": c["type"]}
+                           for c in emb.get("crew", []) if c["type"] in ("Creator", "Developer", "Writer", "Showrunner")][:10],
+                "cast": [{"id": f"m{c['person']['id']}", "name": c["person"]["name"]} for c in emb.get("cast", [])[:8]],
+                "seasons_eps": [s.get("episodeOrder") for s in emb.get("seasons", []) if s.get("number", 0) > 0],
+            })
+            rec["seasons"] = len(rec["seasons_eps"] or []) or None
+            rec["episodes"] = sum(x or 0 for x in rec["seasons_eps"] or []) or None
+            time.sleep(0.5)
+    if not rec.get("title") and tt:
+        s = http(f"https://v3.sg.media-imdb.com/suggestion/t/{tt}.json") or {}
+        hit = next((x for x in s.get("d", []) if x.get("id") == tt), {})
+        rec.update(title=hit.get("l"), year=str(hit.get("y") or "") or None,
+                   poster=rec.get("poster") or (hit.get("i") or {}).get("imageUrl"))
+    return rec
+
+
+def meta(mt, tid):
+    key = f"{'tmdb' if TMDB_KEY else 'fb'}:{mt}:{tid}"
+    return cached(key, lambda: tmdb_title(mt, tid) if TMDB_KEY else fallback_title(mt, tid), max_age_days=14) or {}
+
+
+# ---------- IMDb ratings (public dataset, non-commercial use) ----------
+def imdb_ratings(wanted):
+    raw = http("https://datasets.imdbws.com/title.ratings.tsv.gz")
+    if not isinstance(raw, bytes):
+        say("IMDb ratings download failed; keeping cached ratings")
+        return cache.get("imdb_ratings", {}).get("v", {})
+    out = {}
+    for line in gzip.decompress(raw).decode().splitlines()[1:]:
+        tt, r, v = line.split("\t")
+        if tt in wanted:
+            out[tt] = [float(r), int(v)]
+    cache["imdb_ratings"] = {"v": out, "_t": time.time()}
+    return out
+
+
+# ---------- micro-genre traits ----------
+TRAIT_AXES = {
+    "case": ["Case of the week", "One case a season", "Single-case limited", "Cold cases", "Anthology"],
+    "lead": ["Lone detective", "Partner duo", "Squad", "Specialist", "Civilian sleuth", "Anti-corruption", "Undercover"],
+    "focus": ["Procedure", "Character study", "Institutional rot", "Small-town secrets", "Victim's family", "Killer's side", "Espionage"],
+    "place": ["UK city", "UK rural & coast", "Scotland", "Ireland", "Nordic", "Australia & NZ", "Canada", "US", "Europe"],
+    "tone": ["Bleak", "Steady", "Warm"],
+    "pace": ["Slow burn", "Measured", "Propulsive"],
+}
+KW = [  # (axis, value, regex over keywords + overview)
+    ("case", "Cold cases", r"cold case"), ("case", "Anthology", r"anthology"),
+    ("lead", "Specialist", r"forensic|pathologist|profiler|psychologist|coroner|criminal profil"),
+    ("lead", "Civilian sleuth", r"amateur (detective|sleuth)|private (detective|investigator)|journalist|reporter|podcast"),
+    ("lead", "Anti-corruption", r"internal affairs|anti-corruption|police corruption|corrupt cop"),
+    ("lead", "Undercover", r"undercover"), ("lead", "Partner duo", r"buddy cop|police partner|odd couple|partner"),
+    ("lead", "Squad", r"task force|police unit|police squad|ensemble"),
+    ("focus", "Institutional rot", r"conspiracy|corruption|cover[- ]up|politic"),
+    ("focus", "Small-town secrets", r"small town|village|island|rural|remote|secret"),
+    ("focus", "Victim's family", r"grief|missing (child|person|girl|boy)|mother|father|family"),
+    ("focus", "Killer's side", r"serial killer|murderer's point of view|perpetrator|cat and mouse"),
+    ("focus", "Espionage", r"spy|espionage|mi5|mi6|intelligence"),
+    ("focus", "Procedure", r"police procedural|procedural|investigation"),
+    ("place", "Scotland", r"scotland|glasgow|edinburgh|highlands|shetland"),
+    ("place", "Ireland", r"ireland|dublin|belfast"),
+    ("place", "UK rural & coast", r"yorkshire|cornwall|countryside|coast|village|lake district|wales|welsh"),
+    ("tone", "Bleak", r"bleak|dark|brutal|violence|nordic noir|scandinavian noir"),
+    ("tone", "Warm", r"cozy|comedy|lighthearted|quirky"),
+]
+PLACE_BY_COUNTRY = {"GB": "UK city", "IE": "Ireland", "NO": "Nordic", "SE": "Nordic", "DK": "Nordic", "IS": "Nordic",
+                    "FI": "Nordic", "AU": "Australia & NZ", "NZ": "Australia & NZ", "CA": "Canada", "US": "US"}
+
+
+def infer_traits(m, mt):
+    text = " ".join(m.get("keywords") or []).lower() + " " + (m.get("overview") or "").lower()
+    t = defaultdict(list)
+    for axis, val, rx in KW:
+        if re.search(rx, text) and val not in t[axis]:
+            t[axis].append(val)
+    c = m.get("country")
+    if c in PLACE_BY_COUNTRY and not (c == "GB" and t["place"]):
+        t["place"].append(PLACE_BY_COUNTRY[c])
+    elif c and c not in PLACE_BY_COUNTRY:
+        t["place"].append("Europe" if c in "FR DE IT ES BE NL AT CH PL CZ PT".split() else c)
+    eps, seas = m.get("episodes") or 0, m.get("seasons") or 0
+    if mt == "tv" and not t["case"]:
+        per = eps / seas if seas else 0
+        if seas == 1 and eps and eps <= 10 and m.get("status") in ("Ended", "Canceled"):
+            t["case"].append("Single-case limited")
+        elif per >= 13:
+            t["case"].append("Case of the week")
+        elif per:
+            t["case"].append("One case a season")
+    if 35 in (m.get("genres") or []) and "Warm" not in t["tone"]:
+        t["tone"].append("Warm")
+    if not t["lead"]:
+        t["lead"].append("Lone detective")
+    return {k: v[:2] for k, v in t.items()}
+
+
+# ---------- main ----------
+def main():
+    if not PMDB_KEY:
+        sys.exit("PMDB_API_KEY is not set")
+    say(f"TMDB key: {'yes' if TMDB_KEY else 'no (TVmaze fallback, pool will not grow)'}")
+    shows = pmdb_pages("watched/shows")
+    watched = pmdb_pages("watched")
+    resume = pmdb_pages("resume")
+    dropped = pmdb_pages("dropped")
+    ni = pmdb_pages("not-interested")
+    lists = pmdb_pages("lists")
+    wl = []
+    for L in lists:
+        wl += [dict(i, list=L["name"]) for i in pmdb_pages(f"lists/{L['id']}/items?perPage=100")]
+    say(f"PMDB: {len(shows)} shows, {len(watched)} watch entries, {len(resume)} in progress, "
+        f"{len(wl)} on lists, {len(dropped)} dropped, {len(ni)} not interested")
+
+    traits_manual = load(D("traits.json"), {})
+    seed = load(D("seed_pool.json"), [])
+    canon = set(load(D("canon.json"), []))
+    also_seen = {t.lower() for t in load(D("also_seen.json"), [])}  # watched before PMDB tracking
+
+    # per-show episode detail
+    eps_by_show = defaultdict(set); last = {}
+    movies = {}
+    for w in watched:
+        if w["media_type"] == "tv":
+            eps_by_show[w["tmdb_id"]].add((w["season"], w["episode"]))
+            if w["tmdb_id"] not in last or w["watched_at"] > last[w["tmdb_id"]]:
+                last[w["tmdb_id"]] = w["watched_at"]
+        else:
+            movies.setdefault(w["tmdb_id"], w.get("watched_at"))
+    res_by = {}
+    for r in resume:
+        k = (r["media_type"], r["tmdb_id"])
+        if k not in res_by or r["updated"] > res_by[k]["updated"]:
+            res_by[k] = r
+
+    seen = {("tv", s["tmdb_id"]) for s in shows} | {("movie", m) for m in movies}
+    blocked = {(x["media_type"], x["tmdb_id"]) for x in dropped + ni}
+    wl_keys = {(x["media_type"], x["tmdb_id"]) for x in wl}
+
+    def card(mt, tid, m):
+        key = f"{mt}:{tid}"
+        tr = traits_manual.get(key, {}).get("traits") or infer_traits(m, mt)
+        return {"key": key, "mt": mt, "tmdb_id": tid, "title": m.get("title"), "year": m.get("year"),
+                "ended": m.get("ended"), "status": m.get("status"), "overview": m.get("overview"),
+                "country": m.get("country"), "network": m.get("network"), "runtime": m.get("runtime"),
+                "seasons": m.get("seasons"), "episodes": m.get("episodes"), "seasons_eps": m.get("seasons_eps"),
+                "poster": m.get("poster"), "backdrop": m.get("backdrop"), "genres": m.get("genres") or [],
+                "imdb_id": m.get("imdb_id"), "tmdb_vote": m.get("tmdb_vote"), "tmdb_votes": m.get("tmdb_votes"),
+                "where": m.get("where") or [], "where_free": m.get("where_free") or [],
+                "people": m.get("people") or [], "cast": (m.get("cast") or [])[:6],
+                "traits": tr, "traits_checked": bool(traits_manual.get(key, {}).get("checked_by_sameer")),
+                "trait_note": traits_manual.get(key, {}).get("note")}
+
+    # tracker
+    library = []
+    for s in shows:
+        m = meta("tv", s["tmdb_id"]); c = card("tv", s["tmdb_id"], m)
+        got = eps_by_show[s["tmdb_id"]]
+        total = m.get("episodes") or 0
+        se = sorted(got)[-1] if got else None
+        r = res_by.get(("tv", s["tmdb_id"]))
+        done = total and len(got) >= total * 0.9
+        days = (time.time() - time.mktime(time.strptime(s["last_watched_at"][:19], "%Y-%m-%d %H:%M:%S"))) / 86400
+        status = "finished" if done else ("watching" if days < 30 else "paused")
+        if total and len(got) < total * 0.35 and days > 60:
+            status = "sampled"
+        c.update(watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
+                 resume=({"s": r["season"], "e": r["episode"], "pct": r["progress"]} if r else None),
+                 progress=round(min(1, len(got) / total), 3) if total else None)
+        library.append(c)
+    for tid, at in movies.items():
+        m = meta("movie", tid); c = card("movie", tid, m)
+        c.update(status="finished", last_watched=at, progress=1)
+        library.append(c)
+    for (mt, tid), r in res_by.items():
+        if mt == "movie" and ("movie", tid) not in seen:
+            m = meta("movie", tid); c = card("movie", tid, m)
+            c.update(status="watching", last_watched=r["updated"], progress=r["progress"] / 100, resume={"pct": r["progress"]})
+            library.append(c)
+
+    # IMDb ratings for everything we know
+    wanted = {c["imdb_id"] for c in library if c.get("imdb_id")}
+
+    # taste profile: engagement-weighted trait + people + keyword counts
+    crime = [c for c in library if set(c["genres"]) & {CRIME, MYSTERY}]
+    def weight(c):
+        if c["mt"] == "movie":
+            return 0.6
+        w = (c.get("progress") or 0.3) * 1.5 + min((c.get("watched_eps") or 0) / 20, 1.5)
+        return w * (0.4 if c["status"] == "sampled" else 1)
+    taste_traits = defaultdict(Counter); taste_people = Counter(); people_names = {}
+    for c in crime:
+        w = weight(c)
+        for ax, vals in c["traits"].items():
+            for v in vals:
+                taste_traits[ax][v] += w
+        for p in c["people"] + c["cast"][:4]:
+            taste_people[p["id"]] += w; people_names[p["id"]] = p["name"]
+    for x in dropped + ni:
+        m = meta(x["media_type"], x["tmdb_id"])
+        for ax, vals in infer_traits(m, x["media_type"]).items():
+            for v in vals:
+                taste_traits[ax][v] -= 1.5
+    anchors = sorted(crime, key=weight, reverse=True)
+
+    # candidate pool
+    cands = {}
+    def add(mt, tid, link):
+        k = (mt, tid)
+        if k in seen or k in blocked:
+            return
+        cands.setdefault(k, []).append(link)
+    for a in anchors[:40]:
+        if not TMDB_KEY:
+            break
+        for p in [p for p in a["people"] if p["job"] in ("Creator", "Writer", "Showrunner", "Screenplay", "Novel")][:4] + a["cast"][:3]:
+            cr = cached(f"person:{p['id']}", lambda: tmdb(f"person/{p['id']}/combined_credits"), max_age_days=30) or {}
+            is_cast = p in a["cast"]
+            for x in (cr.get("cast") if is_cast else cr.get("crew")) or []:
+                g = set(x.get("genre_ids") or [])
+                if not g & {CRIME, MYSTERY} or x.get("media_type") not in ("tv", "movie"):
+                    continue
+                if x.get("media_type") == "tv" and is_cast and (x.get("episode_count") or 99) < 3:
+                    continue  # guest spots are not a real link
+                add(x["media_type"], x["id"], {"type": "credit", "label": "Same actor" if is_cast else f"Same {p['job'].lower()}",
+                                               "person": p["name"], "from": a["title"], "from_key": a["key"]})
+        for r in (meta(a["mt"], a["tmdb_id"]).get("recs") or [])[:8]:
+            add(r["mt"], r["id"], {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"]})
+    for x in wl:
+        add(x["media_type"], x["tmdb_id"], {"type": "watchlist", "label": "On your watchlist", "from": x["list"]})
+    seed_by_key = {}
+    for s in seed:
+        if s.get("tmdb_id"):
+            seed_by_key[(s["mt"], s["tmdb_id"])] = s
+            add(s["mt"], s["tmdb_id"], s.get("anchor") or {"type": "thread", "label": "Thread", "from": "your history"})
+    say(f"candidates before filtering: {len(cands)}")
+
+    # rank anchors by how many links → keep the strongest few hundred
+    def link_strength(links):
+        return sum(3 if l["type"] == "credit" else 2 if l["type"] == "watchlist" else 1 for l in links)
+    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:350]
+    pool = []
+    for (mt, tid), links in top:
+        m = meta(mt, tid)
+        if not m.get("title") or m["title"].lower() in also_seen:
+            continue
+        if mt == "tv" and not set(m.get("genres") or []) & {CRIME, MYSTERY} and (mt, tid) not in wl_keys:
+            continue
+        c = card(mt, tid, m)
+        s = seed_by_key.get((mt, tid), {})
+        c.update(links=links[:6], logline=s.get("logline"), why=s.get("why"), caveat=s.get("caveat"),
+                 fame_note=s.get("fameNote"), seed_scores=s.get("score"), seed={"watch": s.get("watch")},
+                 source="watchlist" if (mt, tid) in wl_keys else "discovery")
+        if not set(c["genres"]) & {CRIME, MYSTERY} and not (s and not s.get("offGenre")):
+            c["source"] = "offgenre"  # kept for the off-genre shelf, never in Tonight
+        if c.get("imdb_id"):
+            wanted.add(c["imdb_id"])
+        pool.append(c)
+
+    ratings = imdb_ratings(wanted)
+
+    def blend(c):
+        sc = c.get("seed_scores") or {}
+        imdb = ratings.get(c.get("imdb_id") or "", [None, None])
+        parts = [(imdb[0] * 10 if imdb[0] else (sc.get("imdb") or 0) * 10 or None, 40),
+                 ((c.get("tmdb_vote") or 0) * 10 if (c.get("tmdb_votes") or 0) >= 20 else sc.get("tmdb"), 20),
+                 (sc.get("rt"), 15), (sc.get("mc"), 10), (sc.get("trakt"), 10), (sc.get("lb"), 5)]
+        got = [(v, w) for v, w in parts if v]
+        return (round(sum(v * w for v, w in got) / sum(w for _, w in got), 1) if got else None,
+                imdb[0] or sc.get("imdb"), imdb[1] or sc.get("votes"))
+
+    for c in library + pool:
+        c["score"], c["imdb"], c["imdb_votes"] = blend(c)
+
+    # well-known: explicit canon list, or very high IMDb vote counts
+    for c in pool:
+        v = c.get("imdb_votes") or 0
+        c["fame"] = "canon" if c["title"] in canon or v > 60000 else "known" if v > 20000 else "gem" if v < 8000 else "under-seen"
+
+    # fit against taste profile
+    def fit(c):
+        f = 0.0
+        for ax, vals in c["traits"].items():
+            tot = sum(max(x, 0) for x in taste_traits[ax].values()) or 1
+            for v in vals:
+                f += taste_traits[ax][v] / tot
+        return round(f / max(len(c["traits"]), 1), 3)
+    for c in pool:
+        c["fit"] = fit(c)
+        best = sorted(c["links"], key=lambda l: {"credit": 0, "watchlist": 1, "thread": 2}.get(l["type"], 3))
+        c["anchor"] = best[0] if best else None
+        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
+                          + min(len(c["links"]), 4) - (6 if c["fame"] == "canon" else 0)
+                          - (3 if c["source"] == "watchlist" else 0), 2)
+    pool.sort(key=lambda c: -c["rank"])
+
+    fav = [c["score"] for c in anchors[:15] if c.get("score")]
+    out = {
+        "synced_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "has_tmdb": bool(TMDB_KEY),
+        "fav_baseline": round(sum(fav) / len(fav), 1) if fav else None,
+        "axes": TRAIT_AXES,
+        "taste": {ax: [[v, round(n, 2)] for v, n in cnt.most_common() if n > 0] for ax, cnt in taste_traits.items()},
+        "taste_people": [[people_names[p], round(n, 2)] for p, n in taste_people.most_common(12)],
+        "anchors": [c["key"] for c in anchors[:30]],
+        "library": sorted(library, key=lambda c: c.get("last_watched") or "", reverse=True),
+        "pool": pool,
+        "blocked": [f"{x['media_type']}:{x['tmdb_id']}" for x in dropped + ni],
+        "log": log,
+    }
+    os.makedirs(os.path.join(ROOT, "site"), exist_ok=True)
+    json.dump(out, open(os.path.join(ROOT, "site", "data.json"), "w"), separators=(",", ":"))
+    json.dump({k: v for k, v in cache.items()}, open(D("cache.json"), "w"), separators=(",", ":"))
+    say(f"wrote {len(library)} library titles, {len(pool)} candidates")
+    json.dump(log, open(os.path.join(ROOT, "site", "sync-log.json"), "w"), indent=1)
+
+
+main()
