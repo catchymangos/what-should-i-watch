@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["site/index.html", "data/traits.json", "data/seed_pool.json", "data/canon.json", "data/also_seen.json", "sync/**"]
+    paths: ["site/index.html", "data/traits.json", "data/seed_pool.json", "data/canon.json", "data/also_seen.json", "sync/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,18 +31,28 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python sync/sync.py
       - name: Commit refreshed data
+        # a failed push must never block the deploy below
+        continue-on-error: true
         run: |
           git config user.name "watch-sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data.json site/sync-log.json data/cache.json
-          git diff --cached --quiet || git commit -m "Nightly sync $(date -u +%Y-%m-%d)"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Nightly sync $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
