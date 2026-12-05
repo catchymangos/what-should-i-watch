@@ -127,6 +127,28 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .tile .name{font-size:.86rem;font-weight:500;line-height:1.25;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .cap{font-size:.76rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+.active{margin:0;font-size:.84rem;color:var(--muted)}
+.active b{color:var(--fg);font-weight:500}
+.shelf.small{grid-auto-columns:118px}
+.shelf.small .tile .name{font-size:.8rem}
+.closebadge{position:absolute;left:7px;top:7px;font-size:.64rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.65);color:var(--muted)}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.subcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.subcard:hover{border-color:var(--faint)}
+.subcard h3{margin:0;font-family:var(--display);font-weight:600;font-size:1.15rem}
+.subcard p{margin:0;font-size:.84rem;color:var(--muted)}
+.subcard .nums{display:flex;gap:14px;font-size:.78rem;color:var(--faint)}
+.subcard .nums b{color:var(--fg);font-weight:600}
+.subcard .aff{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.subcard .aff i{display:block;height:100%;background:var(--accent)}
+.subcard .posters{display:flex;gap:4px}
+.subcard .posters span{width:34px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--raised)}
+.subcard .posters img{width:100%;height:100%;object-fit:cover}
+.deephead{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.deephead h2{font-size:1.9rem}
+.deephead p{margin:0;color:var(--muted);max-width:60ch}
+.back{align-self:flex-start;background:none;border:0;padding:0;color:var(--accent);font-size:.86rem}
+
 /* tracker */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -195,6 +217,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
     <h1 class="brand">what should i watch<span>?</span></h1>
     <div class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true">Tonight</button>
+      <button class="tab" role="tab" data-tab="subs" aria-selected="false">Subgenres</button>
       <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
       <button class="tab" role="tab" data-tab="taste" aria-selected="false">Taste</button>
     </div>
@@ -209,16 +232,26 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
       <div class="crave-q"><h2>What are you craving?</h2><button class="linkish" id="refineBtn" type="button" aria-expanded="false">Fine-tune</button></div>
       <div class="row" id="presets"></div>
       <div class="refine" id="refine" hidden></div>
+      <p class="active" id="active" hidden></p>
       <div class="controls">
         <div class="row" id="lengths"></div>
         <button class="toggle" id="canon" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Include well-known</button>
       </div>
     </div>
     <section aria-label="Tonight's picks"><div class="tonight" id="tonight"><div class="empty">Loading picks…</div></div></section>
-    <section><div class="sechead"><h2>Pick up where you left off</h2><p>Detective shows first</p></div><div class="shelf" id="s-cont"></div></section>
-    <section><div class="sechead"><h2>More in this vein</h2><p id="deepNote">Each one tied to something you watched</p></div><div class="shelf" id="s-deep"></div></section>
+    <section><div class="sechead"><h2 id="moreHead">Also tonight</h2><p id="deepNote"></p></div><div class="shelf" id="s-deep"></div></section>
+    <section id="sec-back"><div class="sechead"><h2>Back to it</h2><p><button class="linkish" data-tab="tracker" type="button">All in progress</button></p></div><div class="shelf small" id="s-cont"></div></section>
     <section id="sec-wl"><div class="sechead"><h2>From your watchlist</h2><p>Crime and mystery you flagged</p></div><div class="shelf" id="s-wl"></div></section>
     <div class="foot"><span id="footCounts"></span><button class="linkish" id="openHidden" type="button">Seen and skipped</button><button class="linkish" id="openHow" type="button">How picks are made</button></div>
+  </section>
+
+  <!-- SUBGENRES -->
+  <section class="view" id="v-subs" hidden>
+    <div id="subsIndex">
+      <div class="sechead"><h2>Your micro-genres</h2><p>Ordered by how much you watch them</p></div>
+      <div class="subgrid" id="subgrid"></div>
+    </div>
+    <div id="subDeep" hidden></div>
   </section>
 
   <!-- TRACKER -->
@@ -237,7 +270,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
     <section><p class="label" style="margin-bottom:8px">Your detective fingerprint</p><p class="summary" id="summary"></p></section>
     <div class="axes" id="axes"></div>
     <section><div class="sechead"><h2>People you keep following</h2><p>Writers, creators and actors across your history</p></div><div class="people" id="people"></div></section>
-    <section><div class="sechead"><h2>Your anchor shows</h2><p>Every pick ties back to one of these. Traits marked “draft” need your eye</p></div><div class="anchors" id="anchors"></div></section>
+    <section><div class="sechead"><h2>Your anchor shows</h2><p>Every pick ties back to one of these. Tap one to see how it's read</p></div><div class="anchors" id="anchors"></div></section>
   </section>
 </main>
 
@@ -252,67 +285,74 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
-var PRESETS=[
-  ["any","Anything good",[]],
-  ["cold","Cold case",[["case","Cold cases"]]],
-  ["rural","Bleak & remote",[["tone","Bleak"],["focus","Small-town secrets"]]],
-  ["nordic","Nordic noir",[["place","Nordic"]]],
-  ["scot","Scottish & Irish",[["place","Scotland"],["place","Ireland"]]],
-  ["ausnz","Outback & island",[["place","Australia & NZ"]]],
-  ["cotw","Case of the week",[["case","Case of the week"]]],
-  ["duo","Two detectives",[["lead","Partner duo"]]],
-  ["mind","Inside the killer's head",[["focus","Killer's side"],["lead","Specialist"]]],
-  ["rot","Rotten institutions",[["focus","Institutional rot"],["lead","Anti-corruption"]]],
-  ["spy","Spies",[["focus","Espionage"]]]
-];
 var LENGTHS=[["any","Any length"],["taste","One sitting"],["nights","A few nights"],["allin","All in"]];
+var today=new Date().toISOString().slice(0,10);
 var saved=store("wsiw2-state")||{};
-var st={preset:saved.preset||"any",picked:saved.picked||[],len:saved.len||"any",canon:!!saved.canon,skip:[],tab:saved.tab||"tonight",lib:"all",det:true};
-function save(){store("wsiw2-state",{preset:st.preset,picked:st.picked,len:st.len,canon:st.canon,tab:st.tab})}
+/* fine-tune picks are a one-night thing: they reset each day so a forgotten filter can't empty Tonight */
+var st={preset:saved.preset||"any",picked:saved.day===today?(saved.picked||[]):[],len:saved.day===today?(saved.len||"any"):"any",canon:!!saved.canon,skip:[],tab:saved.tab||"tonight",lib:"all",det:true,sub:null};
+function save(){store("wsiw2-state",{preset:st.preset,picked:st.picked,len:st.len,canon:st.canon,tab:st.tab,day:today})}
+/* freshness: what Tonight showed on earlier days, and what you put off */
+var shownLog=store("wsiw2-shown")||{}, later=store("wsiw2-later")||{};
+function daysAgo(d){return Math.round((Date.parse(today)-Date.parse(d))/864e5)}
+(function prune(){Object.keys(shownLog).forEach(function(k){shownLog[k]=shownLog[k].filter(function(d){return daysAgo(d)<10});if(!shownLog[k].length)delete shownLog[k]});
+  Object.keys(later).forEach(function(k){if(daysAgo(later[k])>=7)delete later[k]})})();
+function logShown(keys){keys.forEach(function(k){var a=shownLog[k]||(shownLog[k]=[]);if(a.indexOf(today)<0)a.push(today)});store("wsiw2-shown",shownLog)}
+function staleness(k){return (shownLog[k]||[]).filter(function(d){return d!==today}).length}
 
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function grad(id){var h=hash(id),a=h%360,b=(a+28+(h>>9)%40)%360;return "background:linear-gradient(155deg,hsl("+a+" 30% 30%),hsl("+b+" 36% 14%) 70%,hsl("+b+" 40% 9%))"}
 function n1(v){return (Math.round(v*10)/10).toFixed(1)}
 function k(v){return v>=1000?(v/1000).toFixed(v>=10000?0:1)+"k":String(v)}
 function ago(ts){if(!ts)return"";var d=(Date.now()-Date.parse(ts.replace(" ","T")))/864e5;if(d<1)return"today";if(d<2)return"yesterday";if(d<14)return Math.round(d)+" days ago";if(d<60)return Math.round(d/7)+" weeks ago";return Math.round(d/30)+" months ago"}
-function isDet(c){return (c.genres||[]).some(function(g){return g===80||g===9648})}
+function isDet(c){return c.det!==undefined?c.det:(c.genres||[]).some(function(g){return g===80||g===9648})}
 function lenOf(c){if(c.mt==="movie")return"taste";var e=c.episodes||0;return e&&e<=4?"taste":e&&e<=12?"nights":"allin"}
 function sub(c){var b=[];if(c.year)b.push(c.year+(c.ended&&c.ended!==c.year?"–"+c.ended:""));if(c.mt==="movie")b.push("Film");else if(c.episodes)b.push((c.seasons>1?c.seasons+" seasons · ":"")+c.episodes+" eps");if(c.country)b.push(c.country);return b.join(" · ")}
 
 /* craving */
-function wanted(){
-  var p=PRESETS.filter(function(x){return x[0]===st.preset})[0];
-  var w=(p?p[2]:[]).concat(st.picked.map(function(s){return s.split("|")}));
-  return w;
-}
+function subById(id){return (D.subgenres||[]).filter(function(x){return x.id===id})[0]}
+function wanted(){return st.picked.map(function(s){return s.split("|")})}
 function hits(c,w){var n=0;w.forEach(function(x){if((c.traits[x[0]]||[]).indexOf(x[1])>=0)n++});return n}
 function isHit(c,ax,v){return wanted().some(function(x){return x[0]===ax&&x[1]===v})}
+/* only micro-genres you actually watch: wide enough to cover your range, never drifting into general crime */
+function chipSubs(){return (D.subgenres||[]).filter(function(x){return x.picks>=3&&x.kind!=="far"})}
 
 function renderCrave(){
-  $("presets").innerHTML=PRESETS.map(function(p){return '<button class="chip" type="button" data-preset="'+p[0]+'" aria-pressed="'+(st.preset===p[0])+'">'+esc(p[1])+'</button>'}).join("");
+  if(st.preset!=="any"&&!subById(st.preset))st.preset="any";
+  $("presets").innerHTML='<button class="chip" type="button" data-preset="any" aria-pressed="'+(st.preset==="any")+'">Anything good</button>'+chipSubs().map(function(p){return '<button class="chip" type="button" data-preset="'+p.id+'" aria-pressed="'+(st.preset===p.id)+'">'+esc(p.name)+'</button>'}).join("");
   $("lengths").innerHTML=LENGTHS.map(function(l){return '<button class="chip sm" type="button" data-len="'+l[0]+'" aria-pressed="'+(st.len===l[0])+'">'+l[1]+'</button>'}).join("");
   var names={case:"Case",lead:"Lead",focus:"Focus",place:"Place",tone:"Tone",pace:"Pace"};
   $("refine").innerHTML=Object.keys(D.axes).map(function(ax){
     return '<span class="k">'+names[ax]+'</span><div class="row">'+D.axes[ax].map(function(v){var id=ax+"|"+v;return '<button class="chip sm" type="button" data-pick="'+esc(id)+'" aria-pressed="'+(st.picked.indexOf(id)>=0)+'">'+esc(v)+'</button>'}).join("")+'</div>'}).join("");
   $("canon").setAttribute("aria-pressed",st.canon);
+  var bits=[];if(st.preset!=="any")bits.push(subById(st.preset).name);if(st.len!=="any")bits.push(LENGTHS.filter(function(l){return l[0]===st.len})[0][1]);
+  st.picked.forEach(function(p){bits.push(p.split("|")[1])});
+  $("active").hidden=!bits.length;
+  $("active").innerHTML=bits.length?'Showing <b>'+bits.map(esc).join(" · ")+'</b> · <button class="linkish" type="button" id="clearAll">Clear</button>':'';
 }
 
 function eligible(c){
-  if(marks[c.key])return false;
+  if(marks[c.key]||later[c.key])return false;
   if(!st.canon&&c.fame==="canon")return false;
-  if(st.len!=="any"&&lenOf(c)!==st.len)return false;
   return true;
 }
-var today=new Date().toISOString().slice(0,10);
-function ranked(src){
-  var w=wanted();
+/* Soft matching: a craving or fine-tune ranks matches first and never empties the list.
+   Exact subgenre members come first; when there are few, close matches (shared traits) fill in, labelled as such. */
+function ranked(src,opts){
+  opts=opts||{};
+  var w=wanted(), sid=opts.sub!==undefined?opts.sub:(st.preset==="any"?null:st.preset), len=opts.len||st.len;
+  var target=sid?D.pool.filter(function(c){return (c.subs||[]).indexOf(sid)>=0}):[];
+  var tprof={};target.forEach(function(c){Object.keys(c.traits).forEach(function(ax){c.traits[ax].forEach(function(v){tprof[ax+"|"+v]=(tprof[ax+"|"+v]||0)+1})})});
   var list=D.pool.filter(function(c){return src.indexOf(c.source)>=0&&eligible(c)});
-  list.forEach(function(c){c._h=w.length?hits(c,w):0;c._r=c.rank+((hash(today+c.key)%500)/100)-2.5+c._h*6});
-  if(w.length){
-    var all=list.filter(function(c){return c._h>=Math.min(w.length,2)||(w.length===1&&c._h===1)});
-    if(all.length<3)all=list.filter(function(c){return c._h>0});
-    list=all;
-  }
+  list.forEach(function(c){
+    var r=c.rank;
+    c._in=!sid||(c.subs||[]).indexOf(sid)>=0;
+    if(sid&&!c._in){var sim=0;Object.keys(c.traits).forEach(function(ax){c.traits[ax].forEach(function(v){sim+=(tprof[ax+"|"+v]||0)/Math.max(target.length,1)})});r+=sim*6-25}
+    c._h=w.length?hits(c,w):0; r+=c._h*7-(w.length&&!c._h?8:0);
+    if(len!=="any"&&lenOf(c)!==len)r-=14;
+    r-=Math.min(staleness(c.key),3)*5;           /* shown on earlier days: step aside for something new */
+    r+=((hash(today+c.key)%800)/100)-4;           /* daily shuffle, ±4 */
+    c._r=r;
+  });
   return list.sort(function(a,b){return b._r-a._r});
 }
 
@@ -338,9 +378,9 @@ function thumb(c){return '<span class="thumb" style="'+grad(c.key)+'">'+(c.poste
 
 function renderTonight(){
   var src=["discovery","watchlist"];
-  var p=ranked(src).filter(function(c){return st.skip.indexOf(c.key)<0});
+  var p=ranked(src);
   var el=$("tonight");
-  if(!p.length){el.innerHTML='<div class="empty">Nothing left that fits. Loosen the craving, change the length, or include well-known shows.</div>';return[]}
+  if(!p.length){el.innerHTML='<div class="empty">You\'ve marked or set aside everything in the pool. Bring some back from “Seen and skipped”, or include well-known shows.</div>';return[]}
   var L=p[0],alts=p.slice(1,3);
   el.innerHTML='<article class="lead"><div class="hero" style="'+heroStyle(L)+'"><span class="eyebrow">Start here · '+fameLabel(L)+'</span><div><h3>'+esc(L.title)+'</h3><div class="sub">'+esc(sub(L))+'</div></div></div>'+
     '<div class="body"><div class="because">'+becauseHtml(L)+'</div>'+
@@ -370,19 +410,59 @@ function nextLine(c){
 }
 function inProgress(){return D.library.filter(function(c){return (c.status==="watching"||c.status==="paused")&&!marks["done:"+c.key]}).sort(function(a,b){return (isDet(b)-isDet(a))||((b.last_watched||"")>(a.last_watched||"")?1:-1)})}
 
+function backToIt(){
+  var sid=st.preset==="any"?null:st.preset;
+  var list=D.library.filter(function(c){return isDet(c)&&(c.status==="watching"||c.status==="paused"||c.status==="sampled")&&!marks["done:"+c.key]});
+  if(sid){var m=list.filter(function(c){return (c.subs||[]).indexOf(sid)>=0});if(m.length)list=m}
+  return list.sort(function(a,b){return (b.status==="watching")-(a.status==="watching")||((b.last_watched||"")>(a.last_watched||"")?1:-1)}).slice(0,6);
+}
+function capFor(c){
+  if(!c._in)return '<b>Close match</b>'+(c.anchor&&c.anchor.from?' · like '+esc(c.anchor.from):'');
+  return c.anchor?(c.anchor.type==="credit"?'<b>'+esc(c.anchor.label)+'</b> · ':c.anchor.type==="watchlist"?'On your watchlist':'Like ')+esc(c.anchor.from&&c.anchor.type!=="watchlist"?c.anchor.from:""):"";
+}
 function renderTonightView(){
   renderCrave();
   var shown=renderTonight();
   var sh={};shown.forEach(function(x){sh[x]=1});
-  shelf("s-cont",inProgress().slice(0,16),function(c){return esc(nextLine(c))},"Nothing half-finished.",function(c){return {pill:false,prog:c.progress||0.05}});
-  var w=wanted();
-  $("deepNote").textContent=w.length?"Matching what you're craving":"Each one tied to something you watched";
-  shelf("s-deep",ranked(["discovery"]).filter(function(c){return !sh[c.key]}).slice(0,24),function(c){return c.anchor?(c.anchor.type==="credit"?'<b>'+esc(c.anchor.label)+'</b> · ':'Like ')+esc(c.anchor.from||""):""},"No other picks fit. Try a different craving.");
-  var wl=ranked(["watchlist"]).filter(function(c){return !sh[c.key]});
+  var more=ranked(["discovery","watchlist"]).filter(function(c){return !sh[c.key]}).slice(0,18);
+  var name=st.preset==="any"?null:subById(st.preset).name;
+  $("moreHead").textContent=name?"More "+name.toLowerCase():"Also tonight";
+  var exact=more.filter(function(c){return c._in}).length;
+  $("deepNote").textContent=name&&exact<more.length?"Close matches marked":"Each one tied to something you watched";
+  shelf("s-deep",more,capFor,"Nothing else in the pool right now.");
+  logShown(shown.concat(more.slice(0,6).map(function(c){return c.key})));
+  var back=backToIt();
+  $("sec-back").hidden=!back.length;
+  shelf("s-cont",back,function(c){return esc(nextLine(c)||ago(c.last_watched))},"",function(c){return {pill:false,prog:c.progress||0.05}});
+  var wl=ranked(["watchlist"]).filter(function(c){return !sh[c.key]&&!more.some(function(m){return m.key===c.key})});
   $("sec-wl").hidden=!wl.length;
   shelf("s-wl",wl,function(c){return esc(sub(c))},"");
   var n=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0}).length;
-  $("footCounts").textContent=D.library.length+" titles you've watched are never suggested"+(n?" · "+n+" more you've marked":"");
+  var pool=D.pool.filter(function(c){return c.source!=="offgenre"}).length;
+  $("footCounts").textContent=pool+" unseen shows in the pool · "+D.library.length+" you've watched never appear"+(n?" · "+n+" you've marked":"");
+}
+
+/* subgenres */
+function renderSubs(){
+  var subs=D.subgenres||[], max=Math.max.apply(null,subs.map(function(x){return x.affinity}).concat([1]));
+  if(st.sub&&subById(st.sub)){$("subsIndex").hidden=true;$("subDeep").hidden=false;renderDeep(subById(st.sub));return}
+  $("subsIndex").hidden=false;$("subDeep").hidden=true;
+  var yours=subs.filter(function(x){return x.kind==="yours"}), other=subs.filter(function(x){return x.kind==="try"});
+  $("subgrid").innerHTML=yours.concat(other.length?[{sep:1}]:[],other).map(function(x){
+    if(x.sep)return '<p class="label" style="grid-column:1/-1;margin-top:12px">Worth trying: new to you, close to your taste</p>';
+    var top=ranked(["discovery","watchlist"],{sub:x.id,len:"any"}).filter(function(c){return c._in}).slice(0,5);
+    return '<button class="subcard" type="button" data-sub="'+x.id+'"><h3>'+esc(x.name)+'</h3><p>'+esc(x.blurb)+'</p><span class="aff" aria-hidden="true"><i style="width:'+Math.round(x.affinity/max*100)+'%"></i></span><span class="nums"><span><b>'+x.watched+'</b> watched</span><span><b>'+x.picks+'</b> to discover</span></span><span class="posters">'+top.map(function(c){return '<span style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':'')+'</span>'}).join("")+'</span></button>'}).join("");
+}
+function renderDeep(x){
+  var picks=ranked(["discovery","watchlist"],{sub:x.id,len:"any"}).filter(function(c){return c._in});
+  var mine=D.library.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0&&isDet(c)});
+  var unfinished=mine.filter(function(c){return c.status!=="finished"&&!marks["done:"+c.key]});
+  var done=mine.filter(function(c){return c.status==="finished"});
+  var h='<div class="deephead"><button class="back" type="button" data-sub="">← All micro-genres</button><h2>'+esc(x.name)+'</h2><p>'+esc(x.blurb)+'</p><div class="actions" style="margin-top:6px"><button class="btn primary" type="button" data-tonight="'+x.id+'">Use for Tonight</button></div></div>';
+  h+='<section><div class="sechead"><h2>Best unseen</h2><p>'+picks.length+' shows, best fit first</p></div>'+(picks.length?'<div class="grid">'+picks.slice(0,36).map(function(c){return tile(c,capFor(c))}).join("")+'</div>':'<div class="empty">Nothing unseen here yet. The nightly sync keeps looking.</div>')+'</section>';
+  if(unfinished.length)h+='<section><div class="sechead"><h2>Unfinished</h2><p>Started, worth a return</p></div><div class="shelf small">'+unfinished.map(function(c){return tile(c,esc(nextLine(c)||ago(c.last_watched)),{pill:false,prog:c.progress||0.05})}).join("")+'</div></section>';
+  if(done.length)h+='<section><div class="sechead"><h2>You\'ve watched</h2><p>'+done.length+' finished</p></div><div class="shelf small">'+done.map(function(c){return tile(c,"",{pill:false})}).join("")+'</div></section>';
+  $("subDeep").innerHTML=h;
 }
 
 /* tracker */
@@ -418,7 +498,7 @@ function renderTaste(){
     return '<div class="axis"><h3>'+names[ax]+'</h3>'+(rows.length?rows.map(function(r){return '<div class="hbar"><span>'+esc(r[0])+'</span><span class="tr"><i style="width:'+Math.round(r[1]/max*100)+'%"></i></span></div>'}).join(""):'<p class="empty">Not enough yet</p>')+'</div>'}).join("");
   $("people").innerHTML=(D.taste_people||[]).map(function(p){return '<span class="trait">'+esc(p[0])+'</span>'}).join("")||'<span class="empty">Credits arrive with the TMDB sync.</span>';
   $("anchors").innerHTML=D.anchors.map(function(key){var c=byKey[key];if(!c)return"";
-    return '<button class="anc" type="button" data-open="'+key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+(c.traits_checked?'':' <span class="badge">Draft</span>')+'</h4>'+traitsHtml(c)+'</span></button>'}).join("");
+    return '<button class="anc" type="button" data-open="'+key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4>'+traitsHtml(c)+'</span></button>'}).join("");
 }
 
 /* detail sheet */
@@ -437,7 +517,7 @@ function openShow(key){
   }
   if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
   if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).length>1?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
-  h+='<div><h5>Micro-genre'+(c.traits_checked?'':' · draft')+'</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
+  h+='<div><h5>Micro-genre</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
   if(c.why&&c.why.length)h+='<div><h5>Why it fits you</h5><ul>'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul></div>';
   if(c.caveat)h+='<p class="caveat"><strong>Worth knowing:</strong> '+esc(c.caveat)+'</p>';
   if(!inLib&&c.imdb_votes){var lv=c.fame==="gem"?4:c.fame==="under-seen"?3:c.fame==="known"?2:1;h+='<div><h5>How hidden</h5><p style="font-size:.9rem">'+esc(fameLabel(c))+' · '+c.imdb_votes.toLocaleString("en-CA")+' IMDb votes'+(c.fame_note?'. '+esc(c.fame_note):'')+'</p><div class="fame">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=lv?"on":"")+'"></i>'}).join("")+'</div></div>'}
@@ -478,8 +558,11 @@ function mark(id,s){
 function unmark(id){delete marks[id];store("wsiw2-marks",marks);render();$("toast").hidden=true}
 
 document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-open],[data-mark],[data-unmark],[data-next],[data-preset],[data-pick],[data-len],[data-lib],[data-tab]");if(!b)return;
+  if(e.target.id==="clearAll"){st.preset="any";st.picked=[];st.len="any";save();render();return}
+  var b=e.target.closest("[data-open],[data-mark],[data-unmark],[data-next],[data-preset],[data-pick],[data-len],[data-lib],[data-tab],[data-sub],[data-tonight]");if(!b)return;
   var ds=b.dataset;
+  if(ds.sub!==undefined){st.sub=ds.sub||null;render();window.scrollTo(0,0);return}
+  if(ds.tonight){st.preset=ds.tonight;st.tab="tonight";save();showTab();return}
   if(ds.tab){st.tab=ds.tab;save();showTab();return}
   if(ds.preset){st.preset=ds.preset;st.skip=[];save();render();return}
   if(ds.pick){var i=st.picked.indexOf(ds.pick);if(i>=0)st.picked.splice(i,1);else st.picked.push(ds.pick);st.skip=[];save();render();return}
@@ -487,7 +570,7 @@ document.addEventListener("click",function(e){
   if(ds.lib){st.lib=ds.lib;render();return}
   if(ds.mark){mark(ds.id,ds.mark);if($("dlg").open)$("dlg").close();return}
   if(ds.unmark){unmark(ds.unmark);if($("dlg").open)$("dlg").close();return}
-  if(ds.next){st.skip.push(ds.next);render();return}
+  if(ds.next){later[ds.next]=today;store("wsiw2-later",later);var c=byKey[ds.next];render();toast((c?c.title:"Show")+" set aside for a week",null);return}
   if(ds.open)openShow(ds.open);
 });
 $("refineBtn").onclick=function(){var r=$("refine"),o=r.hidden;r.hidden=!o;this.setAttribute("aria-expanded",o);this.textContent=o?"Done":"Fine-tune"};
@@ -496,12 +579,13 @@ $("detOnly").onclick=function(){st.det=!st.det;render()};
 $("openHidden").onclick=openHidden;$("openHow").onclick=openHow;
 
 function showTab(){
-  ["tonight","tracker","taste"].forEach(function(t){$("v-"+t).hidden=st.tab!==t;document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected",st.tab===t)});
+  ["tonight","subs","tracker","taste"].forEach(function(t){$("v-"+t).hidden=st.tab!==t;document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected",st.tab===t)});
   render();window.scrollTo(0,0);
 }
 function render(){
   if(!D)return;
   if(st.tab==="tonight")renderTonightView();
+  else if(st.tab==="subs")renderSubs();
   else if(st.tab==="tracker")renderTracker();
   else renderTaste();
 }
