@@ -219,7 +219,7 @@ TRAIT_AXES = {
     "pace": ["Slow burn", "Measured", "Propulsive"],
 }
 KW = [  # (axis, value, regex over keywords + overview)
-    ("case", "Cold cases", r"cold case"), ("case", "Anthology", r"anthology"),
+    ("case", "Cold cases", r"cold case|unsolved|decades[- ]old|reopen"), ("case", "Anthology", r"anthology"),
     ("lead", "Specialist", r"forensic|pathologist|profiler|psychologist|coroner|criminal profil"),
     ("lead", "Civilian sleuth", r"amateur (detective|sleuth)|private (detective|investigator)|journalist|reporter|podcast"),
     ("lead", "Anti-corruption", r"internal affairs|anti-corruption|police corruption|corrupt cop"),
@@ -234,9 +234,93 @@ KW = [  # (axis, value, regex over keywords + overview)
     ("place", "Scotland", r"scotland|glasgow|edinburgh|highlands|shetland"),
     ("place", "Ireland", r"ireland|dublin|belfast"),
     ("place", "UK rural & coast", r"yorkshire|cornwall|countryside|coast|village|lake district|wales|welsh"),
-    ("tone", "Bleak", r"bleak|dark|brutal|violence|nordic noir|scandinavian noir"),
-    ("tone", "Warm", r"cozy|comedy|lighthearted|quirky"),
+    ("tone", "Bleak", r"bleak|\bdark\b|brutal|violence|nordic noir|scandinavian noir|depressing|tragic|grim|harrowing"),
+    ("tone", "Warm", r"cozy|cosy|comedy|lighthearted|quirky|cheerful|hilarious|whimsical|amused"),
+    ("lead", "Partner duo", r"two detectives|detective duo|reluctant partners|unlikely pair"),
 ]
+# "Detective" means someone is investigating. TMDB's Crime genre also covers gangsters, heists and cons
+# (The Gentlemen, MobLand), so a title needs an investigation signal, and a gangster/caper signal alone rules it out.
+DET_STRONG = re.compile(r"detective|police|investigat|inspector|sergeant|homicide|forensic|cold case|whodunit|sleuth|"
+                        r"private eye|\bpi\b|\bdci?\b|missing person|murder mystery|profiler|coroner|pathologist|"
+                        r"\bfbi\b|cop\b|cops\b|constable|solve|case", re.I)
+CAPER = re.compile(r"gangster|organi[sz]ed crime|mafia|mob boss|cartel|heist|con artist|drug (dealer|empire|lord)|"
+                   r"crime (family|boss|empire)|hitman|criminal underworld|weed|cannabis|smuggl", re.I)
+
+
+def is_detective(m, forced=False):
+    if forced:
+        return True
+    g = set(m.get("genres") or [])
+    if not g & {CRIME, MYSTERY}:
+        return False
+    kw = " ".join(m.get("keywords") or [])
+    text = kw + " " + (m.get("overview") or "")
+    strong = len(DET_STRONG.findall(text))
+    if CAPER.search(text) and strong < 2:
+        return False
+    return strong >= 1 or MYSTERY in g
+
+
+# Micro-genres for the Tonight chips and the deep-dive tab. A show belongs if any test matches.
+# Tests: ("t", axis, value) on traits; ("k", regex) on keywords+overview; ("c", "GB IE ...") on country.
+SUBGENRES = [
+    ("cold-case", "Cold case units", "Old files, new eyes. Teams reopening what nobody solved.",
+     [("t", "case", "Cold cases"), ("k", r"cold case|unsolved|decades[- ]old")]),
+    ("nordic", "Nordic noir", "Long nights, quiet detectives, crimes that open up a whole town.",
+     [("t", "place", "Nordic"), ("k", r"nordic noir|scandinavian")]),
+    ("celtic", "Scottish & Irish", "Edinburgh closes, Dublin pubs, Highland islands.",
+     [("t", "place", "Scotland"), ("t", "place", "Ireland"), ("c", "IE")]),
+    ("rural-uk", "Rural British murder", "Moors, coasts and villages where everyone knew the victim.",
+     [("t", "place", "UK rural & coast"), ("k", r"yorkshire|cornwall|wales|welsh|village|lake district|northern england")]),
+    ("antipodes", "Outback & island noir", "Australian and New Zealand towns at the edge of the map.",
+     [("t", "place", "Australia & NZ")]),
+    ("canada", "Canadian crime", "Snow, small detachments and northern cases.",
+     [("t", "place", "Canada")]),
+    ("small-town", "Small-town secrets", "One death, and the whole community starts lying.",
+     [("t", "focus", "Small-town secrets"), ("k", r"small town|island|remote")]),
+    ("squad", "Squad procedurals", "The team, the whiteboard, the grind of real police work.",
+     [("t", "lead", "Squad"), ("k", r"police procedural|task force|murder squad")]),
+    ("profilers", "Profilers & forensics", "Psychologists, pathologists and the science of the scene.",
+     [("t", "lead", "Specialist"), ("k", r"forensic|profil|pathologist|psychologist|coroner")]),
+    ("killer", "Inside the killer's head", "Cat and mouse. Sometimes you know who did it from the start.",
+     [("t", "focus", "Killer's side"), ("k", r"serial killer|psychopath|cat and mouse")]),
+    ("rot", "Rotten institutions", "Bent cops, cover-ups and the people who dig them out.",
+     [("t", "focus", "Institutional rot"), ("t", "lead", "Anti-corruption"), ("k", r"police corruption|cover[- ]up|conspiracy")]),
+    ("missing", "Missing persons", "Someone is gone and the clock is running.",
+     [("k", r"missing (person|child|girl|boy|woman)|disappear|abduct|kidnap")]),
+    ("duo", "Two detectives", "Partners who don't quite trust each other.",
+     [("t", "lead", "Partner duo"), ("k", r"buddy cop|police partner|odd couple")]),
+    ("true-crime", "True crime dramas", "Real cases, told carefully.",
+     [("k", r"based on true story|true crime|based on real")]),
+    ("period", "Period detectives", "Postwar inspectors, Victorian streets, 1970s squads.",
+     [("k", r"1[89]\d0s|19th century|period drama|victorian|post-war|world war")]),
+    ("accused", "The accused at the centre", "The suspect's story, not the cop's.",
+     [("k", r"wrongful|accused|false(ly)? accus|miscarriage of justice|suspect")]),
+    ("cosy", "Cosy whodunits", "Puzzles first, bodies politely off-screen.",
+     [("t", "tone", "Warm"), ("k", r"cosy crime|cozy|whodunit")]),
+    ("spies", "Spies & spooks", "Intelligence work with a detective's patience.",
+     [("t", "focus", "Espionage"), ("k", r"\bspy\b|espionage|mi5|mi6|\bcia\b")]),
+    ("courtroom", "Courtroom & lawyers", "The case after the arrest.",
+     [("k", r"courtroom|lawyer|barrister|trial")]),
+]
+
+
+def subgenres_of(traits, text, country):
+    out = []
+    for sid, _, _, tests in SUBGENRES:
+        for t in tests:
+            if (t[0] == "t" and t[2] in (traits.get(t[1]) or [])) or \
+               (t[0] == "k" and re.search(t[1], text, re.I)) or (t[0] == "c" and country in t[1].split()):
+                out.append(sid); break
+    return out
+
+
+# TMDB keyword names used to grow the pool per micro-genre (resolved to ids at run time)
+DISCOVER_KEYWORDS = ["cold case", "nordic noir", "police procedural", "small town", "whodunit", "female detective",
+                     "forensic science", "missing person", "serial killer", "police corruption", "cosy crime",
+                     "detective inspector", "murder investigation", "rural setting", "island"]
+DISCOVER_COUNTRIES = ["SE", "NO", "DK", "IS", "FI", "IE", "AU", "NZ", "CA", "GB", "DE", "FR", "BE", "NL", "IT", "ES"]
+
 PLACE_BY_COUNTRY = {"GB": "UK city", "IE": "Ireland", "NO": "Nordic", "SE": "Nordic", "DK": "Nordic", "IS": "Nordic",
                     "FI": "Nordic", "AU": "Australia & NZ", "NZ": "Australia & NZ", "CA": "Canada", "US": "US"}
 
@@ -261,10 +345,22 @@ def infer_traits(m, mt):
             t["case"].append("Case of the week")
         elif per:
             t["case"].append("One case a season")
+    if mt == "movie" and not t["case"]:
+        t["case"].append("Single-case limited")
     if 35 in (m.get("genres") or []) and "Warm" not in t["tone"]:
         t["tone"].append("Warm")
+    if not t["tone"]:
+        t["tone"].append("Steady")
+    if re.search(r"slow burn|atmospheric|melanchol|contemplative|nordic noir|brooding", text):
+        t["pace"].append("Slow burn")
+    elif re.search(r"intense|tense|suspenseful|action|thrill|chase|race against time|hostage", text):
+        t["pace"].append("Propulsive")
+    else:
+        t["pace"].append("Measured")
+    if not t["focus"]:
+        t["focus"].append("Procedure" if re.search(r"police|detective|inspector", text) else "Character study")
     if not t["lead"]:
-        t["lead"].append("Lone detective")
+        t["lead"].append("Lone detective" if re.search(r"detective|inspector|sergeant|\bdci?\b|police", text) else "Civilian sleuth")
     return {k: v[:2] for k, v in t.items()}
 
 
@@ -291,11 +387,12 @@ def main():
     also_seen = {t.lower() for t in load(D("also_seen.json"), [])}  # watched before PMDB tracking
 
     # per-show episode detail
-    eps_by_show = defaultdict(set); last = {}
+    eps_by_show = defaultdict(set); days_by_show = defaultdict(set); last = {}
     movies = {}
     for w in watched:
         if w["media_type"] == "tv":
             eps_by_show[w["tmdb_id"]].add((w["season"], w["episode"]))
+            days_by_show[w["tmdb_id"]].add(w.get("watched_at") or w.get("created") or "")
             if w["tmdb_id"] not in last or w["watched_at"] > last[w["tmdb_id"]]:
                 last[w["tmdb_id"]] = w["watched_at"]
         else:
@@ -313,7 +410,8 @@ def main():
     def card(mt, tid, m):
         key = f"{mt}:{tid}"
         tr = traits_manual.get(key, {}).get("traits") or infer_traits(m, mt)
-        return {"key": key, "mt": mt, "tmdb_id": tid, "title": m.get("title"), "year": m.get("year"),
+        text = " ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")
+        return {"subs": subgenres_of(tr, text, m.get("country")), "det": is_detective(m, key in traits_manual),"key": key, "mt": mt, "tmdb_id": tid, "title": m.get("title"), "year": m.get("year"),
                 "ended": m.get("ended"), "status": m.get("status"), "overview": m.get("overview"),
                 "country": m.get("country"), "network": m.get("network"), "runtime": m.get("runtime"),
                 "seasons": m.get("seasons"), "episodes": m.get("episodes"), "seasons_eps": m.get("seasons_eps"),
@@ -337,10 +435,33 @@ def main():
         status = "finished" if done else ("watching" if days < 30 else "paused")
         if total and len(got) < total * 0.35 and days > 60:
             status = "sampled"
-        c.update(watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
+        # binge speed from real viewing days only: a day where several episodes were logged within
+        # ten minutes is a bulk "mark as watched", not a binge
+        by_day = defaultdict(list)
+        for ts in days_by_show[s["tmdb_id"]]:
+            if ts:
+                by_day[ts[:10]].append(ts[11:19])
+        def span_min(v):
+            t = sorted(int(x[:2]) * 60 + int(x[3:5]) for x in v if len(x) >= 5)
+            return t[-1] - t[0] if t else 0
+        days = {d for d, v in by_day.items() if len(v) < 3 or span_min(v) >= 10}
+        got_real = sum(len(by_day[d]) for d in days)
+        c.update(binge=round(got_real / len(days), 2) if days else None,
+                 watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
                  resume=({"s": r["season"], "e": r["episode"], "pct": r["progress"]} if r else None),
                  progress=round(min(1, len(got) / total), 3) if total else None)
         library.append(c)
+    # shows watched before PMDB tracking: resolve by title so they shape taste too
+    have = {c["title"].lower() for c in library if c.get("title")}
+    for name in load(D("also_seen.json"), []):
+        if name.lower() in have or not TMDB_KEY:
+            continue
+        hit = cached(f"search:{name}", lambda: next(((r["media_type"], r["id"]) for r in (tmdb("search/multi", query=name) or {}).get("results", [])
+                                                      if r.get("media_type") in ("tv", "movie")), None))
+        if hit and tuple(hit) not in seen:
+            m = meta(*hit); c = card(hit[0], hit[1], m)
+            c.update(status="finished", last_watched=None, progress=1, watched_eps=m.get("episodes"), pre_pmdb=True)
+            seen.add(tuple(hit)); library.append(c); have.add((m.get("title") or "").lower())
     for tid, at in movies.items():
         m = meta("movie", tid); c = card("movie", tid, m)
         c.update(status="finished", last_watched=at, progress=1)
@@ -355,12 +476,26 @@ def main():
     wanted = {c["imdb_id"] for c in library if c.get("imdb_id")}
 
     # taste profile: engagement-weighted trait + people + keyword counts
-    crime = [c for c in library if set(c["genres"]) & {CRIME, MYSTERY}]
+    crime = [c for c in library if c["det"]]
     def weight(c):
+        """How strongly a watched show speaks for your taste.
+        Base: how far you got. Then binge speed (episodes per viewing day: 1 = normal, 3+ = couldn't stop)
+        and recency (half-life of about 18 months, never below half) as signs of love."""
         if c["mt"] == "movie":
-            return 0.6
-        w = (c.get("progress") or 0.3) * 1.5 + min((c.get("watched_eps") or 0) / 20, 1.5)
-        return w * (0.4 if c["status"] == "sampled" else 1)
+            w = 0.6
+        else:
+            w = (c.get("progress") or 0.3) * 1.5 + min((c.get("watched_eps") or 0) / 20, 1.5)
+            w *= 0.4 if c["status"] == "sampled" else 1
+            b = c.get("binge")
+            if b:
+                w *= 1 + 0.4 * min(max(b - 1, 0), 2) / 2
+        lw = c.get("last_watched")
+        if lw:
+            age = max(0, (time.time() - time.mktime(time.strptime(lw[:10], "%Y-%m-%d"))) / 86400)
+            w *= max(0.5, 0.5 ** (age / 550))
+        else:
+            w *= 0.8  # watched before PMDB tracking: favourites, but long ago
+        return w
     taste_traits = defaultdict(Counter); taste_people = Counter(); people_names = {}
     for c in crime:
         w = weight(c)
@@ -403,6 +538,28 @@ def main():
                                                "person": p["name"], "from": a["title"], "from_key": a["key"]})
         for r in (meta(a["mt"], a["tmdb_id"]).get("recs") or [])[:8]:
             add(r["mt"], r["id"], {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"]})
+    if TMDB_KEY:
+        disc = []
+        for name in DISCOVER_KEYWORDS:
+            kid = cached(f"kwid:{name}", lambda: next((k["id"] for k in (tmdb("search/keyword", query=name) or {}).get("results", [])
+                                                      if k["name"].lower() == name), None))
+            if kid:
+                for mt in ("tv", "movie"):
+                    for page in (1, 2):
+                        r = cached(f"disc:{mt}:kw{kid}:{page}", lambda: tmdb(f"discover/{mt}", with_keywords=kid,
+                                   with_genres=f"{CRIME}|{MYSTERY}", sort_by="vote_average.desc",
+                                   **{"vote_count.gte": 15, "vote_count.lte": 2500, "page": page}), max_age_days=7) or {}
+                        disc += [(mt, x["id"]) for x in r.get("results", [])]
+        for cc in DISCOVER_COUNTRIES:
+            for page in (1, 2):
+                r = cached(f"disc:tv:cc{cc}:{page}", lambda: tmdb("discover/tv", with_origin_country=cc,
+                           with_genres=f"{CRIME}|{MYSTERY}", without_genres="16,10762,10765,10764,99,10766",
+                           sort_by="vote_average.desc", **{"vote_count.gte": 10, "vote_count.lte": 2500, "page": page}),
+                           max_age_days=7) or {}
+                disc += [("tv", x["id"]) for x in r.get("results", [])]
+        for mt, tid in dict.fromkeys(disc):
+            add(mt, tid, {"type": "genre", "label": "Same micro-genre", "from": None})
+        say(f"micro-genre discovery: {len(set(disc))} titles")
     for x in wl:
         add(x["media_type"], x["tmdb_id"], {"type": "watchlist", "label": "On your watchlist", "from": x["list"]})
     seed_by_key = {}
@@ -414,8 +571,9 @@ def main():
 
     # rank anchors by how many links → keep the strongest few hundred
     def link_strength(links):
-        return sum(3 if l["type"] == "credit" else 2 if l["type"] == "watchlist" else 1 for l in links)
-    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:350]
+        return sum(3 if l["type"] == "credit" else 2 if l["type"] == "watchlist" else 1 if l["type"] == "thread" else 0.5
+                   for l in links)
+    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:900]
     pool = []
     for (mt, tid), links in top:
         m = meta(mt, tid)
@@ -425,6 +583,8 @@ def main():
         if (mt, tid) not in wl_keys and (mt, tid) not in seed_by_key:
             if not genres & {CRIME, MYSTERY} or genres & OFF_GENRES:
                 continue
+            if 35 in genres and re.search(r"slasher|horror|satire|parody|spoof", " ".join(m.get("keywords") or []), re.I):
+                continue  # comedy-horror and spoofs are not detective shows
             if not DETECTIVE_RX.search(" ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")):
                 continue  # crime-tagged but not about solving anything
             if mt == "tv" and (m.get("episodes") or 0) < 2:
@@ -434,7 +594,7 @@ def main():
         c.update(links=links[:6], logline=s.get("logline"), why=s.get("why"), caveat=s.get("caveat"),
                  fame_note=s.get("fameNote"), seed_scores=s.get("score"), seed={"watch": s.get("watch")},
                  source="watchlist" if (mt, tid) in wl_keys else "discovery")
-        if not set(c["genres"]) & {CRIME, MYSTERY} and not (s and not s.get("offGenre")):
+        if not c["det"] and not (s and not s.get("offGenre")):
             c["source"] = "offgenre"  # kept for the off-genre shelf, never in Tonight
         if c.get("imdb_id"):
             wanted.add(c["imdb_id"])
@@ -471,16 +631,60 @@ def main():
             for v in vals:
                 f += taste_traits[ax][v] / tot
         return round(f / max(len(c["traits"]), 1), 3)
+    # shared people: writers, creators and leads you keep following, weighted by how much you loved their shows
+    top_people = max(taste_people.values()) if taste_people else 1
+    def people_fit(c):
+        ids = {p["id"] for p in (c.get("people") or [])} | {p["id"] for p in (c.get("cast") or [])[:4]}
+        hits = sorted(((taste_people[i], people_names[i]) for i in ids if taste_people.get(i, 0) > 0), reverse=True)
+        return min(1.0, sum(h[0] for h in hits) / top_people), [h[1] for h in hits[:3]]
+    anchor_cards = [a for a in anchors[:40]]
+    def nearest_anchor(c):
+        best, bs = None, 0
+        for a in anchor_cards:
+            sc = 2 * len(set(a.get("subs") or []) & set(c.get("subs") or []))
+            sc += sum(len(set(a["traits"].get(ax) or []) & set(c["traits"].get(ax) or [])) for ax in ("case", "lead", "focus", "place"))
+            if sc > bs:
+                best, bs = a, sc
+        return best, bs
     for c in pool:
         c["fit"] = fit(c)
-        best = sorted(c["links"], key=lambda l: {"credit": 0, "watchlist": 1, "thread": 2}.get(l["type"], 3))
+        c["people_fit"], c["people_hits"] = people_fit(c)
+        real = [l for l in c["links"] if l["type"] != "genre"]
+        best = sorted(real, key=lambda l: {"credit": 0, "watchlist": 1, "thread": 2}.get(l["type"], 3))
         c["anchor"] = best[0] if best else None
-        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
+        if not c["anchor"] or (c["anchor"].get("from") in (None, "your history")):
+            a, sc = nearest_anchor(c)
+            if a and sc >= 3:
+                shared = [n for sid, n, _, _ in SUBGENRES if sid in set(a.get("subs") or []) & set(c.get("subs") or [])]
+                c["anchor"] = {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"],
+                               "text": ("Both are " + ", ".join(s.lower() for s in shared[:2]) + ".") if shared else None}
+            elif c["anchor"] is None:
+                c["source"] = "skip"
+        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + 10 * c["people_fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
                           + min(len(c["links"]), 4) - (6 if c["fame"] == "canon" else 0)
                           - (3 if c["source"] == "watchlist" else 0)
                           + {"gem": 3, "under-seen": 1.5, "known": -2}.get(c["fame"], 0)  # lesser-known first
                           - (4 if 35 in c["genres"] and MYSTERY not in c["genres"] else 0), 2)
+    pool = [c for c in pool if c["source"] != "skip"]
     pool.sort(key=lambda c: -c["rank"])
+
+    # micro-genre stats: how much of each you've watched, how many unseen picks wait
+    def lib_weight(c):
+        return weight(c) if c["det"] else 0
+    subs_out = []
+    for sid, name, blurb, _ in SUBGENRES:
+        mine = [c for c in library if sid in c["subs"] and c["det"]]
+        picks = [c for c in pool if sid in c["subs"] and c["source"] in ("discovery", "watchlist")]
+        subs_out.append({"id": sid, "name": name, "blurb": blurb, "affinity": round(sum(lib_weight(c) for c in mine), 2),
+                         "watched": len(mine), "picks": len(picks),
+                         "fit": round(sum(sorted((c["fit"] for c in picks), reverse=True)[:12]) / max(min(len(picks), 12), 1), 3)})
+    # micro-genres you haven't watched yet are suggested when their best shows fit your profile
+    # as well as the micro-genres you already watch do
+    yours = sorted(x["fit"] for x in subs_out if x["watched"])
+    bar = yours[len(yours) // 3] if yours else 0
+    for x in subs_out:
+        x["kind"] = "yours" if x["watched"] else "try" if x["picks"] >= 3 and x["fit"] >= bar else "far"
+    subs_out.sort(key=lambda x: (-x["affinity"], -x["fit"]))
 
     fav = [c["score"] for c in anchors[:15] if c.get("score")]
     out = {
@@ -488,6 +692,7 @@ def main():
         "has_tmdb": bool(TMDB_KEY),
         "fav_baseline": round(sum(fav) / len(fav), 1) if fav else None,
         "axes": TRAIT_AXES,
+        "subgenres": subs_out,
         "taste": {ax: [[v, round(n, 2)] for v, n in cnt.most_common() if n > 0] for ax, cnt in taste_traits.items()},
         "taste_people": [[people_names[p], round(n, 2)] for p, n in taste_people.most_common(12)],
         "anchors": [c["key"] for c in anchors[:30]],
