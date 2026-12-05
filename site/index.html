@@ -518,6 +518,7 @@ function openShow(key){
   if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
   if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).length>1?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
   h+='<div><h5>Micro-genre</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
+  if(!inLib&&c.people_hits&&c.people_hits.length)h+='<div><h5>People you follow</h5><p style="font-size:.9rem">'+c.people_hits.map(esc).join(" · ")+'</p></div>';
   if(c.why&&c.why.length)h+='<div><h5>Why it fits you</h5><ul>'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul></div>';
   if(c.caveat)h+='<p class="caveat"><strong>Worth knowing:</strong> '+esc(c.caveat)+'</p>';
   if(!inLib&&c.imdb_votes){var lv=c.fame==="gem"?4:c.fame==="under-seen"?3:c.fame==="known"?2:1;h+='<div><h5>How hidden</h5><p style="font-size:.9rem">'+esc(fameLabel(c))+' · '+c.imdb_votes.toLocaleString("en-CA")+' IMDb votes'+(c.fame_note?'. '+esc(c.fame_note):'')+'</p><div class="fame">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=lv?"on":"")+'"></i>'}).join("")+'</div></div>'}
@@ -540,7 +541,8 @@ function openHidden(){
 function openHow(){
   simpleSheet("How picks are made",
   '<div><h5>Tied to what you watched</h5><p>Every pick links to a show in your history. <span class="badge credit">Same writer</span> or <span class="badge credit">Same actor</span> is a real credit. <span class="badge">Thread</span> means it picks up the same kind of story.</p></div>'+
-  '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint comes from how far you got into each show, so a finished series counts more than a sampled one. The craving chips narrow picks to the axes you choose.</p></div>'+
+  '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. The craving chips narrow picks to the axes you choose.</p></div>'+
+  '<div><h5>People you follow</h5><p>Writers, creators and leads who keep turning up in shows you loved add to a pick\'s rank, not just its link.</p></div>'+
   '<div><h5>Never something you\'ve seen</h5><p>Everything in your PMDB history is excluded, plus anything you mark here or in PMDB.</p></div>'+
   '<div><h5>Famous shows wait</h5><p>Well-known titles, and anything with over 60,000 IMDb votes, only appear when you turn on “Include well-known”. Under 8,000 votes counts as a hidden gem.</p></div>'+
   '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. Fit and the link to your history come first. The score breaks ties.</p></div>'+

@@ -387,11 +387,12 @@ def main():
     also_seen = {t.lower() for t in load(D("also_seen.json"), [])}  # watched before PMDB tracking
 
     # per-show episode detail
-    eps_by_show = defaultdict(set); last = {}
+    eps_by_show = defaultdict(set); days_by_show = defaultdict(set); last = {}
     movies = {}
     for w in watched:
         if w["media_type"] == "tv":
             eps_by_show[w["tmdb_id"]].add((w["season"], w["episode"]))
+            days_by_show[w["tmdb_id"]].add(w.get("watched_at") or w.get("created") or "")
             if w["tmdb_id"] not in last or w["watched_at"] > last[w["tmdb_id"]]:
                 last[w["tmdb_id"]] = w["watched_at"]
         else:
@@ -434,7 +435,19 @@ def main():
         status = "finished" if done else ("watching" if days < 30 else "paused")
         if total and len(got) < total * 0.35 and days > 60:
             status = "sampled"
-        c.update(watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
+        # binge speed from real viewing days only: a day where several episodes were logged within
+        # ten minutes is a bulk "mark as watched", not a binge
+        by_day = defaultdict(list)
+        for ts in days_by_show[s["tmdb_id"]]:
+            if ts:
+                by_day[ts[:10]].append(ts[11:19])
+        def span_min(v):
+            t = sorted(int(x[:2]) * 60 + int(x[3:5]) for x in v if len(x) >= 5)
+            return t[-1] - t[0] if t else 0
+        days = {d for d, v in by_day.items() if len(v) < 3 or span_min(v) >= 10}
+        got_real = sum(len(by_day[d]) for d in days)
+        c.update(binge=round(got_real / len(days), 2) if days else None,
+                 watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
                  resume=({"s": r["season"], "e": r["episode"], "pct": r["progress"]} if r else None),
                  progress=round(min(1, len(got) / total), 3) if total else None)
         library.append(c)
@@ -445,7 +458,7 @@ def main():
             continue
         hit = cached(f"search:{name}", lambda: next(((r["media_type"], r["id"]) for r in (tmdb("search/multi", query=name) or {}).get("results", [])
                                                       if r.get("media_type") in ("tv", "movie")), None))
-        if hit:
+        if hit and tuple(hit) not in seen:
             m = meta(*hit); c = card(hit[0], hit[1], m)
             c.update(status="finished", last_watched=None, progress=1, watched_eps=m.get("episodes"), pre_pmdb=True)
             seen.add(tuple(hit)); library.append(c); have.add((m.get("title") or "").lower())
@@ -465,10 +478,24 @@ def main():
     # taste profile: engagement-weighted trait + people + keyword counts
     crime = [c for c in library if c["det"]]
     def weight(c):
+        """How strongly a watched show speaks for your taste.
+        Base: how far you got. Then binge speed (episodes per viewing day: 1 = normal, 3+ = couldn't stop)
+        and recency (half-life of about 18 months, never below half) as signs of love."""
         if c["mt"] == "movie":
-            return 0.6
-        w = (c.get("progress") or 0.3) * 1.5 + min((c.get("watched_eps") or 0) / 20, 1.5)
-        return w * (0.4 if c["status"] == "sampled" else 1)
+            w = 0.6
+        else:
+            w = (c.get("progress") or 0.3) * 1.5 + min((c.get("watched_eps") or 0) / 20, 1.5)
+            w *= 0.4 if c["status"] == "sampled" else 1
+            b = c.get("binge")
+            if b:
+                w *= 1 + 0.4 * min(max(b - 1, 0), 2) / 2
+        lw = c.get("last_watched")
+        if lw:
+            age = max(0, (time.time() - time.mktime(time.strptime(lw[:10], "%Y-%m-%d"))) / 86400)
+            w *= max(0.5, 0.5 ** (age / 550))
+        else:
+            w *= 0.8  # watched before PMDB tracking: favourites, but long ago
+        return w
     taste_traits = defaultdict(Counter); taste_people = Counter(); people_names = {}
     for c in crime:
         w = weight(c)
@@ -556,6 +583,8 @@ def main():
         if (mt, tid) not in wl_keys and (mt, tid) not in seed_by_key:
             if not genres & {CRIME, MYSTERY} or genres & OFF_GENRES:
                 continue
+            if 35 in genres and re.search(r"slasher|horror|satire|parody|spoof", " ".join(m.get("keywords") or []), re.I):
+                continue  # comedy-horror and spoofs are not detective shows
             if not DETECTIVE_RX.search(" ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")):
                 continue  # crime-tagged but not about solving anything
             if mt == "tv" and (m.get("episodes") or 0) < 2:
@@ -602,6 +631,12 @@ def main():
             for v in vals:
                 f += taste_traits[ax][v] / tot
         return round(f / max(len(c["traits"]), 1), 3)
+    # shared people: writers, creators and leads you keep following, weighted by how much you loved their shows
+    top_people = max(taste_people.values()) if taste_people else 1
+    def people_fit(c):
+        ids = {p["id"] for p in (c.get("people") or [])} | {p["id"] for p in (c.get("cast") or [])[:4]}
+        hits = sorted(((taste_people[i], people_names[i]) for i in ids if taste_people.get(i, 0) > 0), reverse=True)
+        return min(1.0, sum(h[0] for h in hits) / top_people), [h[1] for h in hits[:3]]
     anchor_cards = [a for a in anchors[:40]]
     def nearest_anchor(c):
         best, bs = None, 0
@@ -613,6 +648,7 @@ def main():
         return best, bs
     for c in pool:
         c["fit"] = fit(c)
+        c["people_fit"], c["people_hits"] = people_fit(c)
         real = [l for l in c["links"] if l["type"] != "genre"]
         best = sorted(real, key=lambda l: {"credit": 0, "watchlist": 1, "thread": 2}.get(l["type"], 3))
         c["anchor"] = best[0] if best else None
@@ -624,7 +660,7 @@ def main():
                                "text": ("Both are " + ", ".join(s.lower() for s in shared[:2]) + ".") if shared else None}
             elif c["anchor"] is None:
                 c["source"] = "skip"
-        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
+        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + 10 * c["people_fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
                           + min(len(c["links"]), 4) - (6 if c["fame"] == "canon" else 0)
                           - (3 if c["source"] == "watchlist" else 0)
                           + {"gem": 3, "under-seen": 1.5, "known": -2}.get(c["fame"], 0)  # lesser-known first
