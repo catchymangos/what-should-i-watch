@@ -2,7 +2,7 @@
 
 A watch tracker and suggestion engine tuned for lesser-known detective, procedural and mystery shows.
 
-- **Tonight**: three picks for the kind of case you're craving (cold case, Nordic noir, partner duo…), each tied to a show you've watched by a shared writer, actor or story thread.
+- **Tonight**: rows that each have their own reason, such as the show you just finished, a writer you follow, stories done in six episodes, or a micro-genre you love. A show sits in one row at a time, and the rows change daily.
 - **Tracker**: what's in progress, how far along you are, and your whole library.
 - **Taste**: your detective fingerprint across six micro-genre axes, learned from how far you got into each show.
 
