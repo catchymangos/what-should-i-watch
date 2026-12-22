@@ -26,7 +26,8 @@ body{font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothi
 button{font:inherit;color:inherit;cursor:pointer}
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:root{--g:max(clamp(16px,3.75vw,48px),calc((100vw - 1304px)/2),env(safe-area-inset-left,0px))}
+.wrap{padding-left:var(--g);padding-right:max(var(--g),env(safe-area-inset-right,0px))}
 [hidden]{display:none!important}
 
 /* header */
@@ -68,17 +69,62 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .toggle[aria-pressed="true"] .sw::after{transform:translateX(12px);background:var(--accent-ink)}
 .controls{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
 
-/* tonight */
-.tonight{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
-@media (max-width:780px){.tonight{grid-template-columns:minmax(0,1fr)}}
-.lead{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+/* tonight: rows, each with its own reason and shape. They start on the page margin and run off the right edge */
+#v-tonight{gap:52px}
+.crave .wrap{display:flex;flex-direction:column;gap:12px}
+.crave>.row{padding-left:var(--g);padding-right:var(--g);gap:8px;scroll-padding:0 var(--g)}
+.crave>.row .chip{min-height:44px;padding:0 16px;border-radius:22px}
+.crave>.row .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+#rows{display:flex;flex-direction:column;gap:52px;min-width:0}
+.prow{min-width:0}
+.prow h2{font-size:1.9rem;line-height:1.12}
+.rh{display:flex;align-items:center;gap:16px;padding:0 var(--g);margin-bottom:16px}
+.rh>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;flex:1;min-width:0}
+.rh p,.wt p{margin:0;color:var(--muted)}
+.arrows{display:none;gap:6px;flex:none}
+@media (hover:hover) and (min-width:781px){.arrows{display:flex}}
+.arrows button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);display:grid;place-items:center}
+.arrows button:hover{border-color:var(--faint)}
+.sc{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:3px var(--g);scroll-padding:0 var(--g);scroll-snap-type:x proximity}
+.sc::-webkit-scrollbar{display:none}
+.sc>button{flex:none;scroll-snap-align:start;text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.94rem;line-height:1.35;min-width:0}
+.sc b{font-weight:600}
+.sc .c{color:var(--muted);font-size:.875rem;line-height:1.4}
+.sc>button:hover b,.sc>button:hover strong{color:#e5bd7a}
+.pt{width:184px}
+.pt .poster{margin-bottom:8px;border-radius:8px}
+.r-big .pt{width:216px}
+.ld{width:491px}
+.ld .still{position:relative;display:block;width:100%;height:276px;border-radius:8px;overflow:hidden;margin-bottom:8px;background:var(--raised)}
+.ld img,.nt img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.ld strong{position:absolute;inset:auto 0 0;padding:72px 20px 16px;font:600 2rem/1.05 var(--display);color:#fff;background:linear-gradient(transparent,rgba(8,10,13,.9));text-wrap:balance}
+.writer{background:#1b2029;padding:40px 0 36px var(--g);display:grid;grid-template-columns:264px minmax(0,1fr);gap:36px}
+.writer .sc{padding-left:3px;scroll-padding-left:3px}
+.writer .pt{width:168px}
+.wt{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.wt h2{font-size:2.1rem}
+.sc>.nt{width:280px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.nt .still{grid-column:1/-1;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--raised)}
+.nt .num{font:600 3.6rem/.85 var(--display);color:var(--accent)}
+.nt .tx,.bk .tx{display:flex;flex-direction:column;min-width:0}
+.sc>.bk{width:248px;flex-direction:row;gap:12px;align-items:center}
+.bk .thumb{width:52px;flex:none;border-radius:5px}
+@media (max-width:700px){
+  #v-tonight,#rows{gap:42px}
+  .prow h2,.wt h2{font-size:1.6rem}
+  .sc{gap:12px}
+  .pt,.r-big .pt,.writer .pt{width:132px}
+  .ld{width:300px}.ld .still{height:198px}.ld strong{font-size:1.55rem;padding:60px 14px 12px}
+  .sc>.nt{width:232px}
+  .writer{display:block;padding:30px 0}.wt{padding:0 var(--g);margin-bottom:18px;gap:8px}.writer .sc{padding-left:var(--g);scroll-padding-left:var(--g)}
+}
+
+/* shared by the detail sheet, tracker and subgenres */
 .hero{position:relative;min-height:210px;display:flex;align-items:flex-end;padding:18px 20px;background-size:cover;background-position:center 25%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,18,23,.1) 0%,rgba(15,18,23,.55) 55%,rgba(22,26,33,1) 100%)}
 .hero>*{position:relative;z-index:1}
-.hero .eyebrow{position:absolute;top:14px;left:20px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.85);background:rgba(0,0,0,.4);padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
 .hero h3{font-family:var(--display);font-weight:600;font-size:2.3rem;line-height:1.05;margin:0;color:#fff;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.5)}
 .hero .sub{color:rgba(255,255,255,.75);font-size:.86rem;margin-top:4px}
-.lead .body{padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .because{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
 .because strong{color:var(--fg);font-weight:500}
 .badge{font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -95,20 +141,12 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .btn:hover{border-color:var(--faint)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.quiet{background:transparent}
-
 .ring{--v:0;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--v)*1%),var(--line) 0);position:relative}
 .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--surface)}
 .ring span{position:relative;font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums}
 .scoreline{display:flex;align-items:center;gap:12px}
 .scoreline small{display:block;color:var(--faint);font-size:.78rem;line-height:1.35}
 .scoreline small b{color:var(--muted);font-weight:500}
-
-.alts{display:flex;flex-direction:column;gap:12px}
-.alt{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.alt:hover{border-color:var(--faint)}
-.alt h4{margin:0;font-family:var(--display);font-weight:600;font-size:1.12rem;line-height:1.2}
-.alt p{margin:3px 0 0;font-size:.8rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.alt .ring{width:38px;height:38px}.alt .ring span{font-size:.8rem}
 .thumb{width:64px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--raised);display:flex;align-items:flex-end;padding:5px;font-family:var(--display);font-size:.66rem;line-height:1.1;color:rgba(255,255,255,.9)}
 .thumb img{width:100%;height:100%;object-fit:cover;margin:-5px;width:calc(100% + 10px);height:calc(100% + 10px);max-width:none}
 
@@ -225,28 +263,28 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <!-- TONIGHT -->
   <section class="view" id="v-tonight">
     <div class="crave">
-      <div class="crave-q"><h2>What are you craving?</h2><button class="linkish" id="refineBtn" type="button" aria-expanded="false">Fine-tune</button></div>
-      <div class="row" id="presets"></div>
-      <div class="refine" id="refine" hidden></div>
-      <p class="active" id="active" hidden></p>
-      <div class="controls">
-        <div class="row" id="lengths"></div>
-        <button class="toggle" id="canon" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Include well-known</button>
+      <div class="row" id="presets" role="group" aria-label="Kind of case"></div>
+      <div class="wrap">
+        <div class="controls"><button class="linkish" id="refineBtn" type="button" aria-expanded="false" aria-controls="refineBox">Fine-tune</button><p class="active" id="active" hidden></p></div>
+        <div id="refineBox" hidden>
+          <div class="controls" style="margin-bottom:10px">
+            <div class="row" id="lengths"></div>
+            <button class="toggle" id="canon" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Include well-known</button>
+          </div>
+          <div class="refine" id="refine"></div>
+        </div>
       </div>
     </div>
-    <section aria-label="Tonight's picks"><div class="tonight" id="tonight"><div class="empty">Loading picks…</div></div></section>
-    <section><div class="sechead"><h2 id="moreHead">Also tonight</h2><p id="deepNote"></p></div><div class="shelf" id="s-deep"></div></section>
-    <section id="sec-back"><div class="sechead"><h2>Back to it</h2><p><button class="linkish" data-tab="tracker" type="button">All in progress</button></p></div><div class="shelf small" id="s-cont"></div></section>
-    <section id="sec-wl"><div class="sechead"><h2>From your watchlist</h2><p>Crime and mystery you flagged</p></div><div class="shelf" id="s-wl"></div></section>
-    <div class="foot"><span id="footCounts"></span><button class="linkish" id="openHidden" type="button">Seen and skipped</button><button class="linkish" id="openHow" type="button">How picks are made</button></div>
+    <div id="rows"><div class="wrap"><div class="empty">Loading your rows…</div></div></div>
+    <div class="wrap">    <div class="foot"><span id="footCounts"></span><button class="linkish" id="openHidden" type="button">Seen and skipped</button><button class="linkish" id="openHow" type="button">How picks are made</button></div></div>
   </section>
 
   <!-- SUBGENRES -->
-  <section class="view" id="v-subs" hidden>
+  <section class="view wrap" id="v-subs" hidden>
     <div id="subsIndex">
       <div class="sechead"><h2>Your micro-genres</h2><p>Ordered by how much you watch them</p></div>
       <div class="subgrid" id="subgrid"></div>
@@ -255,7 +293,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
   </section>
 
   <!-- TRACKER -->
-  <section class="view" id="v-tracker" hidden>
+  <section class="view wrap" id="v-tracker" hidden>
     <div class="stats" id="stats"></div>
     <section><div class="sechead"><h2>Up next</h2><p>Your in-progress shows, most recent first</p></div><div class="upnext" id="upnext"></div></section>
     <section>
@@ -266,7 +304,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
   </section>
 
   <!-- TASTE -->
-  <section class="view" id="v-taste" hidden>
+  <section class="view wrap" id="v-taste" hidden>
     <section><p class="label" style="margin-bottom:8px">Your detective fingerprint</p><p class="summary" id="summary"></p></section>
     <div class="axes" id="axes"></div>
     <section><div class="sechead"><h2>People you keep following</h2><p>Writers, creators and actors across your history</p></div><div class="people" id="people"></div></section>
@@ -318,7 +356,7 @@ function chipSubs(){return (D.subgenres||[]).filter(function(x){return x.picks>=
 
 function renderCrave(){
   if(st.preset!=="any"&&!subById(st.preset))st.preset="any";
-  $("presets").innerHTML='<button class="chip" type="button" data-preset="any" aria-pressed="'+(st.preset==="any")+'">Anything good</button>'+chipSubs().map(function(p){return '<button class="chip" type="button" data-preset="'+p.id+'" aria-pressed="'+(st.preset===p.id)+'">'+esc(p.name)+'</button>'}).join("");
+  $("presets").innerHTML='<button class="chip" type="button" data-preset="any" aria-pressed="'+(st.preset==="any")+'">Everything</button>'+chipSubs().map(function(p){return '<button class="chip" type="button" data-preset="'+p.id+'" aria-pressed="'+(st.preset===p.id)+'">'+esc(p.name)+'</button>'}).join("");
   $("lengths").innerHTML=LENGTHS.map(function(l){return '<button class="chip sm" type="button" data-len="'+l[0]+'" aria-pressed="'+(st.len===l[0])+'">'+l[1]+'</button>'}).join("");
   var names={case:"Case",lead:"Lead",focus:"Focus",place:"Place",tone:"Tone",pace:"Pace"};
   $("refine").innerHTML=Object.keys(D.axes).map(function(ax){
@@ -376,22 +414,6 @@ function whereHtml(c){var w=(c.where||[]).concat(c.where_free||[]);if(!w.length&
 function heroStyle(c){var img=c.backdrop||c.poster;return img?"background-image:url('"+esc(img).replace(/'/g,"%27")+"')":grad(c.key)}
 function thumb(c){return '<span class="thumb" style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':esc(c.title))+'</span>'}
 
-function renderTonight(){
-  var src=["discovery","watchlist"];
-  var p=ranked(src);
-  var el=$("tonight");
-  if(!p.length){el.innerHTML='<div class="empty">You\'ve marked or set aside everything in the pool. Bring some back from “Seen and skipped”, or include well-known shows.</div>';return[]}
-  var L=p[0],alts=p.slice(1,3);
-  el.innerHTML='<article class="lead"><div class="hero" style="'+heroStyle(L)+'"><span class="eyebrow">Start here · '+fameLabel(L)+'</span><div><h3>'+esc(L.title)+'</h3><div class="sub">'+esc(sub(L))+'</div></div></div>'+
-    '<div class="body"><div class="because">'+becauseHtml(L)+'</div>'+
-    (L.logline||L.overview?'<p class="logline">'+esc(L.logline||clip(L.overview,220))+'</p>':'')+
-    traitsHtml(L)+
-    '<div class="meta">'+scoreHtml(L)+whereHtml(L)+'</div>'+
-    '<div class="actions"><button class="btn primary" data-open="'+L.key+'">Why this one</button><button class="btn" data-mark="seen" data-id="'+L.key+'">Seen it</button><button class="btn quiet" data-next="'+L.key+'">Not tonight</button></div></div></article>'+
-    '<div class="alts"><p class="label">Or</p>'+alts.map(function(c){
-      return '<button class="alt" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><p>'+(c.anchor&&c.anchor.type==="watchlist"?'On your watchlist · ':c.anchor&&c.anchor.from?(c.anchor.type==="credit"?esc(c.anchor.label)+' · ':'Like ')+esc(c.anchor.from)+' · ':'')+esc(sub(c))+'</p></span>'+(c.score!=null?'<span class="ring" style="--v:'+c.score+'"><span>'+Math.round(c.score)+'</span></span>':'')+'</button>'}).join("")+'</div>';
-  return [L].concat(alts).map(function(c){return c.key});
-}
 function clip(s,n){s=s||"";return s.length>n?s.slice(0,n).replace(/\s+\S*$/,"")+"…":s}
 
 function tile(c,cap,opts){
@@ -410,6 +432,133 @@ function nextLine(c){
 }
 function inProgress(){return D.library.filter(function(c){return (c.status==="watching"||c.status==="paused")&&!marks["done:"+c.key]}).sort(function(a,b){return (isDet(b)-isDet(a))||((b.last_watched||"")>(a.last_watched||"")?1:-1)})}
 
+/* ---------- Tonight's rows ----------
+   Each builder takes what it needs from one ranked list and returns null when it can't fill a good row.
+   A show appears in one row only. Which writer and which micro-genres get a row changes daily. */
+var PROVIDERS=[["Netflix"],["Crave"],["CBC Gem"],["iciTouTV","ICI TOU.TV"],["Disney Plus","Disney+"],["Apple TV"],["BritBox"],["Acorn TV"],["AcornTV","Acorn TV"],["Amazon Prime Video","Prime Video"],["AMC+"],["PBS Masterpiece"],["Tubi TV","Tubi"],["Mhz Choice","MHz Choice"],["Hoopla"],["Plex"]];
+function provider(c){
+  var w=(c.where||[]).concat(c.where_free||[]);
+  /* a plain subscription first, then the same service sold as an add-on channel */
+  for(var pass=0;pass<2;pass++)for(var i=0;i<PROVIDERS.length;i++){var p=PROVIDERS[i];
+    if(w.some(function(x){return pass?x.indexOf(p[0])===0:x===p[0]}))return (p[1]||p[0]).replace(/ /g,"\u00a0")}
+  return (w[0]||"").replace(/ (Amazon|Apple TV) channel$/i,"");
+}
+function lengthCap(c){var e=c.mt==="movie"?"Film":c.episodes?c.episodes+" episodes":c.year||"",p=provider(c);return e+(p?" · "+p:"")}
+function linkCap(l){
+  if(!l)return"";
+  if(l.type==="credit"&&l.person)return {"Same writer":l.person+" wrote on it","Same creator":l.person+" created it","Same director":"Directed by "+l.person}[l.label]||"With "+l.person;
+  return "";
+}
+/* why this show, when the row itself doesn't say */
+function whyCap(c){
+  var a=c.anchor||{};
+  if(a.type==="watchlist")return "On your watchlist";
+  if(a.type==="credit"&&a.from&&a.person)return ({"Same writer":"Writer ","Same creator":"Creator ","Same director":"Director "}[a.label]||"With ")+a.person+", from "+a.from;
+  return a.from&&a.from!=="your history"?"Like "+a.from:lengthCap(c);
+}
+function summary(c,n){return c.logline||clip(c.overview,n||140)}
+function sharedSubs(a,b){return (a.subs||[]).filter(function(x){return (b.subs||[]).indexOf(x)>=0})}
+function daily(list,key,n){return list.slice(0,n).sort(function(a,b){return hash(today+key(a))-hash(today+key(b))})}
+function leadFirst(items){
+  for(var i=0;i<Math.min(items.length,4);i++)if(items[i].c.backdrop){items.unshift(items.splice(i,1)[0]);items[0].lead=true;break}
+  return items;
+}
+function plain(c){return {c:c,cap:lengthCap(c)}}
+
+function rowAfter(left){
+  var recent=D.library.filter(function(x){return isDet(x)&&x.status==="finished"&&x.last_watched}).sort(function(a,b){return b.last_watched>a.last_watched?1:-1}).slice(0,6);
+  for(var i=0;i<recent.length;i++){
+    var x=recent[i], near=[];
+    left.forEach(function(c){
+      var l=(c.links||[]).filter(function(l){return l.from_key===x.key}).sort(function(a,b){return (b.type==="credit")-(a.type==="credit")})[0];
+      var sh=sharedSubs(x,c), place=c.country===x.country&&["GB","US"].indexOf(c.country)<0;
+      var s=(l?(l.type==="credit"?5:3):0)+(place?2:0)+Math.min(sh.length,3);
+      if(s>=3)near.push({c:c,s:s,cap:linkCap(l)||(sh.length&&subById(sh[0])?subById(sh[0]).name:l?"In the same vein":lengthCap(c))});
+    });
+    if(near.length<5)continue;
+    near.sort(function(a,b){return b.s-a.s||b.c._r-a.c._r});
+    return {title:"After "+x.title,sub:"You finished it "+ago(x.last_watched)+". These sit closest to it.",items:leadFirst(near.slice(0,10))};
+  }
+  return null;
+}
+function rowMaker(left){
+  var g={};
+  left.forEach(function(c){if(c.mt!=="tv")return;(c.links||[]).forEach(function(l){
+    if(l.type!=="credit"||(l.label!=="Same writer"&&l.label!=="Same creator")||!byKey[l.from_key])return;
+    var k=l.person+"|"+l.from_key,o=g[k]||(g[k]={k:k,person:l.person,from:byKey[l.from_key],set:[]});
+    if(o.set.indexOf(c)<0)o.set.push(c)})});
+  var all=Object.keys(g).map(function(k){return g[k]}).filter(function(o){return o.set.length>=4});
+  var full=all.filter(function(o){return o.set.length>=5});if(full.length>=2)all=full;
+  all.forEach(function(o){var d=o.from.last_watched?(Date.now()-Date.parse(o.from.last_watched.replace(" ","T")))/864e5:400;o.s=Math.min(o.set.length,6)*8-Math.min(d,200)/10});
+  all.sort(function(a,b){return b.s-a.s});
+  var o=daily(all,function(o){return o.k},4)[0];if(!o)return null;
+  var made=(o.from.people||[]).some(function(p){return p.name===o.person&&p.job==="Creator"});
+  var set=o.set.slice(0,8), most=Math.max.apply(null,set.map(function(c){return c.episodes||99}));
+  return {kind:"writer",title:o.person+(made?" created ":" wrote on ")+o.from.title,
+    sub:set.length+" more by the same writer"+(most<=8?", none longer than "+most+" episodes.":"."),items:set.map(plain)};
+}
+function rowShort(left){
+  var l=left.filter(function(c){return c.mt==="tv"&&c.seasons===1&&c.episodes>=2&&c.episodes<=6&&c.status!=="Returning Series"&&c.backdrop}).slice(0,10);
+  return l.length<4?null:{kind:"nights",title:new Date().getDay()===0?"Done in a weekend":"Done by Sunday",sub:"The whole story in six episodes or fewer.",
+    items:l.map(function(c){return {c:c,cap:"episodes"+(provider(c)?" · "+provider(c):"")}})};
+}
+function rowUnrated(left){
+  var l=left.filter(function(c){return c.imdb_votes>=100&&c.imdb_votes<1000&&c.score>=72}).slice(0,10);
+  if(l.length<4)return null;
+  return {kind:"big",title:"Almost nobody has rated these",sub:"Under 1,000 votes on IMDb, and still "+Math.floor(Math.min.apply(null,l.map(function(c){return c.score})))+" or better.",
+    items:l.map(function(c){return {c:c,cap:c.imdb_votes+" votes · scores "+Math.round(c.score)}})};
+}
+function rowSub(left,x,min){
+  if(!x)return null;
+  var l=left.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0}).slice(0,10);
+  return l.length<(min||5)?null:{title:x.name,sub:x.blurb,items:leadFirst(l.map(function(c){return {c:c,cap:whyCap(c)}}))};
+}
+function rowWatchlist(left){
+  var l=left.filter(function(c){return c.source==="watchlist"}).slice(0,12);
+  return l.length<3?null:{title:"From your watchlist",sub:"You flagged these yourself.",items:l.map(plain)};
+}
+function rowBack(){
+  var l=backToIt();
+  return l.length?{kind:"back",title:"Pick it back up",sub:"Started, not finished.",items:l.map(function(c){return {c:c,cap:nextLine(c)||ago(c.last_watched)}})}:null;
+}
+function buildRows(){
+  var sid=st.preset==="any"?null:st.preset, all=ranked(["discovery","watchlist"]), used={}, rows=[];
+  function left(){return all.filter(function(c){return !used[c.key]&&(!sid||c._in)})}
+  function add(r){if(!r)return;r.items=r.items.filter(function(i){return i.c.poster}).concat(r.items.filter(function(i){return !i.c.poster})); /* missing posters go last */r.items.forEach(function(i){used[i.c.key]=1});rows.push(r)}
+  if(sid)add(rowSub(left(),subById(sid),1));
+  /* the watchlist claims its shows first so they aren't scattered through other rows, but it sits lower down */
+  var wl=rowWatchlist(left());if(wl)wl.items.forEach(function(i){used[i.c.key]=1});
+  var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},8);
+  function nextSub(){while(subs.length){var r=rowSub(left(),subs.shift());if(r)return r}return null}
+  add(rowAfter(left()));add(rowMaker(left()));add(rowShort(left()));
+  if(!sid)add(nextSub());
+  add(rowUnrated(left()));
+  if(!sid)add(nextSub());
+  if(wl)rows.push(wl);
+  if(!sid)add(nextSub());
+  if(sid){
+    var rest=left().slice(0,12);if(rest.length>=3)add({title:"More like this",sub:"Next best fits for "+subById(sid).name+".",items:rest.map(plain)});
+    var near=all.filter(function(c){return !used[c.key]&&!c._in}).slice(0,10);
+    if(near.length)add({title:"Close matches",sub:"Not quite "+subById(sid).name+", but the same feel.",items:near.map(function(c){return {c:c,cap:whyCap(c)}})});
+  }else if(!rows.length&&left().length)add({title:"Best for tonight",sub:"The strongest fits left in the pool.",items:left().slice(0,12).map(function(c){return {c:c,cap:whyCap(c)}})});
+  return rows.concat(rowBack()||[]);
+}
+function rowItem(i,kind){
+  var c=i.c, open='type="button" data-open="'+c.key+'"', cap='<span class="c">'+esc(i.cap)+'</span>';
+  if(kind==="nights")return '<button class="nt" '+open+'><span class="still"><img src="'+esc(c.backdrop)+'" alt="" loading="lazy"></span><span class="num">'+c.episodes+'</span><span class="tx"><b>'+esc(c.title)+'</b>'+cap+'</span></button>';
+  if(kind==="back")return '<button class="bk" '+open+'>'+thumb(c)+'<span class="tx"><b>'+esc(c.title)+'</b>'+cap+'</span></button>';
+  if(i.lead)return '<button class="ld" '+open+'><span class="still"><img src="'+esc(c.backdrop)+'" alt="" loading="lazy"><strong>'+esc(c.title)+'</strong></span><b>'+esc(i.cap)+'</b><span class="c">'+esc(summary(c))+'</span></button>';
+  return '<button class="pt" '+open+'><span class="poster" style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':'<span class="fallback"><span class="t">'+esc(c.title)+'</span></span>')+'</span><b>'+esc(c.title)+'</b>'+cap+'</button>';
+}
+var ARROWS='<div class="arrows">'+[["-1","Scroll back","M12 4 6 10l6 6"],["1","Scroll on","m8 4 6 6-6 6"]].map(function(a){return '<button type="button" data-scroll="'+a[0]+'" aria-label="'+a[1]+'"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+a[2]+'"/></svg></button>'}).join("")+'</div>';
+function rowHtml(r){
+  var sc='<div class="sc">'+r.items.map(function(i){return rowItem(i,r.kind)}).join("")+'</div>';
+  if(r.kind==="writer")return '<section class="prow writer"><div class="wt"><h2>'+esc(r.title)+'</h2><p>'+esc(r.sub)+'</p>'+ARROWS+'</div>'+sc+'</section>';
+  return '<section class="prow '+(r.kind?"r-"+r.kind:"")+'"><div class="rh"><div><h2>'+esc(r.title)+'</h2><p>'+esc(r.sub)+'</p></div>'+ARROWS+'</div>'+sc+'</section>';
+}
+function fitArrows(){document.querySelectorAll("#rows .prow").forEach(function(p){var s=p.querySelector(".sc");p.querySelector(".arrows").style.visibility=s.scrollWidth>s.clientWidth+4?"":"hidden"})}
+window.addEventListener("resize",fitArrows);
+
 function backToIt(){
   var sid=st.preset==="any"?null:st.preset;
   var list=D.library.filter(function(c){return isDet(c)&&(c.status==="watching"||c.status==="paused"||c.status==="sampled")&&!marks["done:"+c.key]});
@@ -422,21 +571,14 @@ function capFor(c){
 }
 function renderTonightView(){
   renderCrave();
-  var shown=renderTonight();
-  var sh={};shown.forEach(function(x){sh[x]=1});
-  var more=ranked(["discovery","watchlist"]).filter(function(c){return !sh[c.key]}).slice(0,18);
-  var name=st.preset==="any"?null:subById(st.preset).name;
-  $("moreHead").textContent=name?"More "+name.toLowerCase():"Also tonight";
-  var exact=more.filter(function(c){return c._in}).length;
-  $("deepNote").textContent=name&&exact<more.length?"Close matches marked":"Each one tied to something you watched";
-  shelf("s-deep",more,capFor,"Nothing else in the pool right now.");
-  logShown(shown.concat(more.slice(0,6).map(function(c){return c.key})));
-  var back=backToIt();
-  $("sec-back").hidden=!back.length;
-  shelf("s-cont",back,function(c){return esc(nextLine(c)||ago(c.last_watched))},"",function(c){return {pill:false,prog:c.progress||0.05}});
-  var wl=ranked(["watchlist"]).filter(function(c){return !sh[c.key]&&!more.some(function(m){return m.key===c.key})});
-  $("sec-wl").hidden=!wl.length;
-  shelf("s-wl",wl,function(c){return esc(sub(c))},"");
+  var rows=buildRows();
+  /* re-rendering after a mark must not throw a scrolled row back to its start */
+  var at={};document.querySelectorAll("#rows .prow").forEach(function(p){at[p.querySelector("h2").textContent]=p.querySelector(".sc").scrollLeft});
+  $("rows").innerHTML=rows.length?rows.map(rowHtml).join(""):'<div class="wrap"><div class="empty">You\'ve marked or set aside everything in the pool. Bring some back from “Seen and skipped”, or include well-known shows under Fine-tune.</div></div>';
+  document.querySelectorAll("#rows .prow").forEach(function(p){p.querySelector(".sc").scrollLeft=at[p.querySelector("h2").textContent]||0});
+  fitArrows();
+  /* only what's visible without scrolling a row counts as shown */
+  logShown([].concat.apply([],rows.filter(function(r){return r.kind!=="back"}).map(function(r){return r.items.slice(0,4).map(function(i){return i.c.key})})));
   var n=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0}).length;
   var pool=D.pool.filter(function(c){return c.source!=="offgenre"}).length;
   $("footCounts").textContent=pool+" unseen shows in the pool · "+D.library.length+" you've watched never appear"+(n?" · "+n+" you've marked":"");
@@ -526,7 +668,7 @@ function openShow(key){
   if(!inLib&&c.score!=null)h+='<div><h5>Score breakdown</h5><div class="bars">'+bar("IMDb","40",c.imdb,10)+bar("TMDB","20",c.tmdb_votes>=20?c.tmdb_vote*10:sc.tmdb,100)+bar("Rotten T.","15",sc.rt,100)+bar("Metacritic","10",sc.mc,100)+bar("Trakt","10",sc.trakt,100)+bar("Letterboxd","5",sc.lb,100)+'</div></div>';
   var ppl=(c.people||[]).slice(0,4).map(function(p){return esc(p.name)+' <small style="color:var(--faint)">'+esc(p.job)+'</small>'}).concat((c.cast||[]).slice(0,4).map(function(p){return esc(p.name)}));
   if(ppl.length)h+='<div><h5>Made by and starring</h5><p style="font-size:.9rem;color:var(--muted)">'+ppl.join(" · ")+'</p></div>';
-  if(!inLib)h+='<div class="actions">'+(marks[key]?'<button class="btn" data-unmark="'+key+'">Bring it back</button>':'<button class="btn" data-mark="seen" data-id="'+key+'">Seen it</button><button class="btn quiet" data-mark="skip" data-id="'+key+'">Not for me</button>')+'</div>';
+  if(!inLib)h+='<div class="actions">'+(marks[key]?'<button class="btn" data-unmark="'+key+'">Bring it back</button>':'<button class="btn" data-mark="seen" data-id="'+key+'">Seen it</button><button class="btn" data-next="'+key+'">Not tonight</button><button class="btn quiet" data-mark="skip" data-id="'+key+'">Not for me</button>')+'</div>';
   else if(c.status==="watching"||c.status==="paused")h+='<div class="actions"><button class="btn quiet" data-mark="done" data-id="'+key+'">Hide from Up next</button></div>';
   h+='</div>';
   sheet(h);
@@ -543,6 +685,7 @@ function openHow(){
   '<div><h5>Tied to what you watched</h5><p>Every pick links to a show in your history. <span class="badge credit">Same writer</span> or <span class="badge credit">Same actor</span> is a real credit. <span class="badge">Thread</span> means it picks up the same kind of story.</p></div>'+
   '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. The craving chips narrow picks to the axes you choose.</p></div>'+
   '<div><h5>People you follow</h5><p>Writers, creators and leads who keep turning up in shows you loved add to a pick\'s rank, not just its link.</p></div>'+
+  '<div><h5>Rows that change</h5><p>Each row has its own reason: the last show you finished, a writer you follow, a short run, a micro-genre you love. A show sits in one row at a time, and the writer and micro-genre rows change daily.</p></div>'+
   '<div><h5>Never something you\'ve seen</h5><p>Everything in your PMDB history is excluded, plus anything you mark here or in PMDB.</p></div>'+
   '<div><h5>Famous shows wait</h5><p>Well-known titles, and anything with over 60,000 IMDb votes, only appear when you turn on “Include well-known”. Under 8,000 votes counts as a hidden gem.</p></div>'+
   '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. Fit and the link to your history come first. The score breaks ties.</p></div>'+
@@ -561,8 +704,9 @@ function unmark(id){delete marks[id];store("wsiw2-marks",marks);render();$("toas
 
 document.addEventListener("click",function(e){
   if(e.target.id==="clearAll"){st.preset="any";st.picked=[];st.len="any";save();render();return}
-  var b=e.target.closest("[data-open],[data-mark],[data-unmark],[data-next],[data-preset],[data-pick],[data-len],[data-lib],[data-tab],[data-sub],[data-tonight]");if(!b)return;
+  var b=e.target.closest("[data-open],[data-mark],[data-unmark],[data-next],[data-preset],[data-pick],[data-len],[data-lib],[data-tab],[data-sub],[data-tonight],[data-scroll]");if(!b)return;
   var ds=b.dataset;
+  if(ds.scroll){var sc=b.closest(".prow").querySelector(".sc");sc.scrollBy({left:ds.scroll*sc.clientWidth*.8,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
   if(ds.sub!==undefined){st.sub=ds.sub||null;render();window.scrollTo(0,0);return}
   if(ds.tonight){st.preset=ds.tonight;st.tab="tonight";save();showTab();return}
   if(ds.tab){st.tab=ds.tab;save();showTab();return}
@@ -572,10 +716,10 @@ document.addEventListener("click",function(e){
   if(ds.lib){st.lib=ds.lib;render();return}
   if(ds.mark){mark(ds.id,ds.mark);if($("dlg").open)$("dlg").close();return}
   if(ds.unmark){unmark(ds.unmark);if($("dlg").open)$("dlg").close();return}
-  if(ds.next){later[ds.next]=today;store("wsiw2-later",later);var c=byKey[ds.next];render();toast((c?c.title:"Show")+" set aside for a week",null);return}
+  if(ds.next){later[ds.next]=today;store("wsiw2-later",later);var c=byKey[ds.next];if($("dlg").open)$("dlg").close();render();toast((c?c.title:"Show")+" set aside for a week",null);return}
   if(ds.open)openShow(ds.open);
 });
-$("refineBtn").onclick=function(){var r=$("refine"),o=r.hidden;r.hidden=!o;this.setAttribute("aria-expanded",o);this.textContent=o?"Done":"Fine-tune"};
+$("refineBtn").onclick=function(){var r=$("refineBox"),o=r.hidden;r.hidden=!o;this.setAttribute("aria-expanded",o);this.textContent=o?"Done":"Fine-tune"};
 $("canon").onclick=function(){st.canon=!st.canon;save();render()};
 $("detOnly").onclick=function(){st.det=!st.det;render()};
 $("openHidden").onclick=openHidden;$("openHow").onclick=openHow;
@@ -600,7 +744,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   // a show you've since watched in PMDB drops out of the pool automatically; tidy stale marks
   $("sync").textContent=d.library.length+" tracked · synced "+ago(d.synced_at);
   showTab();
-}).catch(function(){$("tonight").innerHTML='<div class="empty">Couldn\'t load your shows. Reload to try again.</div>'});
+}).catch(function(){$("rows").innerHTML='<div class="wrap"><div class="empty">Couldn\'t load your shows. Reload to try again.</div></div>'});
 })();
 </script>
 </body>
