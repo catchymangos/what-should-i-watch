@@ -240,6 +240,24 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .anc .thumb{width:40px}
 .anc h4{margin:0 0 4px;font-size:.92rem;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
+/* audience reviews: closed until asked for, since viewers spoil things */
+.revs>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-weight:500;list-style:none}
+.revs>summary::-webkit-details-marker{display:none}
+.revs>summary small{color:var(--muted);font-weight:400;font-size:.8rem}
+.rev{padding:14px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border-bottom:0;padding-bottom:0}
+.rev .who{display:flex;gap:10px;align-items:baseline;font-size:.86rem;color:var(--muted);margin-bottom:4px}
+.rev .who b{color:var(--fg);font-weight:600}
+.rev .who .r{color:var(--accent);font-weight:600}
+.rev p{white-space:pre-line;font-size:.94rem;overflow-wrap:anywhere}
+/* long ones show five lines until tapped */
+.rev .long summary{cursor:pointer;list-style:none}
+.rev .long summary::-webkit-details-marker{display:none}
+.rev .long:not([open]) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.rev .more{display:inline-block;padding:6px 0;color:var(--accent);font-size:.86rem}
+.rev .more::after{content:"Read more"}
+.rev .long[open] .more::after{content:"Show less"}
+
 /* sheet */
 dialog{border:0;padding:0;background:transparent;color:var(--fg);max-width:none;max-height:none;width:100%;height:100%;margin:0}
 dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
@@ -725,6 +743,18 @@ function renderTaste(){
     return '<button class="anc" type="button" data-open="'+key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4>'+traitsHtml(c)+'</span></button>'}).join("");
 }
 
+/* audience reviews live in their own file, fetched the first time a show is opened */
+var revs=null;
+function loadReviews(){return revs||(revs=fetch("reviews.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).catch(function(){revs=null;return {}}))}
+function showReviews(key){
+  loadReviews().then(function(all){
+    var box=$("revs"),l=all[key];if(!box||box.dataset.key!==key||!l||!l.length)return;
+    box.innerHTML='<details class="revs"><summary><span>'+(l.length===1?"1 audience review":l.length+" audience reviews")+'</span><small>May contain spoilers</small></summary>'+l.map(function(r){
+      return '<div class="rev"><div class="who"><b>'+esc(r.by)+'</b>'+(r.rating?'<span class="r">'+esc(r.rating)+'/10</span>':'')+'<span>'+esc(r.src||"TMDB")+(r.at?' · '+esc(r.at):'')+'</span></div>'+(r.text.length>320?'<details class="long"><summary><p>'+esc(r.text)+'</p><span class="more"></span></summary></details>':'<p>'+esc(r.text)+'</p>')+'</div>'}).join("")+'</details>';
+    box.hidden=false;
+  });
+}
+
 /* detail sheet */
 function bar(name,w,val,max){
   if(val==null)return '<span class="k">'+name+' <small>'+w+'</small></span><span class="tr"></span><span class="v na">—</span>';
@@ -741,6 +771,7 @@ function openShow(key){
   }
   if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
   if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).slice(1,4).some(function(l){return l.from})?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).filter(function(l){return l.from}).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
+  h+='<div id="revs" data-key="'+key+'" hidden></div>';
   h+='<div><h5>Micro-genre</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
   if(!inLib&&c.people_hits&&c.people_hits.length)h+='<div><h5>People you follow</h5><p style="font-size:.9rem">'+c.people_hits.map(esc).join(" · ")+'</p></div>';
   if(inLib&&c.new_season)h+='<p>'+esc(seasonLine(c))+'.</p>';
@@ -755,6 +786,7 @@ function openShow(key){
   else if(c.status==="watching"||c.status==="paused")h+='<div class="actions"><button class="btn quiet" data-mark="done" data-id="'+key+'">Hide from Up next</button></div>';
   h+='</div>';
   sheet(h);
+  showReviews(key);
 }
 function sheet(h){$("sheet").innerHTML=h;var d=$("dlg");if(!d.open)d.showModal();$("sheet").scrollTop=0}
 $("dlg").addEventListener("click",function(e){if(e.target===this||e.target.closest("[data-close]"))this.close()});

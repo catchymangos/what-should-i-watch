@@ -9,7 +9,7 @@ A watch tracker and suggestion engine tuned for lesser-known detective, procedur
 
 ## How it runs
 
-`sync/sync.py` runs nightly in GitHub Actions. It pulls history from PMDB, metadata and credits from TMDB, and ratings from IMDb's public dataset, then writes `site/data.json`. The static page in `site/` reads that file. API keys live only in repo secrets.
+`sync/sync.py` runs nightly in GitHub Actions. It pulls history from PMDB, metadata and credits from TMDB, and ratings from IMDb's public dataset, then writes `site/data.json`. It also saves audience reviews to `site/reviews.json`, from TMDB and, when a `TRAKT_CLIENT_ID` repo secret exists, from Trakt (comments marked as spoilers are left out). The static page in `site/` reads that file. API keys live only in repo secrets.
 
 | File | What it is |
 | --- | --- |
@@ -19,4 +19,4 @@ A watch tracker and suggestion engine tuned for lesser-known detective, procedur
 | `data/canon.json` | Well-known shows held back unless "Include well-known" is on. |
 | `data/also_seen.json` | Shows watched before PMDB tracking, never suggested. |
 
-Rating data courtesy of IMDb (https://www.imdb.com), used under its non-commercial dataset terms. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Rating data courtesy of IMDb (https://www.imdb.com), used under its non-commercial dataset terms. This product uses the TMDB API but is not endorsed or certified by TMDB. It uses Trakt but is not endorsed or certified by Trakt.
