@@ -241,20 +241,27 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .anc h4{margin:0 0 4px;font-size:.92rem;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* audience reviews: closed until asked for, since viewers spoil things */
-.revs>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-weight:500;list-style:none}
-.revs>summary::-webkit-details-marker{display:none}
-.revs>summary small{color:var(--muted);font-weight:400;font-size:.8rem}
-.rev{padding:14px 0;border-bottom:1px solid var(--line)}
-.rev:last-child{border-bottom:0;padding-bottom:0}
-.rev .who{display:flex;gap:10px;align-items:baseline;font-size:.86rem;color:var(--muted);margin-bottom:4px}
-.rev .who b{color:var(--fg);font-weight:600}
-.rev .who .r{color:var(--accent);font-weight:600}
-.rev p{white-space:pre-line;font-size:.94rem;overflow-wrap:anywhere}
-/* long ones show five lines until tapped */
+.revs>summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px;background:var(--raised);border-radius:var(--r);list-style:none}
+.revs>summary:hover{background:color-mix(in srgb,var(--raised) 88%,var(--fg))}
+.revs summary::-webkit-details-marker{display:none}
+.revs>summary b{display:block;font-weight:600}
+.revs>summary small{display:block;color:var(--muted);font-size:.8rem}
+.revs>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.revs[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.revlist{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rev{background:var(--raised);border-radius:var(--r);padding:18px}
+.rev .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rev .who b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.rev .who small{display:block;color:var(--muted);font-size:.8rem}
+.rev .r{--c:var(--accent);flex:none;margin-left:auto;padding:4px 10px;border-radius:999px;font-size:.88rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.rev .r.hi{--c:var(--good)}.rev .r.lo{--c:var(--low)}
+.rev .r i{font-style:normal;font-weight:400;font-size:.78rem}
+.rev p{margin:0;font-size:1rem;line-height:1.65;color:color-mix(in srgb,var(--fg) 90%,var(--raised));overflow-wrap:anywhere}
+.rev p+p{margin-top:.8em}
+/* long ones show an opening until tapped */
 .rev .long summary{cursor:pointer;list-style:none}
-.rev .long summary::-webkit-details-marker{display:none}
-.rev .long:not([open]) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
-.rev .more{display:inline-block;padding:6px 0;color:var(--accent);font-size:.86rem}
+.rev .long[open] .start,.rev .long:not([open]) .full{display:none}
+.rev .more{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-12px;color:var(--accent);font-size:.92rem;font-weight:500}
 .rev .more::after{content:"Read more"}
 .rev .long[open] .more::after{content:"Show less"}
 
@@ -746,11 +753,18 @@ function renderTaste(){
 /* audience reviews live in their own file, fetched the first time a show is opened */
 var revs=null;
 function loadReviews(){return revs||(revs=fetch("reviews.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).catch(function(){revs=null;return {}}))}
+function reviewHtml(r){
+  var paras=function(t){return t.split("\n").map(function(x){return '<p>'+esc(x)+'</p>'}).join("")};
+  var body=r.text.length>340
+    ?'<details class="long"><summary><div class="start"><p>'+esc(clip(r.text.replace(/\n/g," "),260))+'</p></div><div class="full">'+paras(r.text)+'</div><span class="more"></span></summary></details>'
+    :paras(r.text);
+  return '<article class="rev"><div class="who"><div><b>'+esc(/^(Trakt|TMDB) user$/.test(r.by)?"Anonymous":r.by)+'</b><small>'+esc(r.src||"TMDB")+(r.at?' · '+esc(r.at):'')+'</small></div>'+
+    (r.rating?'<span class="r '+(r.rating>=7?"hi":r.rating<5?"lo":"")+'">'+esc(r.rating)+'<i>/10</i></span>':'')+'</div>'+body+'</article>';
+}
 function showReviews(key){
   loadReviews().then(function(all){
     var box=$("revs"),l=all[key];if(!box||box.dataset.key!==key||!l||!l.length)return;
-    box.innerHTML='<details class="revs"><summary><span>'+(l.length===1?"1 audience review":l.length+" audience reviews")+'</span><small>May contain spoilers</small></summary>'+l.map(function(r){
-      return '<div class="rev"><div class="who"><b>'+esc(r.by)+'</b>'+(r.rating?'<span class="r">'+esc(r.rating)+'/10</span>':'')+'<span>'+esc(r.src||"TMDB")+(r.at?' · '+esc(r.at):'')+'</span></div>'+(r.text.length>320?'<details class="long"><summary><p>'+esc(r.text)+'</p><span class="more"></span></summary></details>':'<p>'+esc(r.text)+'</p>')+'</div>'}).join("")+'</details>';
+    box.innerHTML='<details class="revs"><summary><span><b>'+(l.length===1?"1 audience review":l.length+" audience reviews")+'</b><small>May contain spoilers</small></span></summary><div class="revlist">'+l.map(reviewHtml).join("")+'</div></details>';
     box.hidden=false;
   });
 }
