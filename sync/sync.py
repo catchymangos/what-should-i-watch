@@ -605,13 +605,16 @@ def main():
                            sort_by="vote_average.desc", **{"vote_count.gte": 10, "vote_count.lte": 2500, "page": page}),
                            max_age_days=7) or {}
                 disc += [("tv", x["id"]) for x in r.get("results", [])]
-        # recent shows separately: sorted by rating alone, older series crowd them out
-        for cc in DISCOVER_COUNTRIES:
-            r = cached(f"disc:tv:recent:{cc}", lambda: tmdb("discover/tv", with_origin_country=cc,
-                       with_genres=f"{CRIME}|{MYSTERY}", without_genres="16,10762,10765,10764,99,10766",
-                       sort_by="vote_average.desc", **{"vote_count.gte": 10, "vote_count.lte": 2500, "first_air_date.gte": "2018-01-01"}),
-                       max_age_days=7) or {}
-            disc += [("tv", x["id"]) for x in r.get("results", [])]
+        # recent shows separately, most-watched first: this is the kind he finishes, and sorting by
+        # rating alone lets older series crowd them out
+        for cc in DISCOVER_COUNTRIES + ["PL", "US"]:
+            for lo, hi in (("2013-01-01", "2019-12-31"), ("2020-01-01", "2035-12-31")):
+                for page in (1, 2, 3) if cc in ("GB", "AU") else (1, 2):
+                    r = cached(f"disc:tv:recent:{cc}:{lo[:4]}:{page}", lambda: tmdb("discover/tv", with_origin_country=cc,
+                               with_genres=f"{CRIME}|{MYSTERY}", without_genres="16,10762,10765,10764,99,10766,10767,10763",
+                               sort_by="vote_count.desc", page=page, **{"vote_count.gte": 6, "first_air_date.gte": lo,
+                               "first_air_date.lte": hi}), max_age_days=7) or {}
+                    disc += [("tv", x["id"]) for x in r.get("results", [])]
         for mt, tid in dict.fromkeys(disc):
             add(mt, tid, {"type": "genre", "label": "Same micro-genre", "from": None})
         say(f"micro-genre discovery: {len(set(disc))} titles")
@@ -641,7 +644,7 @@ def main():
         return sorted(reversed(list(uniq.values())), key=link_order)
     for k in cands:
         cands[k] = tidy(cands[k])
-    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:900]
+    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:2400]
     pool = []
     for (mt, tid), links in top:
         m = meta(mt, tid)
@@ -731,7 +734,8 @@ def main():
     say("finish rate vs usual: " + ", ".join(f"{b} {v:+.2f}" for b, v in sorted(lift.items()) if b != "all"))
     def shape_fit(c):
         return sum(lift.get(b, 0) for b in shape(c)) / 0.3 if c["mt"] == "tv" else 0
-    anchor_cards = [a for a in anchors[:40]]
+    # only compare against shows he stuck with, never ones he drifted away from
+    anchor_cards = [a for a in anchors if (a.get("progress") or 0) >= 0.5][:40]
     def nearest_anchor(c):
         best, bs = None, 0
         for a in anchor_cards:

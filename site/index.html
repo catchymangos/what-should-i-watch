@@ -480,7 +480,7 @@ function plain(c){return {c:c,cap:lengthCap(c)}}
 /* hand-matched to shows you stuck with; at most two per show so one favourite can't fill the row */
 function rowBest(left){
   /* all close matches are equals here, so rotate: least recently shown first, then the day's shuffle */
-  var n={},l=left.filter(function(c){return c.tier===1&&c.backdrop}).sort(function(a,b){return staleness(a.key)-staleness(b.key)||hash(today+a.key)-hash(today+b.key)}).filter(function(c){return (n[c.anchor.from]=(n[c.anchor.from]||0)+1)<=2}).slice(0,8);
+  var n={},l=left.filter(function(c){return c.tier===1&&c.backdrop}).sort(function(a,b){return staleness(a.key)-staleness(b.key)||hash(today+a.key)-hash(today+b.key)}).filter(function(c){return (n[c.anchor.from]=(n[c.anchor.from]||0)+1)<=2}).slice(0,12);
   return l.length<4?null:{kind:"best",title:"Start with one of these",sub:"Matched to the shows you stick with.",items:l.map(function(c){return {c:c,cap:whyCap(c),lead:true}})};
 }
 function rowNewSeason(){
@@ -496,7 +496,7 @@ function rowAfter(left){
   for(var i=0;i<recent.length;i++){
     var x=recent[i], near=[];
     left.forEach(function(c){
-      if(c.cosy&&!x.cosy)return;
+      if((c.cosy&&!x.cosy)||(!c.tier&&+c.year<2008))return;
       var l=(c.links||[]).filter(function(l){return l.from_key===x.key}).sort(function(a,b){return (b.type==="pick")-(a.type==="pick")||(b.type==="credit")-(a.type==="credit")})[0];
       var sh=sharedSubs(x,c), place=c.country===x.country&&["GB","US"].indexOf(c.country)<0;
       var s=(l?(l.type==="pick"?7:l.type==="credit"?(l.label==="Same actor"?2:5):3):0)+(place?2:0)+Math.min(sh.length,3);
@@ -504,7 +504,7 @@ function rowAfter(left){
     });
     if(near.length<5)continue;
     near.sort(function(a,b){return b.s-a.s||b.c._r-a.c._r});
-    return {title:"After "+x.title,sub:"You finished it "+ago(x.last_watched)+". These sit closest to it.",items:leadFirst(near.slice(0,10))};
+    return {title:"After "+x.title,sub:"You finished it "+ago(x.last_watched)+". These sit closest to it.",items:leadFirst(near.slice(0,16))};
   }
   return null;
 }
@@ -525,19 +525,19 @@ function rowMaker(left){
     sub:set.length+" more by the same writer"+(most<=8?", none longer than "+most+" episodes.":"."),items:set.map(plain)};
 }
 function rowShort(left){
-  var l=left.filter(function(c){return c.mt==="tv"&&c.seasons===1&&c.episodes>=2&&c.episodes<=6&&c.status!=="Returning Series"&&c.backdrop}).slice(0,10);
+  var l=left.filter(function(c){return c.mt==="tv"&&c.seasons===1&&c.episodes>=2&&c.episodes<=6&&c.status!=="Returning Series"&&c.backdrop&&(D.likes_cosy||!c.cosy)}).slice(0,16);
   return l.length<4?null:{kind:"nights",title:night.getDay()===0?"Done in a weekend":"Done by Sunday",sub:"The whole story in six episodes or fewer.",
     items:l.map(function(c){return {c:c,cap:"episodes"+(provider(c)?" · "+provider(c):"")}})};
 }
 function rowUnrated(left){
-  var l=left.filter(function(c){return c.imdb_votes>=100&&c.imdb_votes<1000&&c.score>=68&&c.mt==="tv"}).slice(0,10);
+  var l=left.filter(function(c){return c.imdb_votes>=100&&c.imdb_votes<1000&&c.score>=66&&c.mt==="tv"&&(D.likes_cosy||!c.cosy)}).slice(0,16);
   if(l.length<4)return null;
   return {kind:"big",title:"Almost nobody has rated these",sub:"Under 1,000 votes on IMDb, and still "+Math.floor(Math.min.apply(null,l.map(function(c){return c.score})))+" or better.",
     items:l.map(function(c){return {c:c,cap:c.imdb_votes+" votes · scores "+Math.round(c.score)}})};
 }
 function rowSub(left,x,min){
   if(!x)return null;
-  var l=left.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0&&(x.id==="cosy"||D.likes_cosy||!c.cosy)}).slice(0,10);
+  var l=left.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0&&(x.id==="cosy"||D.likes_cosy||!c.cosy)}).slice(0,18);
   return l.length<(min||5)?null:{title:x.name,sub:x.blurb,items:leadFirst(l.map(function(c){return {c:c,cap:whyCap(c)}}))};
 }
 function rowWatchlist(left){
@@ -555,7 +555,7 @@ function buildRows(){
   if(sid)add(rowSub(left(),subById(sid),1));
   /* the watchlist claims its shows first so they aren't scattered through other rows, but it sits lower down */
   var wl=rowWatchlist(left());if(wl)wl.items.forEach(function(i){used[i.c.key]=1});
-  var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},8);
+  var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},12);
   function nextSub(){while(subs.length){var r=rowSub(left(),subs.shift());if(r)return r}return null}
   if(!sid){add(rowNewSeason());add(rowBest(left()))}
   add(rowAfter(left()));add(rowMaker(left()));add(rowShort(left()));
@@ -563,10 +563,10 @@ function buildRows(){
   add(rowUnrated(left()));
   if(!sid)add(nextSub());
   if(wl)rows.push(wl);
-  if(!sid)add(nextSub());
+  if(!sid)for(var i=0;i<4;i++)add(nextSub());
   if(sid){
-    var rest=left().slice(0,12);if(rest.length>=3)add({title:"More like this",sub:"Next best fits for "+subById(sid).name+".",items:rest.map(plain)});
-    var near=all.filter(function(c){return !used[c.key]&&!c._in}).slice(0,10);
+    var rest=left().slice(0,24);if(rest.length>=3)add({title:"More like this",sub:"Next best fits for "+subById(sid).name+".",items:rest.map(plain)});
+    var near=all.filter(function(c){return !used[c.key]&&!c._in}).slice(0,18);
     if(near.length)add({title:"Close matches",sub:"Not quite "+subById(sid).name+", but the same feel.",items:near.map(function(c){return {c:c,cap:whyCap(c)}})});
   }else if(!rows.length&&left().length)add({title:"Best for tonight",sub:"The strongest fits left in the pool.",items:left().slice(0,12).map(function(c){return {c:c,cap:whyCap(c)}})});
   return rows.concat(rowBack()||[]);
@@ -748,7 +748,7 @@ function openHidden(){
 }
 function openHow(){
   simpleSheet("How picks are made",
-  '<div><h5>Picked for you</h5><p>About a hundred lesser-known shows were matched by hand to ones you stuck with, each with its reason. They come first, and the engine fills in around them.</p></div>'+
+  '<div><h5>Picked for you</h5><p>About 150 lesser-known shows were matched by hand to ones you stuck with, each with its reason. They come first, and the engine fills in around them.</p></div>'+
   '<div><h5>Tied to what you watched</h5><p>Every pick links to a show in your history. <span class="badge credit">Same writer</span> or <span class="badge credit">Same actor</span> is a real credit. <span class="badge">Thread</span> means it picks up the same kind of story.</p></div>'+
   '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. Length and age count too, learned from what you finish and what you drop. The craving chips narrow picks to the axes you choose.</p></div>'+
   '<div><h5>People you follow</h5><p>Writers, creators and leads who keep turning up in shows you loved add to a pick\'s rank, not just its link.</p></div>'+

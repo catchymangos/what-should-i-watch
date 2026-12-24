@@ -1083,5 +1083,457 @@
   ],
   "why": "Four officers quietly reopen the murder of Sweden's prime minister. Four episodes.",
   "tier": 2
+ },
+ "tv:65672": {
+  "title": "The Break",
+  "like": "High Country",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A Brussels detective moves home to a quiet Ardennes village, and a young footballer turns up in the river. Belgian.",
+  "tier": 1
+ },
+ "tv:66384": {
+  "title": "Public Enemy",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "killer"
+  ],
+  "why": "A child murderer is released to a monastery, and children start disappearing from the village outside.",
+  "tier": 1
+ },
+ "tv:75680": {
+  "title": "13 Commandments",
+  "like": "Cross",
+  "subs": [
+   "killer",
+   "duo"
+  ],
+  "why": "A Belgian killer punishes people by the Ten Commandments, and half the country agrees with him.",
+  "tier": 2
+ },
+ "tv:80210": {
+  "title": "Rig 45",
+  "like": "The Red King",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A death on a North Sea oil rig, a storm coming in, and nobody able to leave.",
+  "tier": 3
+ },
+ "tv:62753": {
+  "title": "Acquitted",
+  "like": "Criminal Record",
+  "subs": [
+   "nordic",
+   "accused",
+   "small-town"
+  ],
+  "why": "A man cleared of murdering his girlfriend returns to his Norwegian home town twenty years later.",
+  "tier": 1
+ },
+ "tv:73315": {
+  "title": "Monster",
+  "like": "High Country",
+  "subs": [
+   "nordic",
+   "small-town",
+   "killer"
+  ],
+  "why": "Northern Norway: a local cop and an outside investigator follow a missing girl into a much older horror.",
+  "tier": 2
+ },
+ "tv:104303": {
+  "title": "The Machinery",
+  "like": "Criminal Record",
+  "subs": [
+   "nordic",
+   "accused"
+  ],
+  "why": "A man wakes on a ferry with a gun, a bag of money and no memory of the robbery he's wanted for.",
+  "tier": 2
+ },
+ "tv:114300": {
+  "title": "Outlier",
+  "like": "Playing Gracie Darling",
+  "subs": [
+   "nordic",
+   "small-town",
+   "profilers"
+  ],
+  "why": "A criminal psychologist looks into a killing at a campsite in northern Norway, sure the police have the wrong man.",
+  "tier": 1
+ },
+ "tv:70618": {
+  "title": "The River",
+  "like": "Scrublands",
+  "subs": [
+   "nordic",
+   "small-town",
+   "rot"
+  ],
+  "why": "A Norwegian girl finds human remains by a river, her family won't speak up, and that same day she disappears.",
+  "tier": 2
+ },
+ "tv:93286": {
+  "title": "DNA",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "missing"
+  ],
+  "why": "Five years after his daughter vanished, a Danish officer learns the police DNA register is flawed, so his case may be open again.",
+  "tier": 1
+ },
+ "tv:94597": {
+  "title": "Face to Face",
+  "like": "River",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A Danish investigator finds his daughter in the morgue. Each short episode is one conversation with one suspect.",
+  "tier": 2
+ },
+ "tv:84000": {
+  "title": "The Hunters",
+  "like": "High Country",
+  "subs": [
+   "nordic",
+   "small-town",
+   "rot"
+  ],
+  "why": "A retired policeman in Sweden's far north can't leave local killings alone.",
+  "tier": 2
+ },
+ "tv:81802": {
+  "title": "The Truth Will Out",
+  "like": "Waking the Dead",
+  "subs": [
+   "nordic",
+   "cold-case",
+   "squad"
+  ],
+  "why": "A mismatched Swedish cold case team doubts that a famous killer did what he confessed to.",
+  "tier": 1
+ },
+ "tv:65344": {
+  "title": "Thicker Than Water",
+  "like": "Deadwater Fell",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "Three siblings must run the family guesthouse together, in the archipelago where their father vanished.",
+  "tier": 2
+ },
+ "tv:121950": {
+  "title": "Snow Angels",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "missing"
+  ],
+  "why": "A baby goes missing in a Stockholm snowstorm, and a detective, a nurse and a mother each hold a piece.",
+  "tier": 1
+ },
+ "tv:74802": {
+  "title": "Deadwind",
+  "like": "Marcella",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A newly widowed Helsinki detective goes back to work too early, to a woman buried on a building site.",
+  "tier": 1
+ },
+ "tv:99185": {
+  "title": "The Paradise",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "duo"
+  ],
+  "why": "A Finnish detective works murders among retired Finns on Spain's Costa del Sol.",
+  "tier": 2
+ },
+ "tv:62547": {
+  "title": "The Disappearance",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "A Lyon teenager doesn't come home from a music festival. Eight episodes, one family, no shortcuts.",
+  "tier": 1
+ },
+ "tv:63909": {
+  "title": "Vanished by the Lake",
+  "like": "High Country",
+  "subs": [
+   "small-town",
+   "missing",
+   "cold-case"
+  ],
+  "why": "A detective visits her mother in Provence as a girl disappears, just like her two friends fifteen years before.",
+  "tier": 1
+ },
+ "tv:208691": {
+  "title": "Black Butterflies",
+  "like": "The Suspect",
+  "subs": [
+   "killer",
+   "period"
+  ],
+  "why": "A struggling novelist writes an old man's memoirs, and the love story turns murderous. French, six episodes.",
+  "tier": 2
+ },
+ "tv:93911": {
+  "title": "Paris Police 1900",
+  "like": "Criminal Record",
+  "subs": [
+   "period",
+   "rot",
+   "squad"
+  ],
+  "why": "A headless woman in a suitcase, and a police force as ugly as the city around it. Dark and gorgeous.",
+  "tier": 2
+ },
+ "tv:272466": {
+  "title": "Under a Dark Sun",
+  "like": "The Suspect",
+  "subs": [
+   "accused",
+   "small-town"
+  ],
+  "why": "A young mother on the run takes a job at a French flower farm and is accused of killing the boss.",
+  "tier": 2
+ },
+ "tv:93831": {
+  "title": "Laetitia",
+  "like": "Love & Death",
+  "subs": [
+   "true-crime",
+   "missing"
+  ],
+  "why": "A real French case, told through the twin sister and the investigator who both kept faith with Laetitia.",
+  "tier": 1
+ },
+ "tv:207713": {
+  "title": "Sebastian Fitzek's Therapy",
+  "like": "The Suspect",
+  "subs": [
+   "missing",
+   "profilers"
+  ],
+  "why": "A psychiatrist's daughter vanished two years ago. On a lonely island, a stranger seems to know why.",
+  "tier": 1
+ },
+ "tv:226772": {
+  "title": "Sleeping Dog",
+  "like": "Criminal Record",
+  "subs": [
+   "rot",
+   "accused"
+  ],
+  "why": "A homeless former detective and a young prosecutor reopen a case that was closed too neatly.",
+  "tier": 1
+ },
+ "tv:208855": {
+  "title": "Close to Home: Murder in the Coalfield",
+  "like": "Mystery Road",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A murder in a German mining region brings a detective back to his home town and his own past.",
+  "tier": 2
+ },
+ "tv:68051": {
+  "title": "Pregau",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "One bad decision by an Austrian village policeman, and a whole valley's corruption opens up. Four episodes.",
+  "tier": 2
+ },
+ "tv:230127": {
+  "title": "Hound's Hill",
+  "like": "Black Snow",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A writer goes back to his Polish home town, and to a girl's death he never really left behind.",
+  "tier": 1
+ },
+ "tv:81987": {
+  "title": "Signs",
+  "like": "The Red King",
+  "subs": [
+   "small-town",
+   "cold-case"
+  ],
+  "why": "A new police chief in a Polish mountain town links a fresh murder to one ten years old.",
+  "tier": 2
+ },
+ "tv:99145": {
+  "title": "The Thaw",
+  "like": "Task",
+  "subs": [
+   "missing"
+  ],
+  "why": "A Szczecin detective, recently widowed, finds a dead young mother and starts looking for the baby.",
+  "tier": 1
+ },
+ "tv:120197": {
+  "title": "Klangor",
+  "like": "The Cry",
+  "subs": [
+   "missing",
+   "small-town"
+  ],
+  "why": "A prison psychologist on the Polish coast searches for his missing daughter. Very dark, very good.",
+  "tier": 1
+ },
+ "tv:217522": {
+  "title": "Detective Forst",
+  "like": "Pagan Peak",
+  "subs": [
+   "killer",
+   "small-town"
+  ],
+  "why": "A stubborn detective hunts a killer in Poland's Tatra mountains after being thrown off the case.",
+  "tier": 2
+ },
+ "tv:230370": {
+  "title": "Feedback",
+  "like": "River",
+  "subs": [
+   "missing"
+  ],
+  "why": "An alcoholic former musician searches Warsaw for his son and can't trust his own memory.",
+  "tier": 2
+ },
+ "tv:94659": {
+  "title": "Giri/Haji",
+  "like": "The Bridge",
+  "subs": [
+   "duo"
+  ],
+  "why": "A Tokyo detective comes to London for the brother he thought was dead. Unlike anything else here.",
+  "tier": 1
+ },
+ "tv:120909": {
+  "title": "The Tourist",
+  "like": "Scrublands",
+  "subs": [
+   "antipodes",
+   "missing"
+  ],
+  "why": "A man wakes in the outback with no memory and someone trying to kill him. Funnier than your usual.",
+  "tier": 2
+ },
+ "tv:66238": {
+  "title": "The Five",
+  "like": "Black Snow",
+  "subs": [
+   "missing",
+   "cold-case"
+  ],
+  "why": "A boy vanished in 1995. His DNA has just turned up at a murder scene.",
+  "tier": 1
+ },
+ "tv:61555": {
+  "title": "The Missing",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "One father who won't stop looking, over eight years and two timelines. Where Baptiste comes from.",
+  "tier": 1
+ },
+ "tv:246386": {
+  "title": "All Her Fault",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "A mother goes to collect her son from a playdate, and the woman at the door has never heard of him.",
+  "tier": 2
+ },
+ "tv:50664": {
+  "title": "Secrets & Lies",
+  "like": "The Suspect",
+  "subs": [
+   "antipodes",
+   "accused",
+   "small-town"
+  ],
+  "why": "A Brisbane father finds a boy's body and becomes the only suspect. Six episodes, and better than the US remake.",
+  "tier": 1
+ },
+ "tv:62050": {
+  "title": "Winter",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "small-town"
+  ],
+  "why": "A Sydney detective ties a fishing-town murder to a girl hit by a car the same day.",
+  "tier": 2
+ },
+ "tv:275453": {
+  "title": "A Remarkable Place to Die",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "small-town"
+  ],
+  "why": "A detective returns to Queenstown and finds her own family in the murder files.",
+  "tier": 2
+ },
+ "tv:67247": {
+  "title": "Victor Lessard",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "killer"
+  ],
+  "why": "A burnt-out Montreal detective and a run of brutal murders. In French, and as dark as Cardinal.",
+  "tier": 1
+ },
+ "tv:92901": {
+  "title": "The Wall",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "small-town"
+  ],
+  "why": "A murder in a Quebec mining town where everyone lives inside one enormous building.",
+  "tier": 1
+ },
+ "tv:81496": {
+  "title": "The Truth About the Harry Quebert Affair",
+  "like": "The Outsider",
+  "subs": [
+   "small-town",
+   "cold-case",
+   "accused"
+  ],
+  "why": "A girl's body is found in a famous writer's garden 33 years after she vanished.",
+  "tier": 2
+ },
+ "tv:155537": {
+  "title": "Black Bird",
+  "like": "Love & Death",
+  "subs": [
+   "true-crime",
+   "killer",
+   "missing"
+  ],
+  "why": "An inmate can walk free if he gets a suspected serial killer to confess. Six episodes.",
+  "tier": 1
  }
 }
