@@ -4,6 +4,6 @@
  "micro-genre discovery: 1667 titles",
  "candidates before filtering: 2437",
  "finish rate vs usual: era:mid -0.10, era:new +0.05, era:old -0.16, len:16 +0.15, len:30 -0.14, len:8 +0.08, len:long -0.28",
- "audience reviews: {'Trakt': 1972, 'TMDB': 615} across 693 titles",
+ "audience reviews: {'Trakt': 3099, 'TMDB': 615} across 834 titles",
  "wrote 160 library titles, 1357 candidates"
 ]
