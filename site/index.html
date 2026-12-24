@@ -193,6 +193,19 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .deephead p{margin:0;color:var(--muted);max-width:60ch}
 .back{align-self:flex-start;background:none;border:0;padding:0;color:var(--accent);font-size:.86rem}
 
+/* browse: nothing but posters */
+.wallhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.wallhead p{margin:0;color:var(--muted)}
+.wallhead .btn{min-height:44px;flex:none}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.wall button{border:0;padding:0;background:none;min-width:0;border-radius:8px}
+.wall .poster{display:block;border-radius:8px}
+.wall .poster img{position:relative}
+.wall .fallback{text-align:left}
+.wall button:hover .poster{transform:translateY(-2px)}
+#wallEnd{height:1px}
+@media (max-width:620px){.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tab{padding:8px 4px;font-size:.84rem}}
+
 /* tracker */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -261,6 +274,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
     <h1 class="brand">what should i watch<span>?</span></h1>
     <div class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="tonight" aria-selected="true">Tonight</button>
+      <button class="tab" role="tab" data-tab="browse" aria-selected="false">Browse</button>
       <button class="tab" role="tab" data-tab="subs" aria-selected="false">Subgenres</button>
       <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
       <button class="tab" role="tab" data-tab="taste" aria-selected="false">Taste</button>
@@ -288,6 +302,15 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
     </div>
     <div id="rows"><div class="wrap"><div class="empty">Loading your rows…</div></div></div>
     <div class="wrap">    <div class="foot"><span id="footCounts"></span><button class="linkish" id="openHidden" type="button">Seen and skipped</button><button class="linkish" id="openHow" type="button">How picks are made</button></div></div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="view wrap" id="v-browse" hidden>
+    <div>
+      <div class="wallhead"><p id="wallCount"></p><button class="btn" id="shuffle" type="button">Shuffle</button></div>
+      <div class="wall" id="wall"></div>
+      <div id="wallEnd" aria-hidden="true"></div>
+    </div>
   </section>
 
   <!-- SUBGENRES -->
@@ -614,6 +637,29 @@ function renderTonightView(){
   $("footCounts").textContent=pool+" unseen shows in the pool · "+D.library.length+" you've watched never appear"+(n?" · "+n+" you've marked":"");
 }
 
+/* browse: every unseen show in the genre, famous ones included. Better fits lean towards the top,
+   but it's a shuffle, so the wall is different each day and each time you ask */
+var wall={seed:today,n:60};
+function wallShows(){
+  return D.pool.filter(function(c){return c.mt==="tv"&&c.source!=="offgenre"&&c.poster&&!marks[c.key]}).map(function(c){
+    var u=(hash(wall.seed+c.key)%9973+1)/9974;
+    return {c:c,k:Math.pow(u,1/Math.max(.4,1+(c.rank-65)/20))};
+  }).sort(function(a,b){return b.k-a.k}).map(function(x){return x.c});
+}
+function wallTile(c){return '<button type="button" data-open="'+c.key+'" aria-label="'+esc(c.title)+(c.year?", "+c.year:"")+'"><span class="poster" style="'+grad(c.key)+'"><span class="fallback" aria-hidden="true"><span class="t">'+esc(c.title)+'</span></span><img src="'+esc(c.poster)+'" alt="" loading="lazy" onerror="this.remove()"></span></button>'}
+function renderBrowse(){
+  var all=wallShows();
+  $("wallCount").textContent=all.length+" shows you haven't seen";
+  $("wall").innerHTML=all.slice(0,wall.n).map(wallTile).join("");
+}
+function moreWall(){
+  if(!D||st.tab!=="browse")return;
+  var all=wallShows();if(wall.n>=all.length)return;
+  $("wall").insertAdjacentHTML("beforeend",all.slice(wall.n,wall.n+60).map(wallTile).join(""));wall.n+=60;
+}
+new IntersectionObserver(function(e){if(e[0].isIntersecting)moreWall()},{rootMargin:"1200px"}).observe($("wallEnd"));
+$("shuffle").onclick=function(){wall={seed:String(Math.random()),n:60};renderBrowse();window.scrollTo(0,0)};
+
 /* subgenres */
 function renderSubs(){
   var subs=D.subgenres||[], max=Math.max.apply(null,subs.map(function(x){return x.affinity}).concat([1]));
@@ -694,7 +740,7 @@ function openShow(key){
     h+='<div class="meta">'+scoreHtml(c)+whereHtml(c)+'</div>';
   }
   if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
-  if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).length>1?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
+  if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).slice(1,4).some(function(l){return l.from})?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).filter(function(l){return l.from}).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
   h+='<div><h5>Micro-genre</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
   if(!inLib&&c.people_hits&&c.people_hits.length)h+='<div><h5>People you follow</h5><p style="font-size:.9rem">'+c.people_hits.map(esc).join(" · ")+'</p></div>';
   if(inLib&&c.new_season)h+='<p>'+esc(seasonLine(c))+'.</p>';
@@ -792,12 +838,13 @@ $("detOnly").onclick=function(){st.det=!st.det;render()};
 $("openHidden").onclick=openHidden;$("openHow").onclick=openHow;
 
 function showTab(){
-  ["tonight","subs","tracker","taste"].forEach(function(t){$("v-"+t).hidden=st.tab!==t;document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected",st.tab===t)});
+  ["tonight","browse","subs","tracker","taste"].forEach(function(t){$("v-"+t).hidden=st.tab!==t;document.querySelector('[data-tab="'+t+'"]').setAttribute("aria-selected",st.tab===t)});
   render();window.scrollTo(0,0);
 }
 function render(){
   if(!D)return;
   if(st.tab==="tonight")renderTonightView();
+  else if(st.tab==="browse")renderBrowse();
   else if(st.tab==="subs")renderSubs();
   else if(st.tab==="tracker")renderTracker();
   else renderTaste();
