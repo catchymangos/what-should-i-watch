@@ -11,10 +11,11 @@ Inputs in data/:
                    like (the finished show), subs, why (one line), tier (1 = closest match)
   canon.json       well-known titles held back unless "Include well-known" is on
   cache.json       metadata cache (committed so nightly runs stay fast)
-Output: site/data.json
+Output: site/data.json, site/reviews.json (audience reviews, loaded when a show is opened)
 """
 import csv, gzip, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = lambda *p: os.path.join(ROOT, "data", *p)
@@ -232,6 +233,82 @@ def imdb_ratings(wanted):
             out[tt] = [float(r), int(v)]
     cache["imdb_ratings"] = {"v": out, "_t": time.time()}
     return out
+
+
+# ---------- audience reviews ----------
+TRAKT_KEY = os.environ.get("TRAKT_CLIENT_ID", "").strip()
+TRAKT_PER_RUN = 800   # Trakt allows 1,000 reads per five minutes; the rest wait for the next run
+
+
+def plain(text, limit=1500):
+    """Review markdown to plain text, trimmed on a word."""
+    text = re.sub(r"\[spoiler\].*?(\[/spoiler\]|$)", "[spoiler removed]", text or "", flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)             # markdown links and images
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"(\*{1,3}|_{2,3}|~~)|^\s*[#>]+\s*|(?<!\w)_|_(?!\w)", "", text, flags=re.M)
+    text = re.sub(r"\s*\n\s*", "\n", text).strip()
+    return text if len(text) <= limit else re.sub(r"\s+\S*$", "", text[:limit]) + "…"
+
+
+def tmdb_reviews(c):
+    """Up to four viewer reviews, longest first. None when the call failed."""
+    d = tmdb(f"{c['mt']}/{c['tmdb_id']}/reviews")
+    if d is None:
+        return None
+    out = [{"src": "TMDB", "by": r.get("author") or "TMDB user", "at": (r.get("created_at") or "")[:4],
+            "rating": (r.get("author_details") or {}).get("rating"), "text": plain(r.get("content"))}
+           for r in d.get("results", [])]
+    return sorted((r for r in out if len(r["text"]) >= 60), key=lambda r: -len(r["text"]))[:4]
+
+
+def trakt_get(imdb_id, mt, limit):
+    kind = "movies" if mt == "movie" else "shows"
+    return http(f"https://api.trakt.tv/{kind}/{imdb_id}/comments/likes?limit={limit}&language=en",
+                {"Content-Type": "application/json", "trakt-api-version": "2", "trakt-api-key": TRAKT_KEY})
+
+
+def trakt_reviews(c):
+    """Up to six viewer comments, most liked first, leaving out any marked as spoilers. None when the call failed."""
+    d = trakt_get(c["imdb_id"], c["mt"], 25)
+    if not isinstance(d, list):   # http() hands back an empty body as bytes
+        return None
+    out = []
+    for r in d:
+        u, text = r.get("user") or {}, plain(r.get("comment"))
+        if r.get("spoiler") or len(text) < 40:
+            continue
+        hide = u.get("private") or u.get("deleted")
+        out.append({"src": "Trakt", "by": (not hide and u.get("username")) or "Trakt user", "at": (r.get("created_at") or "")[:4],
+                    "rating": (r.get("user_stats") or {}).get("rating") or r.get("user_rating"), "text": text})
+    return out[:6]
+
+
+def refresh_reviews(prefix, fn, cards, cap=None):
+    """{key: [review]} from one source. Each show is refetched fortnightly, stalest first when capped."""
+    age = lambda c: cache.get(prefix + c["key"], {}).get("_t", 0)
+    due = sorted((c for c in cards if time.time() - age(c) > 14 * 86400), key=age)[:cap]
+    with ThreadPoolExecutor(6) as ex:
+        for c, v in zip(due, ex.map(fn, due)):
+            if v is not None:     # a failed call keeps the last good copy
+                cache[prefix + c["key"]] = {"v": v, "_t": time.time()}
+    return {c["key"]: cache.get(prefix + c["key"], {}).get("v") or [] for c in cards}
+
+
+def all_reviews(cards):
+    sources = []
+    if TMDB_KEY:
+        sources.append(refresh_reviews("rev:", tmdb_reviews, cards))
+    if TRAKT_KEY:
+        on_imdb = [c for c in cards if c.get("imdb_id")]
+        # one test call first, so a bad key costs one request rather than hundreds
+        if trakt_get("tt0903747", "tv", 1):
+            sources.append(refresh_reviews("trakt:", trakt_reviews, on_imdb, TRAKT_PER_RUN))
+        else:
+            say("Trakt refused the test call; showing the last saved comments")
+            sources.append({c["key"]: cache.get("trakt:" + c["key"], {}).get("v") or [] for c in on_imdb})
+    out = {c["key"]: [r for s in sources for r in s.get(c["key"], [])] for c in cards}
+    return {k: v for k, v in out.items() if v}
 
 
 # ---------- micro-genre traits ----------
@@ -812,6 +889,10 @@ def main():
     }
     os.makedirs(os.path.join(ROOT, "site"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "site", "data.json"), "w"), separators=(",", ":"))
+    reviews = all_reviews([c for c in library + pool if c.get("source") != "offgenre" and c.get("det") is not False])
+    json.dump(reviews, open(os.path.join(ROOT, "site", "reviews.json"), "w"), separators=(",", ":"), ensure_ascii=False)
+    counts = Counter(r["src"] for v in reviews.values() for r in v)
+    say(f"audience reviews: {dict(counts)} across {len(reviews)} titles")
     json.dump({k: v for k, v in cache.items()}, open(D("cache.json"), "w"), separators=(",", ":"))
     say(f"wrote {len(library)} library titles, {len(pool)} candidates")
     json.dump(log, open(os.path.join(ROOT, "site", "sync-log.json"), "w"), indent=1)

@@ -29,6 +29,7 @@ jobs:
         env:
           PMDB_API_KEY: ${{ secrets.PMDB_API_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}   # optional, adds Trakt comments to the reviews
         run: python sync/sync.py
       - name: Commit refreshed data
         # a failed push must never block the deploy below
@@ -36,7 +37,7 @@ jobs:
         run: |
           git config user.name "watch-sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data.json site/sync-log.json data/cache.json
+          git add site/data.json site/reviews.json site/sync-log.json data/cache.json
           git diff --cached --quiet && exit 0
           git commit -m "Nightly sync $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done
