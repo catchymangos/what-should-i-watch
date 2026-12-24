@@ -344,7 +344,7 @@ JUDGED = re.compile(r"\b(good|great|excellent|superb\w*|brilliant\w*|fantastic|t
                     r"stylish|clever\w*|smart|fresh|original\w*|subtle|powerful|moving|absorbing|thoughtful|classy|quality|tense|taut|decent|fine|best|love[ds]?|liked?|fun|charming|assured|satisfying|recommend\w*|"
                     r"worth|better|disappoint\w+|weak\w*|dull|slow|clich\w+|predictable|silly|generic|flawed|muddled|uneven|familiar|formulaic|underwhelm\w*|average|bland|bored?|boring|unconvinc\w+|hooked|must-see|unmissable)\b", re.I)
 PLOTTY = re.compile(r"\b(reveal(ed|s)?|turn(ed|s) out|killer (was|is)|murderer|confess\w*|overdos\w+|suicide|shot|stabbed|strangled|hanged|died|dies|demise|untimely|innocent|guilty|assault|dead body|found dead|arrested|kidnapp?ed|abducted|betray\w*|"
-                    r"affair with|at the end of|final scene|last scene|cliffhanger|twist|next week|last week|tonight|season (two|three|2|3)|series (two|three|2|3)|spoiler)\b", re.I)
+                    r"affair with|at the end of|final scene|last scene|cliffhanger|twist|next week|last week|tonight|motives?|reasons? (for|behind)|who murdered|season (two|three|2|3)|series (two|three|2|3)|spoiler)\b", re.I)
 
 
 def closing_lines(body, limit=280):
