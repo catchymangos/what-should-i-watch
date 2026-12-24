@@ -13,7 +13,7 @@ Inputs in data/:
   cache.json       metadata cache (committed so nightly runs stay fast)
 Output: site/data.json, site/reviews.json (audience reviews, loaded when a show is opened)
 """
-import csv, gzip, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import csv, gzip, html, io, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -284,6 +284,91 @@ def trakt_reviews(c):
     return out[:6]
 
 
+KILLING_TIMES = "https://public-api.wordpress.com/wp/v2/sites/thekillingtimestv.wordpress.com"
+squash = lambda t: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", t.replace("&", "and")).encode("ascii", "ignore").decode().lower()).strip()
+
+
+def killing_times_posts():
+    """Every post in the blog's Reviews category, through WordPress.com's public API."""
+    posts = []
+    for page in range(1, 40):
+        got = http(f"{KILLING_TIMES}/posts?categories=309&per_page=100&page={page}&_fields=title,date,link,content", retries=2)
+        if not isinstance(got, list):
+            return None if page == 1 else posts   # past the last page is a 400
+        posts += got
+        if len(got) < 100:
+            break
+    return posts
+
+
+def killing_times(cards):
+    """{key: [review]}: the closing verdict of the review that gives least away.
+
+    First seasons only: the whole-season review if there is one, else the opening episode. Later recaps spoil the plot."""
+    by_title = defaultdict(list)
+    for p in killing_times_posts() or []:
+        title = html.unescape(p["title"]["rendered"])
+        m = re.match(r"\s*(series )?review\s*:?\s*(.+)", title, re.I)
+        if not m:
+            continue
+        name, tag = re.match(r"(.*?)\s*(\((?:S\d|Series \d|Season \d).*)?$", re.sub(r"\),.*$", ")", m[2])).groups()
+        season = re.search(r"(?:S|Series |Season )(\d+)", tag or "")
+        episode = re.search(r"E(\d+)(?:\s*[&-]\s*(\d+))?", tag or "")
+        if episode and (int(episode[1]) > 1 or int(episode[2] or 1) > 2):
+            continue
+        if not season or int(season[1]) == 1:
+            by_title[squash(name)].append((bool(episode), p))
+    out = {}
+    for c in cards:
+        if c["mt"] != "tv":
+            continue
+        names = [n["name"].split()[-1].lower() for n in (c.get("cast") or []) + (c.get("people") or []) if n.get("name")]
+        for episode, p in sorted(by_title.get(squash(c["title"]), []), key=lambda x: x[0]):
+            body = html.unescape(p["content"]["rendered"])
+            # shows share titles, so the review must date from the show's first run and name someone who worked on it
+            if not 0 <= int(p["date"][:4]) - int(c.get("year") or 0) <= 3 or not any(re.search(rf"\b{re.escape(n)}\b", body.lower()) for n in names):
+                continue
+            verdict = closing_lines(body)
+            stars = re.search(r"Rating:\s*([\d.]+) out of 5", body)
+            if not verdict and not stars:
+                continue
+            out[c["key"]] = [{"src": "The Killing Times", "by": "The Killing Times", "at": p["date"][:4], "url": p["link"],
+                              "of": 5, "rating": float(stars[1]) if stars else None, "text": verdict or "",
+                              "note": "first episode" if episode else ""}]
+            break
+    return out
+
+
+OPINION = re.compile(r"\b(drama|series|show|performances?|cast|acting|writing|script|direction|pac(?:e|ing|y)|atmospher\w+|tone|genre|thriller|storytelling|watch|viewing)\b", re.I)
+JUDGED = re.compile(r"\b(good|great|excellent|superb\w*|brilliant\w*|fantastic|terrific|solid|strong\w*|compelling|gripping|engag\w+|enjoy\w*|entertain\w+|intrigu\w+|impress\w+|promis\w+|beautiful\w*|"
+                    r"stylish|clever\w*|smart|fresh|original\w*|subtle|powerful|moving|absorbing|thoughtful|classy|quality|tense|taut|decent|fine|best|love[ds]?|liked?|fun|charming|assured|satisfying|recommend\w*|"
+                    r"worth|better|disappoint\w+|weak\w*|dull|slow|clich\w+|predictable|silly|generic|flawed|muddled|uneven|familiar|formulaic|underwhelm\w*|average|bland|bored?|boring|unconvinc\w+|hooked|must-see|unmissable)\b", re.I)
+PLOTTY = re.compile(r"\b(reveal(ed|s)?|turn(ed|s) out|killer (was|is)|murderer|confess\w*|overdos\w+|suicide|shot|stabbed|strangled|hanged|died|dies|demise|untimely|innocent|guilty|assault|dead body|found dead|arrested|kidnapp?ed|abducted|betray\w*|"
+                    r"affair with|at the end of|final scene|last scene|cliffhanger|twist|next week|last week|tonight|motives?|reasons? (for|behind)|who murdered|season (two|three|2|3)|series (two|three|2|3)|spoiler)\b", re.I)
+
+
+def closing_lines(body, limit=280):
+    """The nearest thing to a verdict in the last few paragraphs: judges the show, gives away no plot, short enough to quote."""
+    paras = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S)]
+    paras = [x for x in paras if len(x) > 60 and not re.search(r"Rating:|https?:|click here|read our", x)]
+    best, top = None, 0
+    for back, para in enumerate(reversed(paras[-4:])):
+        lines = re.split(r"(?<=[.!?])\s+(?=[\"\u201c\u2018A-Z])", para)
+        for i in range(len(lines)):
+            for n in (1, 2):
+                text = " ".join(lines[i:i + n])
+                if i + n > len(lines) or not 50 <= len(text) <= limit or text[-1] not in ".!" or PLOTTY.search(text):
+                    continue
+                if not all(JUDGED.search(x) for x in lines[i:i + n]) or not OPINION.search(text):
+                    continue
+                # a line that leans on the one before it reads oddly alone
+                lean = bool(re.match(r"(And|But|So|Yes|However|Still|That|This|He|She|They|His|Her|Their|These|Those|As for|Also|Again|Then|Plus|Because|Which|Elsewhere|Meanwhile)\b", text))
+                score = 2 * len(set(x.lower() for x in JUDGED.findall(text))) + 2 * len(set(x.lower() for x in OPINION.findall(text))) - 3 * lean - 1.5 * back
+                if score > top:
+                    best, top = text, score
+    return best if top >= 3 else None
+
+
 def refresh_reviews(prefix, fn, cards, cap=None):
     """{key: [review]} from one source. Each show is refetched fortnightly, stalest first when capped."""
     age = lambda c: cache.get(prefix + c["key"], {}).get("_t", 0)
@@ -296,7 +381,12 @@ def refresh_reviews(prefix, fn, cards, cap=None):
 
 
 def all_reviews(cards):
-    sources = []
+    old = cache.get("killing-times")
+    if not old or time.time() - old["_t"] > 3 * 86400 or old.get("n") != len(cards):
+        found = killing_times(cards)
+        if found:                 # an outage keeps the last good copy
+            old = cache["killing-times"] = {"v": found, "n": len(cards), "_t": time.time()}
+    sources = [old["v"]] if old else []
     if TMDB_KEY:
         sources.append(refresh_reviews("rev:", tmdb_reviews, cards))
     if TRAKT_KEY:

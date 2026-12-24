@@ -253,9 +253,10 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .rev{margin:0 18px;padding:18px 0;border-top:1px solid var(--line)}
 .rev .head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:.88rem}
 .rev .head b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rev .head a{color:inherit;text-decoration:none}.rev .head a:hover{text-decoration:underline}
 .rev .src{flex:none;color:var(--muted);font-size:.78rem}
 .rev .src::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--dot)}
-.rev .tmdb{--dot:#7fb0b8}.rev .trakt{--dot:#c4848f}
+.rev .critic{--dot:var(--accent)}.rev .tmdb{--dot:#7fb0b8}.rev .trakt{--dot:#c4848f}
 .rev .score{flex:none;margin-left:auto;font-family:var(--display);font-weight:600;font-size:1.12rem;line-height:1;color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
 .rev .score small{font-family:var(--body);font-weight:400;font-size:.74rem;color:var(--muted);margin-left:1px}
 .rev p{margin:0;font-size:.96rem;line-height:1.6;color:color-mix(in srgb,var(--fg) 84%,var(--raised));overflow-wrap:anywhere}
@@ -761,25 +762,31 @@ function foldText(t,intro,label){
 }
 function firstLine(r){var m=r.text.match(/^["\u201C]?[A-Z][^\n]{28,118}?[.!?](?=\s|$)/);return m&&!/\.\.$|\b(Mr|Mrs|Ms|Dr|St|vs)\.$|spoiler|https?:/i.test(m[0])?m[0]:""}
 function reviewHtml(r,quoted){
-  var src=r.src||"TMDB",name=/^(Trakt|TMDB) user$/.test(r.by)?"Anonymous":r.by,body;
-  if(quoted){
+  var src=r.src||"TMDB",critic=!!r.url,name=/^(Trakt|TMDB) user$/.test(r.by)?"Anonymous":r.by,body;
+  if(critic){
+    var cut=r.text.match(/^.{40,}?[.!?](?=\s)/),one=quoted?(cut?cut[0]:r.text):"",more=r.text.slice(one.length).trim();
+    body=!r.text?'<p>Gave '+(r.note?"the first episode ":"it ")+esc(r.rating)+' out of 5.</p>':(one?'<p class="pull">\u201C'+esc(one)+'\u201D</p>':'')+(more?'<p>'+esc(more)+'</p>':'');
+  }
+  else if(quoted){
     var q=firstLine(r),rest=r.text.slice(q.length).trim();
     body='<p class="pull">\u201C'+esc(q.replace(/^["\u201C]/,""))+'\u201D</p>'+(rest?foldText(rest,"","Read the full review"):"");
   }else body=foldText(r.text,r.text.length>210?clip(r.text.replace(/\n/g," "),165).replace(/[\s,;:.\u2013-]+\u2026$/,"\u2026"):r.text,"Read more");
-  return '<article class="rev"><div class="head"><b>'+esc(name)+'</b><span class="src '+(src==="Trakt"?"trakt":"tmdb")+'">'+esc(src)+(r.at?' '+esc(r.at):'')+'</span>'+
-    (r.rating?'<span class="score" aria-label="'+esc(r.rating)+' out of 10">'+esc(r.rating)+'<small>/10</small></span>':'')+'</div>'+body+'</article>';
+  return '<article class="rev"><div class="head"><b>'+(critic&&/^https:/.test(r.url)?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(name)+'</a>':esc(name))+'</b><span class="src '+(critic?"critic":src==="Trakt"?"trakt":"tmdb")+'">'+(critic?"Critic":esc(src))+(r.at?' '+esc(r.at):'')+(r.note?", ep 1":"")+'</span>'+
+    (r.rating?'<span class="score" aria-label="'+esc(r.rating)+' out of '+(r.of||10)+'">'+esc(r.rating)+'<small>/'+(r.of||10)+'</small></span>':'')+'</div>'+body+'</article>';
 }
-/* quote the review whose score sits closest to the middle, so the big type is not the loudest outlier */
+/* quote the review whose score sits closest to the middle, so the big type is not the loudest outlier. A critic's verdict comes first */
 function pickQuote(l){
+  if(l[0].url&&l[0].text)return l[0];
+  l=l.filter(function(r){return !r.url});
   var rated=l.filter(function(r){return r.rating}).map(function(r){return +r.rating}).sort(function(a,b){return a-b}),mid=rated[rated.length>>1]||7;
   return l.filter(firstLine).sort(function(a,b){return Math.abs((a.rating||mid+1.5)-mid)-Math.abs((b.rating||mid+1.5)-mid)})[0];
 }
 function showReviews(key){
   loadReviews().then(function(all){
     var box=$("revs"),l=all[key];if(!box||box.dataset.key!==key||!l||!l.length)return;
-    var q=l.length>2&&pickQuote(l),rows=l.filter(function(r){return r!==q}),show=q?3:4;
+    var q=(l.length>2||l[0].url)&&pickQuote(l),rows=l.filter(function(r){return r!==q}),show=q?3:4;
     if(rows.length<=show+1)show=rows.length;
-    box.innerHTML='<details class="revs"><summary><span><b>What viewers thought</b><small>'+l.length+(l.length>1?" reviews":" review")+' · may contain spoilers</small></span></summary>'+
+    box.innerHTML='<details class="revs"><summary><span><b>What people thought</b><small>'+l.length+(l.length>1?" reviews":" review")+' · may contain spoilers</small></span></summary>'+
       (q?reviewHtml(q,true):'')+rows.slice(0,show).map(function(r){return reviewHtml(r)}).join("")+
       (rows.length>show?'<div hidden>'+rows.slice(show).map(function(r){return reviewHtml(r)}).join("")+'</div><button class="all" type="button">Show all '+l.length+' reviews</button>':'')+'</details>';
     var btn=box.querySelector(".all");if(btn)btn.onclick=function(){btn.previousElementSibling.hidden=false;btn.remove()};
