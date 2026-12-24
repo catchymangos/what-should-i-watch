@@ -240,30 +240,39 @@ h2{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:0;letter-
 .anc .thumb{width:40px}
 .anc h4{margin:0 0 4px;font-size:.92rem;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* audience reviews: closed until asked for, since viewers spoil things */
-.revs>summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px;background:var(--raised);border-radius:var(--r);list-style:none}
-.revs>summary:hover{background:color-mix(in srgb,var(--raised) 88%,var(--fg))}
+/* audience reviews: closed until asked for, since viewers spoil things.
+   TMDB reviews read like press quotes in a programme; Trakt comments are lighter notes beside a score. */
+.revs>summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 18px;background:var(--raised);border-radius:var(--r);list-style:none}
+.revs>summary:hover{background:color-mix(in srgb,var(--raised) 94%,var(--fg))}
 .revs summary::-webkit-details-marker{display:none}
-.revs>summary b{display:block;font-weight:600}
-.revs>summary small{display:block;color:var(--muted);font-size:.8rem}
+.revs>summary b{display:block;font-family:var(--display);font-size:1.12rem;font-weight:600;letter-spacing:-.01em}
+.revs>summary small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
 .revs>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .revs[open]>summary::after{transform:rotate(225deg);margin-top:5px}
-.revlist{display:flex;flex-direction:column;gap:12px;margin-top:12px}
-.rev{background:var(--raised);border-radius:var(--r);padding:18px}
-.rev .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.rev .who b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.rev .who small{display:block;color:var(--muted);font-size:.8rem}
-.rev .r{--c:var(--accent);flex:none;margin-left:auto;padding:4px 10px;border-radius:999px;font-size:.88rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
-.rev .r.hi{--c:var(--good)}.rev .r.lo{--c:var(--low)}
-.rev .r i{font-style:normal;font-weight:400;font-size:.78rem}
-.rev p{margin:0;font-size:1rem;line-height:1.65;color:color-mix(in srgb,var(--fg) 90%,var(--raised));overflow-wrap:anywhere}
-.rev p+p{margin-top:.8em}
+.revs p{margin:0;overflow-wrap:anywhere}
+.revs p+p{margin-top:.75em}
+.revs .by{color:var(--muted);font-size:.82rem;margin-top:12px}
+.quotes{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.quote{position:relative;padding:44px 22px 20px;border-radius:var(--r);background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 11%,var(--raised)),var(--raised) 46%)}
+.quote::before{content:"\201C";position:absolute;left:18px;top:8px;font-family:var(--display);font-size:4rem;line-height:1;color:var(--accent);opacity:.75}
+.quote .lead{font-family:var(--display);font-size:1.28rem;line-height:1.38;letter-spacing:-.005em;text-wrap:pretty}
+.quote .rest{margin-top:12px;font-size:.96rem;line-height:1.65;color:color-mix(in srgb,var(--fg) 82%,var(--raised))}
+.quote .score{position:absolute;right:22px;top:16px;font-size:1.25rem}
+.takes{margin:26px 4px 6px;display:flex;flex-direction:column;gap:24px}
+.take{display:grid;grid-template-columns:34px 1fr;gap:14px}
+.take .score{font-size:1.6rem;text-align:right}
+.take .words{font-size:.95rem;line-height:1.6;color:color-mix(in srgb,var(--fg) 88%,var(--surface))}
+.take .by{margin-top:5px;font-size:.78rem;color:color-mix(in srgb,var(--muted) 82%,var(--surface))}
+.revs .score{font-family:var(--display);font-weight:600;line-height:1;color:var(--fg);font-variant-numeric:lining-nums tabular-nums}
+.revs .score.hi{color:var(--accent)}.revs .score.lo{color:var(--low)}
+.revs .score.none{color:var(--line)}
+.revs .score small{font-family:var(--body);font-weight:400;font-size:.76rem;color:var(--muted);margin-left:2px}
 /* long ones show an opening until tapped */
-.rev .long summary{cursor:pointer;list-style:none}
-.rev .long[open] .start,.rev .long:not([open]) .full{display:none}
-.rev .more{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-12px;color:var(--accent);font-size:.92rem;font-weight:500}
-.rev .more::after{content:"Read more"}
-.rev .long[open] .more::after{content:"Show less"}
+.revs .long summary{cursor:pointer;list-style:none}
+.revs .long[open] .start,.revs .long:not([open]) .full{display:none}
+.revs .more{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-14px;color:var(--accent);font-size:.88rem;font-weight:500}
+.revs .more::after{content:"Read more"}
+.revs .long[open] .more::after{content:"Show less"}
 
 /* sheet */
 dialog{border:0;padding:0;background:transparent;color:var(--fg);max-width:none;max-height:none;width:100%;height:100%;margin:0}
@@ -753,18 +762,28 @@ function renderTaste(){
 /* audience reviews live in their own file, fetched the first time a show is opened */
 var revs=null;
 function loadReviews(){return revs||(revs=fetch("reviews.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).catch(function(){revs=null;return {}}))}
-function reviewHtml(r){
-  var paras=function(t){return t.split("\n").map(function(x){return '<p>'+esc(x)+'</p>'}).join("")};
-  var body=r.text.length>340
-    ?'<details class="long"><summary><div class="start"><p>'+esc(clip(r.text.replace(/\n/g," "),260))+'</p></div><div class="full">'+paras(r.text)+'</div><span class="more"></span></summary></details>'
-    :paras(r.text);
-  return '<article class="rev"><div class="who"><div><b>'+esc(/^(Trakt|TMDB) user$/.test(r.by)?"Anonymous":r.by)+'</b><small>'+esc(r.src||"TMDB")+(r.at?' · '+esc(r.at):'')+'</small></div>'+
-    (r.rating?'<span class="r '+(r.rating>=7?"hi":r.rating<5?"lo":"")+'">'+esc(r.rating)+'<i>/10</i></span>':'')+'</div>'+body+'</article>';
+function foldText(t,max,cut){
+  var full=t.split("\n").filter(Boolean).map(function(x){return '<p>'+esc(x)+'</p>'}).join("");
+  return t.length<=max?full:'<details class="long"><summary><div class="start"><p>'+esc(clip(t.replace(/\n/g," "),cut))+'</p></div><div class="full">'+full+'</div><span class="more"></span></summary></details>';
+}
+function scoreHtml(r,outOf){return r.rating?'<span class="score '+(r.rating>=7?"hi":r.rating<5?"lo":"")+'" aria-label="'+esc(r.rating)+' out of 10">'+esc(r.rating)+(outOf?'<small>/10</small>':'')+'</span>':''}
+function byline(r){return '<div class="by">'+[/^(Trakt|TMDB) user$/.test(r.by)?"":r.by,r.src||"TMDB",r.at].filter(Boolean).map(esc).join(" · ")+'</div>'}
+/* the opening sentence leads in the display face; a long one breaks at a word */
+function quoteHtml(r){
+  var m=r.text.match(/^[^\n]{10,150}?[.!?\u2026]+(?=\s|$)/),lead=m?m[0]:r.text.length<=170&&r.text.indexOf("\n")<0?r.text:clip(r.text.split("\n")[0],130);
+  var cut=!m&&/\u2026$/.test(lead)&&lead!==r.text,rest=r.text.slice(cut?lead.length-1:lead.length).trim();
+  return '<article class="quote">'+scoreHtml(r,true)+'<p class="lead">'+esc(lead)+'</p>'+(rest?'<div class="rest">'+foldText((cut?"\u2026":"")+rest,240,160)+'</div>':'')+byline(r)+'</article>';
+}
+function takeHtml(r){
+  return '<article class="take">'+(scoreHtml(r)||'<span class="score none" aria-hidden="true">\u2013</span>')+'<div><div class="words">'+foldText(r.text,300,220)+'</div>'+byline(r)+'</div></article>';
 }
 function showReviews(key){
   loadReviews().then(function(all){
     var box=$("revs"),l=all[key];if(!box||box.dataset.key!==key||!l||!l.length)return;
-    box.innerHTML='<details class="revs"><summary><span><b>'+(l.length===1?"1 audience review":l.length+" audience reviews")+'</b><small>May contain spoilers</small></span></summary><div class="revlist">'+l.map(reviewHtml).join("")+'</div></details>';
+    var takes=l.filter(function(r){return r.src==="Trakt"}),quotes=l.filter(function(r){return r.src!=="Trakt"});
+    var n=[quotes.length&&quotes.length+(quotes.length>1?" reviews":" review"),takes.length&&takes.length+(takes.length>1?" short takes":" short take")].filter(Boolean).join(", ");
+    box.innerHTML='<details class="revs"><summary><span><b>What viewers thought</b><small>'+n+' · may contain spoilers</small></span></summary>'+
+      (quotes.length?'<div class="quotes">'+quotes.map(quoteHtml).join("")+'</div>':'')+(takes.length?'<div class="takes">'+takes.map(takeHtml).join("")+'</div>':'')+'</details>';
     box.hidden=false;
   });
 }
