@@ -7,6 +7,8 @@ comes from TVmaze and the candidate pool does not grow).
 Inputs in data/:
   traits.json      hand-checked micro-genre traits, keyed "tv:<tmdb_id>" / "movie:<tmdb_id>"
   seed_pool.json   hand-picked candidate shows (from v1/v2), with loglines and anchors
+  curated.json     hand-picked shows matched to ones Sameer finished, keyed like traits.json:
+                   like (the finished show), subs, why (one line), tier (1 = closest match)
   canon.json       well-known titles held back unless "Include well-known" is on
   cache.json       metadata cache (committed so nightly runs stay fast)
 Output: site/data.json
@@ -148,6 +150,7 @@ def tmdb_title(mt, tid):
         "where_free": [p["provider_name"] for p in prov.get("free", []) + prov.get("ads", [])][:3],
         "recs": [{"id": r["id"], "mt": r.get("media_type", mt)} for r in (d.get("recommendations") or {}).get("results", [])[:12]],
         "seasons_eps": [s.get("episode_count") for s in d.get("seasons", []) if s.get("season_number", 0) > 0] if mt == "tv" else None,
+        "seasons_air": {str(s["season_number"]): s.get("air_date") for s in d.get("seasons", []) if s.get("season_number", 0) > 0} if mt == "tv" else None,
     }
 
 
@@ -189,9 +192,31 @@ def fallback_title(mt, tid):
     return rec
 
 
-def meta(mt, tid):
+def meta(mt, tid, max_age_days=14):
     key = f"{'tmdb' if TMDB_KEY else 'fb'}:{mt}:{tid}"
-    return cached(key, lambda: tmdb_title(mt, tid) if TMDB_KEY else fallback_title(mt, tid), max_age_days=14) or {}
+    old = (cache.get(key) or {}).get("v")
+    v = cached(key, lambda: tmdb_title(mt, tid) if TMDB_KEY else fallback_title(mt, tid), max_age_days)
+    if not v and old:  # a failed refresh must not wipe what we already know
+        cache[key] = {"v": old, "_t": 0}
+        v = old
+    return v or {}
+
+
+def new_season(m, got, last_watched):
+    """The season after the one you finished, if it arrived since you last watched or is on the way.
+    got: {(season, episode)} watched. Returns {"n": 3, "date": "2027-01-09"} (date None when only announced) or None."""
+    if not got:
+        return None
+    air = m.get("seasons_air") or {}
+    counts = dict(zip(sorted(int(n) for n in air), m.get("seasons_eps") or []))
+    cur = max(s for s, _ in got)
+    total = counts.get(cur) or 0
+    if not total or len([1 for s, _ in got if s == cur]) < total * 0.9:
+        return None  # still in the middle of a season
+    date = air.get(str(cur + 1))
+    if str(cur + 1) not in air or (date and date <= (last_watched or "")[:10]):
+        return None  # no next season, or it was already out when you stopped
+    return {"n": cur + 1, "date": date}
 
 
 # ---------- IMDb ratings (public dataset, non-commercial use) ----------
@@ -325,6 +350,17 @@ PLACE_BY_COUNTRY = {"GB": "UK city", "IE": "Ireland", "NO": "Nordic", "SE": "Nor
                     "FI": "Nordic", "AU": "Australia & NZ", "NZ": "Australia & NZ", "CA": "Canada", "US": "US"}
 
 
+COSY_RX = re.compile(r"\bco[sz]y\b|lighthearted|light-hearted|whimsical|amateur sleuth|agatha christie|marple|poirot", re.I)
+
+
+def is_cosy(traits, m):
+    """Gentle puzzle mysteries. Kept out of the darker micro-genre rows when your own taste runs bleak."""
+    if "Bleak" in (traits.get("tone") or []):
+        return False
+    return "Warm" in (traits.get("tone") or []) or bool(
+        COSY_RX.search((m.get("title") or "") + " " + " ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")))
+
+
 def infer_traits(m, mt):
     text = " ".join(m.get("keywords") or []).lower() + " " + (m.get("overview") or "").lower()
     t = defaultdict(list)
@@ -383,6 +419,7 @@ def main():
 
     traits_manual = load(D("traits.json"), {})
     seed = load(D("seed_pool.json"), [])
+    curated = load(D("curated.json"), {})
     canon = set(load(D("canon.json"), []))
     also_seen = {t.lower() for t in load(D("also_seen.json"), [])}  # watched before PMDB tracking
 
@@ -419,13 +456,14 @@ def main():
                 "imdb_id": m.get("imdb_id"), "tmdb_vote": m.get("tmdb_vote"), "tmdb_votes": m.get("tmdb_votes"),
                 "where": m.get("where") or [], "where_free": m.get("where_free") or [],
                 "people": m.get("people") or [], "cast": (m.get("cast") or [])[:6],
-                "traits": tr, "traits_checked": bool(traits_manual.get(key, {}).get("checked_by_sameer")),
+                "traits": tr, "cosy": is_cosy(tr, m), "traits_checked": bool(traits_manual.get(key, {}).get("checked_by_sameer")),
                 "trait_note": traits_manual.get(key, {}).get("note")}
 
     # tracker
     library = []
     for s in shows:
-        m = meta("tv", s["tmdb_id"]); c = card("tv", s["tmdb_id"], m)
+        m = meta("tv", s["tmdb_id"], max_age_days=0.8)  # refreshed nightly so new seasons show up at once
+        c = card("tv", s["tmdb_id"], m)
         got = eps_by_show[s["tmdb_id"]]
         total = m.get("episodes") or 0
         se = sorted(got)[-1] if got else None
@@ -449,7 +487,10 @@ def main():
         c.update(binge=round(got_real / len(days), 2) if days else None,
                  watched_eps=len(got), last_watched=s["last_watched_at"], last_ep=se, status=status,
                  resume=({"s": r["season"], "e": r["episode"], "pct": r["progress"]} if r else None),
-                 progress=round(min(1, len(got) / total), 3) if total else None)
+                 progress=round(min(1, len(got) / total), 3) if total else None,
+                 new_season=new_season(m, got, s["last_watched_at"]))
+        if c["new_season"] and status in ("paused", "sampled"):
+            c["status"] = "finished"  # you were up to date; the total only grew because a new season arrived
         library.append(c)
     # shows watched before PMDB tracking: resolve by title so they shape taste too
     have = {c["title"].lower() for c in library if c.get("title")}
@@ -469,7 +510,9 @@ def main():
     for (mt, tid), r in res_by.items():
         if mt == "movie" and ("movie", tid) not in seen:
             m = meta("movie", tid); c = card("movie", tid, m)
-            c.update(status="watching", last_watched=r["updated"], progress=r["progress"] / 100, resume={"pct": r["progress"]})
+            days = (time.time() - time.mktime(time.strptime(r["updated"][:10], "%Y-%m-%d"))) / 86400
+            c.update(status="watching" if days < 30 else "paused" if r["progress"] >= 15 else "sampled",
+                     last_watched=r["updated"], progress=r["progress"] / 100, resume={"pct": r["progress"]})
             library.append(c)
 
     # IMDb ratings for everything we know
@@ -496,14 +539,19 @@ def main():
         else:
             w *= 0.8  # watched before PMDB tracking: favourites, but long ago
         return w
-    taste_traits = defaultdict(Counter); taste_people = Counter(); people_names = {}
+    taste_traits = defaultdict(Counter); taste_people = Counter(); people_names = {}; people_shows = Counter()
     for c in crime:
         w = weight(c)
         for ax, vals in c["traits"].items():
             for v in vals:
                 taste_traits[ax][v] += w
-        for p in c["people"] + c["cast"][:4]:
-            taste_people[p["id"]] += w; people_names[p["id"]] = p["name"]
+        # once per show, however many jobs they had on it; executive producers don't shape a show's voice
+        names = {p["id"]: p["name"] for p in c["people"] + c["cast"][:4] if p.get("job") != "Executive Producer"}
+        for i, name in names.items():
+            taste_people[i] += w; people_shows[i] += 1; people_names[i] = name
+    for i in taste_people:
+        if people_shows[i] < 2:
+            taste_people[i] *= 0.5  # one show is a credit, not yet someone you follow
     for x in dropped + ni:
         m = meta(x["media_type"], x["tmdb_id"])
         for ax, vals in infer_traits(m, x["media_type"]).items():
@@ -557,9 +605,23 @@ def main():
                            sort_by="vote_average.desc", **{"vote_count.gte": 10, "vote_count.lte": 2500, "page": page}),
                            max_age_days=7) or {}
                 disc += [("tv", x["id"]) for x in r.get("results", [])]
+        # recent shows separately, most-watched first: this is the kind he finishes, and sorting by
+        # rating alone lets older series crowd them out
+        for cc in DISCOVER_COUNTRIES + ["PL", "US"]:
+            for lo, hi in (("2013-01-01", "2019-12-31"), ("2020-01-01", "2035-12-31")):
+                for page in (1, 2, 3) if cc in ("GB", "AU") else (1, 2):
+                    r = cached(f"disc:tv:recent:{cc}:{lo[:4]}:{page}", lambda: tmdb("discover/tv", with_origin_country=cc,
+                               with_genres=f"{CRIME}|{MYSTERY}", without_genres="16,10762,10765,10764,99,10766,10767,10763",
+                               sort_by="vote_count.desc", page=page, **{"vote_count.gte": 6, "first_air_date.gte": lo,
+                               "first_air_date.lte": hi}), max_age_days=7) or {}
+                    disc += [("tv", x["id"]) for x in r.get("results", [])]
         for mt, tid in dict.fromkeys(disc):
             add(mt, tid, {"type": "genre", "label": "Same micro-genre", "from": None})
         say(f"micro-genre discovery: {len(set(disc))} titles")
+    for key, x in curated.items():
+        mt, tid = key.split(":")
+        src = next((c for c in library if c.get("title") == x["like"] and c["det"]), {})
+        add(mt, int(tid), {"type": "pick", "label": "Picked for you", "from": x["like"], "from_key": src.get("key"), "text": x["why"]})
     for x in wl:
         add(x["media_type"], x["tmdb_id"], {"type": "watchlist", "label": "On your watchlist", "from": x["list"]})
     seed_by_key = {}
@@ -571,16 +633,28 @@ def main():
 
     # rank anchors by how many links → keep the strongest few hundred
     def link_strength(links):
-        return sum(3 if l["type"] == "credit" else 2 if l["type"] == "watchlist" else 1 if l["type"] == "thread" else 0.5
+        return sum(50 if l["type"] == "pick" else (1.5 if l["label"] == "Same actor" else 3) if l["type"] == "credit" else 2 if l["type"] == "watchlist" else 1 if l["type"] == "thread" else 0.5
                    for l in links)
-    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:900]
+    def link_order(l):
+        """Who made it says more about a show than who is in it."""
+        return {"Picked for you": -1, "Same creator": 0, "Same writer": 0, "Same director": 1, "On your watchlist": 2, "Same actor": 4}.get(
+            l.get("label"), 5 if l["type"] == "genre" else 0 if l["type"] == "credit" else 3)
+    def tidy(links):
+        uniq = {(l.get("person"), l.get("from"), l["type"]): l for l in reversed(links)}
+        return sorted(reversed(list(uniq.values())), key=link_order)
+    for k in cands:
+        cands[k] = tidy(cands[k])
+    top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:2400]
     pool = []
     for (mt, tid), links in top:
         m = meta(mt, tid)
         if not m.get("title") or m["title"].lower() in also_seen:
             continue
+        if m.get("status") in ("Rumored", "Planned", "In Production", "Post Production") and \
+                not (m.get("year") and m["year"] <= time.strftime("%Y") and m.get("episodes")):
+            continue  # not out yet
         genres = set(m.get("genres") or [])
-        if (mt, tid) not in wl_keys and (mt, tid) not in seed_by_key:
+        if (mt, tid) not in wl_keys and (mt, tid) not in seed_by_key and f"{mt}:{tid}" not in curated:
             if not genres & {CRIME, MYSTERY} or genres & OFF_GENRES:
                 continue
             if 35 in genres and re.search(r"slasher|horror|satire|parody|spoof", " ".join(m.get("keywords") or []), re.I):
@@ -590,6 +664,10 @@ def main():
             if mt == "tv" and (m.get("episodes") or 0) < 2:
                 continue  # single specials
         c = card(mt, tid, m)
+        pick = curated.get(c["key"])
+        if pick:  # hand-set facts beat the keyword guesses
+            c.update(subs=pick["subs"], det=True, cosy=False, pitch=pick["why"], tier=pick["tier"])
+            c["traits"]["tone"] = ["Bleak"]
         s = seed_by_key.get((mt, tid), {})
         c.update(links=links[:6], logline=s.get("logline"), why=s.get("why"), caveat=s.get("caveat"),
                  fame_note=s.get("fameNote"), seed_scores=s.get("score"), seed={"watch": s.get("watch")},
@@ -637,7 +715,27 @@ def main():
         ids = {p["id"] for p in (c.get("people") or [])} | {p["id"] for p in (c.get("cast") or [])[:4]}
         hits = sorted(((taste_people[i], people_names[i]) for i in ids if taste_people.get(i, 0) > 0), reverse=True)
         return min(1.0, sum(h[0] for h in hits) / top_people), [h[1] for h in hits[:3]]
-    anchor_cards = [a for a in anchors[:40]]
+    tones = taste_traits["tone"]
+    likes_cosy = tones["Warm"] >= 0.15 * (sum(max(x, 0) for x in tones.values()) or 1)
+    # what he finishes and what he drops, by length and age. Smoothed so a few shows can't swing it.
+    def shape(c):
+        e, y = c.get("episodes") or 0, int(c.get("year") or 0)
+        return ["len:" + ("8" if e <= 8 else "16" if e <= 16 else "30" if e <= 30 else "long"),
+                "era:" + ("old" if y < 2010 else "mid" if y < 2018 else "new")]
+    tv = [c for c in crime if c["mt"] == "tv" and not c.get("pre_pmdb") and c.get("progress") is not None]
+    kept, tried = Counter(), Counter()
+    for c in tv:
+        good = c["status"] == "finished" or c["progress"] >= 0.65
+        if good or c["progress"] < 0.35 and c["status"] != "watching":
+            for b in shape(c) + ["all"]:
+                tried[b] += 1; kept[b] += good
+    base = (kept["all"] + 1) / (tried["all"] + 2)
+    lift = {b: (kept[b] + 4 * base) / (tried[b] + 4) - base for b in tried}
+    say("finish rate vs usual: " + ", ".join(f"{b} {v:+.2f}" for b, v in sorted(lift.items()) if b != "all"))
+    def shape_fit(c):
+        return sum(lift.get(b, 0) for b in shape(c)) / 0.3 if c["mt"] == "tv" else 0
+    # only compare against shows he stuck with, never ones he drifted away from
+    anchor_cards = [a for a in anchors if (a.get("progress") or 0) >= 0.5][:40]
     def nearest_anchor(c):
         best, bs = None, 0
         for a in anchor_cards:
@@ -650,21 +748,30 @@ def main():
         c["fit"] = fit(c)
         c["people_fit"], c["people_hits"] = people_fit(c)
         real = [l for l in c["links"] if l["type"] != "genre"]
-        best = sorted(real, key=lambda l: {"credit": 0, "watchlist": 1, "thread": 2}.get(l["type"], 3))
-        c["anchor"] = best[0] if best else None
-        if not c["anchor"] or (c["anchor"].get("from") in (None, "your history")):
+        c["anchor"] = real[0] if real else None  # links are already strongest first
+        actor_only = bool(c["anchor"]) and c["anchor"].get("label") == "Same actor"
+        if not c["anchor"] or actor_only or (c["anchor"].get("from") in (None, "your history")):
             a, sc = nearest_anchor(c)
-            if a and sc >= 3:
+            # a shared actor is only the headline reason when no watched show is a close match in kind
+            if a and sc >= (5 if actor_only else 3):
                 shared = [n for sid, n, _, _ in SUBGENRES if sid in set(a.get("subs") or []) & set(c.get("subs") or [])]
                 c["anchor"] = {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"],
                                "text": ("Both are " + ", ".join(s.lower() for s in shared[:2]) + ".") if shared else None}
             elif c["anchor"] is None:
                 c["source"] = "skip"
-        c["rank"] = round((c["score"] or 68) + 25 * c["fit"] + 10 * c["people_fit"] + (3 if c["anchor"] and c["anchor"]["type"] == "credit" else 0)
-                          + min(len(c["links"]), 4) - (6 if c["fame"] == "canon" else 0)
-                          - (3 if c["source"] == "watchlist" else 0)
-                          + {"gem": 3, "under-seen": 1.5, "known": -2}.get(c["fame"], 0)  # lesser-known first
-                          - (4 if 35 in c["genres"] and MYSTERY not in c["genres"] else 0), 2)
+        # Ratings barely separate the shows he finishes from the ones he drops, so they only nudge.
+        # What a show is like, how long it is and how old it is carry the weight.
+        label = (c["anchor"] or {}).get("label")
+        c["rank"] = round(60 + 0.35 * (min(c["score"] or 66, 85) - 70)
+                          + 14 * shape_fit(c) + 25 * c["fit"] + 6 * c["people_fit"]
+                          + {1: 16, 2: 11, 3: 6}.get(c.get("tier"), 0)
+                          + {"Same creator": 4, "Same writer": 4, "Same director": 2}.get(label, 0)
+                          - (3 if c["mt"] == "movie" else 0)
+                          - (3 if c["fame"] == "canon" else 0)
+                          + {"gem": 2, "under-seen": 1, "known": -1}.get(c["fame"], 0)  # lesser-known first
+                          - (8 if c["cosy"] and not likes_cosy else 0), 2)
+        if not c.get("tier") and c["source"] == "discovery" and (c["score"] or 0) < (66 if c["mt"] == "movie" else 60):
+            c["source"] = "skip"  # weak and with nothing but a loose link to recommend it
     pool = [c for c in pool if c["source"] != "skip"]
     pool.sort(key=lambda c: -c["rank"])
 
@@ -694,7 +801,9 @@ def main():
         "axes": TRAIT_AXES,
         "subgenres": subs_out,
         "taste": {ax: [[v, round(n, 2)] for v, n in cnt.most_common() if n > 0] for ax, cnt in taste_traits.items()},
-        "taste_people": [[people_names[p], round(n, 2)] for p, n in taste_people.most_common(12)],
+        "likes_cosy": likes_cosy,
+        "taste_people": [[people_names[p], round(n, 2), people_shows[p]] for p, n in
+                         sorted(taste_people.items(), key=lambda x: (-min(people_shows[x[0]], 2), -x[1]))[:12]],
         "anchors": [c["key"] for c in anchors[:30]],
         "library": sorted(library, key=lambda c: c.get("last_watched") or "", reverse=True),
         "pool": pool,

@@ -1,0 +1,1539 @@
+{
+ "tv:63840": {
+  "title": "The Kettering Incident",
+  "like": "High Country",
+  "subs": [
+   "antipodes",
+   "small-town",
+   "missing"
+  ],
+  "why": "A Tasmanian town, a forest nobody trusts, and a second girl gone fifteen years after the first.",
+  "tier": 1
+ },
+ "tv:284605": {
+  "title": "The Survivors",
+  "like": "Black Snow",
+  "subs": [
+   "antipodes",
+   "small-town",
+   "cold-case"
+  ],
+  "why": "A drowned past and a new body in a Tasmanian beach town. From a Jane Harper novel, so it has the feel of The Dry.",
+  "tier": 1
+ },
+ "tv:68123": {
+  "title": "Deep Water",
+  "like": "Mystery Road",
+  "subs": [
+   "antipodes",
+   "cold-case",
+   "duo"
+  ],
+  "why": "Two Bondi detectives link a new killing to decades of deaths that police wrote off.",
+  "tier": 1
+ },
+ "tv:130591": {
+  "title": "True Colours",
+  "like": "Mystery Road",
+  "subs": [
+   "antipodes",
+   "small-town"
+  ],
+  "why": "A detective is sent back to the Indigenous community she left as a child. Four episodes.",
+  "tier": 2
+ },
+ "tv:130578": {
+  "title": "Troppo",
+  "like": "Scrublands",
+  "subs": [
+   "antipodes",
+   "small-town",
+   "missing",
+   "duo"
+  ],
+  "why": "A disgraced ex-cop and an odd private investigator work a disappearance in the Queensland tropics.",
+  "tier": 2
+ },
+ "tv:81005": {
+  "title": "Dead Lucky",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "duo"
+  ],
+  "why": "Two detectives who blame each other for a rookie's death hunt the same killer across Sydney.",
+  "tier": 2
+ },
+ "tv:224615": {
+  "title": "The Claremont Murders",
+  "like": "Black Snow",
+  "subs": [
+   "antipodes",
+   "cold-case",
+   "true-crime"
+  ],
+  "why": "The real Perth case that took 25 years to solve, told in two parts.",
+  "tier": 2
+ },
+ "tv:202113": {
+  "title": "The Twelve",
+  "like": "The Cry",
+  "subs": [
+   "antipodes",
+   "accused",
+   "courtroom"
+  ],
+  "why": "A murder trial seen from the jury box, where every juror brings their own secrets.",
+  "tier": 2
+ },
+ "tv:247510": {
+  "title": "Dark City: The Cleaner",
+  "like": "The Suspect",
+  "subs": [
+   "antipodes",
+   "killer"
+  ],
+  "why": "A police station cleaner is secretly the city's serial killer, and someone is copying him.",
+  "tier": 1
+ },
+ "movie:393834": {
+  "title": "Goldstone",
+  "like": "Mystery Road",
+  "subs": [
+   "antipodes",
+   "small-town",
+   "missing",
+   "rot"
+  ],
+  "why": "Jay Swan again, in a mining town that wants him gone. It sits between the first film and the series.",
+  "tier": 1
+ },
+ "movie:1077670": {
+  "title": "Limbo",
+  "like": "Mystery Road",
+  "subs": [
+   "antipodes",
+   "cold-case",
+   "small-town"
+  ],
+  "why": "A burnt-out detective reopens a 20-year-old case in an opal town. Slow, spare and black and white.",
+  "tier": 1
+ },
+ "movie:567797": {
+  "title": "The Dry",
+  "like": "High Country",
+  "subs": [
+   "antipodes",
+   "cold-case",
+   "small-town"
+  ],
+  "why": "A federal cop goes home for a funeral and gets pulled into two deaths, decades apart.",
+  "tier": 1
+ },
+ "movie:9523": {
+  "title": "Lantana",
+  "like": "The Cry",
+  "subs": [
+   "antipodes",
+   "missing"
+  ],
+  "why": "A disappearance opens up four marriages. More about the people than the case.",
+  "tier": 2
+ },
+ "tv:226267": {
+  "title": "North Shore",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "duo"
+  ],
+  "why": "A British and an Australian detective share a Sydney Harbour murder and don't much like it.",
+  "tier": 3
+ },
+ "tv:61496": {
+  "title": "The Code",
+  "like": "Scrublands",
+  "subs": [
+   "antipodes",
+   "rot",
+   "small-town"
+  ],
+  "why": "An outback car crash that someone in Canberra wants forgotten.",
+  "tier": 3
+ },
+ "tv:137831": {
+  "title": "After the Verdict",
+  "like": "The Cry",
+  "subs": [
+   "antipodes",
+   "accused"
+  ],
+  "why": "Four jurors start to doubt the verdict they gave, and look into the murder themselves.",
+  "tier": 3
+ },
+ "tv:60605": {
+  "title": "Hinterland",
+  "like": "Karen Pirie",
+  "subs": [
+   "celtic",
+   "rural-uk",
+   "small-town"
+  ],
+  "why": "A damaged detective in rain-soaked west Wales, where each case digs up something old.",
+  "tier": 1
+ },
+ "tv:76566": {
+  "title": "Hidden",
+  "like": "The Red King",
+  "subs": [
+   "rural-uk",
+   "small-town",
+   "killer"
+  ],
+  "why": "North Wales. You know who did it early on. The dread comes from watching the police catch up.",
+  "tier": 1
+ },
+ "tv:262262": {
+  "title": "Under Salt Marsh",
+  "like": "The Red King",
+  "subs": [
+   "rural-uk",
+   "small-town",
+   "cold-case"
+  ],
+  "why": "A Welsh sea town, a storm on the way, and a former detective whose old case comes back.",
+  "tier": 1
+ },
+ "tv:72061": {
+  "title": "The Loch",
+  "like": "Karen Pirie",
+  "subs": [
+   "celtic",
+   "small-town",
+   "killer"
+  ],
+  "why": "A first murder case beside Loch Ness, in a village where everyone has something to hide.",
+  "tier": 2
+ },
+ "tv:67046": {
+  "title": "One of Us",
+  "like": "Deadwater Fell",
+  "subs": [
+   "celtic",
+   "small-town"
+  ],
+  "why": "Two families in the remote Highlands after a double murder, and one terrible decision they make together.",
+  "tier": 1
+ },
+ "tv:88129": {
+  "title": "The Victim",
+  "like": "Deadwater Fell",
+  "subs": [
+   "celtic",
+   "accused",
+   "courtroom"
+  ],
+  "why": "An Edinburgh mother is accused of exposing her son's killer. You keep changing sides.",
+  "tier": 1
+ },
+ "tv:106349": {
+  "title": "Crime",
+  "like": "Dept. Q",
+  "subs": [
+   "celtic",
+   "missing"
+  ],
+  "why": "An Edinburgh detective barely holding together takes on a missing schoolgirl. Written by Irvine Welsh.",
+  "tier": 2
+ },
+ "tv:245547": {
+  "title": "Blackshore",
+  "like": "The Gone",
+  "subs": [
+   "celtic",
+   "small-town",
+   "missing"
+  ],
+  "why": "A detective goes home to an Irish lake town where her own family tragedy still hangs over everything.",
+  "tier": 1
+ },
+ "tv:84768": {
+  "title": "Blood",
+  "like": "Deadwater Fell",
+  "subs": [
+   "celtic",
+   "small-town"
+  ],
+  "why": "A daughter suspects her father, the respected local doctor, after her mother dies. No detective needed.",
+  "tier": 1
+ },
+ "tv:61537": {
+  "title": "Amber",
+  "like": "The Gone",
+  "subs": [
+   "celtic",
+   "missing"
+  ],
+  "why": "A Dublin teenager vanishes. Four episodes, told through the people left waiting.",
+  "tier": 2
+ },
+ "tv:194929": {
+  "title": "Redemption",
+  "like": "The Gone",
+  "subs": [
+   "celtic",
+   "missing"
+  ],
+  "why": "A Liverpool detective is called to Dublin to identify a body, and stays for the truth.",
+  "tier": 2
+ },
+ "tv:138108": {
+  "title": "Hidden Assets",
+  "like": "Criminal Record",
+  "subs": [
+   "celtic",
+   "rot"
+  ],
+  "why": "A small-time drug raid in Ireland turns up diamonds and leads to Antwerp.",
+  "tier": 3
+ },
+ "tv:75019": {
+  "title": "Acceptable Risk",
+  "like": "Criminal Record",
+  "subs": [
+   "celtic",
+   "rot"
+  ],
+  "why": "A widow finds out how little she knew about her husband's work, or who wanted him dead.",
+  "tier": 3
+ },
+ "tv:209922": {
+  "title": "The Woman in the Wall",
+  "like": "Dublin Murders",
+  "subs": [
+   "celtic",
+   "small-town",
+   "cold-case",
+   "rot"
+  ],
+  "why": "An Irish sleepwalker finds a body in her house. The town's laundry has the rest of the story.",
+  "tier": 1
+ },
+ "tv:57857": {
+  "title": "What Remains",
+  "like": "River",
+  "subs": [
+   "squad",
+   "cold-case"
+  ],
+  "why": "A woman lay dead in her own building for years and no neighbour noticed. The detective can't let that go.",
+  "tier": 1
+ },
+ "tv:217180": {
+  "title": "The Chemistry of Death",
+  "like": "The Suspect",
+  "subs": [
+   "rural-uk",
+   "profilers",
+   "killer"
+  ],
+  "why": "A forensic anthropologist hiding in a Norfolk village is dragged back to work by a body.",
+  "tier": 1
+ },
+ "tv:93168": {
+  "title": "A Confession",
+  "like": "Criminal Record",
+  "subs": [
+   "true-crime",
+   "missing",
+   "rot"
+  ],
+  "why": "A real detective broke the rules to find a missing woman, and paid for it with his career.",
+  "tier": 1
+ },
+ "tv:219378": {
+  "title": "Steeltown Murders",
+  "like": "Waking the Dead",
+  "subs": [
+   "cold-case",
+   "true-crime",
+   "rural-uk"
+  ],
+  "why": "A 1973 Welsh case cracked thirty years later with early DNA work. Moves between both eras.",
+  "tier": 1
+ },
+ "tv:231811": {
+  "title": "The Long Shadow",
+  "like": "Waking the Dead",
+  "subs": [
+   "true-crime",
+   "period",
+   "squad"
+  ],
+  "why": "The Yorkshire Ripper hunt, with the focus on the women and on everything police got wrong.",
+  "tier": 1
+ },
+ "tv:85052": {
+  "title": "Manhunt",
+  "like": "Criminal Record",
+  "subs": [
+   "true-crime",
+   "squad"
+  ],
+  "why": "Patient, unglamorous police work on a real London case. Three episodes a season or so.",
+  "tier": 2
+ },
+ "tv:138181": {
+  "title": "The Tower",
+  "like": "Criminal Record",
+  "subs": [
+   "rot",
+   "squad"
+  ],
+  "why": "A veteran cop and a girl fall from a tower block. The rookie who saw it has run.",
+  "tier": 1
+ },
+ "tv:72785": {
+  "title": "In the Dark",
+  "like": "Karen Pirie",
+  "subs": [
+   "small-town",
+   "missing"
+  ],
+  "why": "A pregnant detective goes home when an old friend's husband is accused of abducting two girls.",
+  "tier": 2
+ },
+ "tv:83635": {
+  "title": "Dark Heart",
+  "like": "River",
+  "subs": [
+   "squad"
+  ],
+  "why": "A London detective whose parents were murdered works a case that gets far too close.",
+  "tier": 2
+ },
+ "tv:34235": {
+  "title": "Thorne",
+  "like": "River",
+  "subs": [
+   "killer"
+  ],
+  "why": "David Morrissey as a haunted London detective, in two compact cases.",
+  "tier": 2
+ },
+ "tv:46898": {
+  "title": "Mayday",
+  "like": "The Red King",
+  "subs": [
+   "rural-uk",
+   "small-town",
+   "missing"
+  ],
+  "why": "The May Queen disappears on parade day, and several people in town suspect their own husbands.",
+  "tier": 1
+ },
+ "tv:76819": {
+  "title": "Requiem",
+  "like": "The Red King",
+  "subs": [
+   "rural-uk",
+   "missing",
+   "cold-case"
+  ],
+  "why": "A cellist follows her mother's death to a Welsh village and a toddler lost in 1994. Leans eerie.",
+  "tier": 2
+ },
+ "tv:67960": {
+  "title": "Paranoid",
+  "like": "Marcella",
+  "subs": [
+   "squad",
+   "rot"
+  ],
+  "why": "A playground killing spirals into something much larger.",
+  "tier": 3
+ },
+ "tv:79013": {
+  "title": "Innocent",
+  "like": "The Suspect",
+  "subs": [
+   "accused"
+  ],
+  "why": "A man is cleared of killing his wife. The police have to start again, and so does he.",
+  "tier": 1
+ },
+ "tv:37760": {
+  "title": "Exile",
+  "like": "The Shadow Line",
+  "subs": [
+   "rot",
+   "small-town"
+  ],
+  "why": "A disgraced journalist goes home to a father with Alzheimer's who once buried a story. Three episodes.",
+  "tier": 1
+ },
+ "tv:76796": {
+  "title": "Collateral",
+  "like": "Criminal Record",
+  "subs": [
+   "rot"
+  ],
+  "why": "A pizza courier is shot in London and Carey Mulligan keeps pulling the thread. Four episodes.",
+  "tier": 2
+ },
+ "tv:155346": {
+  "title": "The Responder",
+  "like": "Criminal Record",
+  "subs": [
+   "rot"
+  ],
+  "why": "Night shifts with a Liverpool cop who is coming apart. Martin Freeman, against type.",
+  "tier": 1
+ },
+ "tv:61299": {
+  "title": "Chasing Shadows",
+  "like": "The Suspect",
+  "subs": [
+   "missing",
+   "profilers"
+  ],
+  "why": "A data-minded detective finds the pattern in people nobody was looking for.",
+  "tier": 2
+ },
+ "tv:82209": {
+  "title": "Black Earth Rising",
+  "like": "The Shadow Line",
+  "subs": [
+   "rot",
+   "courtroom"
+  ],
+  "why": "A legal investigator's own past sits inside a war-crimes case. Dense and worth it. From the maker of The Shadow Line.",
+  "tier": 1
+ },
+ "tv:86735": {
+  "title": "Baptiste",
+  "like": "The Bridge",
+  "subs": [
+   "missing",
+   "profilers"
+  ],
+  "why": "An ageing French investigator who can't stop looking. Each season is one missing-person case.",
+  "tier": 1
+ },
+ "tv:91545": {
+  "title": "Young Wallander",
+  "like": "The Bridge",
+  "subs": [
+   "nordic"
+  ],
+  "why": "Kurt Wallander's first case, in present-day Malmö. Six episodes a season.",
+  "tier": 2
+ },
+ "tv:64852": {
+  "title": "Trapped",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "A torso in the fjord, a blizzard, and no way in or out of an Icelandic town.",
+  "tier": 1
+ },
+ "tv:97405": {
+  "title": "The Valhalla Murders",
+  "like": "Marcella",
+  "subs": [
+   "nordic",
+   "duo",
+   "killer",
+   "cold-case"
+  ],
+  "why": "Iceland's killings lead back to a children's home. Two bruised detectives, eight episodes.",
+  "tier": 1
+ },
+ "tv:69871": {
+  "title": "Case",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "rot"
+  ],
+  "why": "A ruined lawyer looks into a young dancer's death in Reykjavik.",
+  "tier": 2
+ },
+ "tv:65656": {
+  "title": "The Lava Field",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "A detective investigates an apparent suicide on a lonely Icelandic peninsula. Four episodes.",
+  "tier": 2
+ },
+ "tv:90347": {
+  "title": "The Flatey Enigma",
+  "like": "The Red King",
+  "subs": [
+   "nordic",
+   "small-town",
+   "period",
+   "accused"
+  ],
+  "why": "1971, a tiny Icelandic island, a medieval riddle, and a woman suspected of murder.",
+  "tier": 2
+ },
+ "tv:293118": {
+  "title": "Reykjavik 112",
+  "like": "Dept. Q",
+  "subs": [
+   "nordic",
+   "profilers",
+   "killer"
+  ],
+  "why": "The only witness is a little girl who has stopped speaking.",
+  "tier": 1
+ },
+ "tv:127865": {
+  "title": "The Chestnut Man",
+  "like": "Dept. Q",
+  "subs": [
+   "nordic",
+   "killer",
+   "duo",
+   "missing"
+  ],
+  "why": "Two Copenhagen detectives, a killer who leaves chestnut figures, and a politician's missing child.",
+  "tier": 1
+ },
+ "tv:262878": {
+  "title": "Secrets We Keep",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "missing"
+  ],
+  "why": "An au pair vanishes from a rich Copenhagen suburb, and a neighbour can't look away.",
+  "tier": 2
+ },
+ "tv:110333": {
+  "title": "The Investigation",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "true-crime",
+   "squad"
+  ],
+  "why": "A real Danish case with the killer never shown and never named. It's all patient work.",
+  "tier": 1
+ },
+ "tv:157525": {
+  "title": "Trom",
+  "like": "The Red King",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "A journalist goes home to the Faroe Islands after a stranger says she's his daughter and her life is in danger.",
+  "tier": 1
+ },
+ "tv:111410": {
+  "title": "Cry Wolf",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "accused"
+  ],
+  "why": "A teenager writes an essay accusing her stepfather. A social worker has to decide who is lying.",
+  "tier": 1
+ },
+ "tv:275388": {
+  "title": "The Glass Dome",
+  "like": "Playing Gracie Darling",
+  "subs": [
+   "nordic",
+   "small-town",
+   "missing",
+   "profilers"
+  ],
+  "why": "A criminologist who was abducted as a child joins the search for a missing girl in her home town.",
+  "tier": 1
+ },
+ "tv:224021": {
+  "title": "The Åre Murders",
+  "like": "High Country",
+  "subs": [
+   "nordic",
+   "small-town",
+   "duo"
+  ],
+  "why": "A suspended Stockholm detective works two cases in a snowbound ski town.",
+  "tier": 2
+ },
+ "tv:272586": {
+  "title": "Land of Sin",
+  "like": "The Gone",
+  "subs": [
+   "nordic",
+   "small-town",
+   "missing"
+  ],
+  "why": "A missing teenager, a farming feud, and a detective who is too close to it. Five episodes.",
+  "tier": 2
+ },
+ "tv:113370": {
+  "title": "The Hunt for a Killer",
+  "like": "Waking the Dead",
+  "subs": [
+   "nordic",
+   "true-crime",
+   "cold-case",
+   "squad"
+  ],
+  "why": "The real unit that solved a string of murders in southern Sweden over fifteen years.",
+  "tier": 1
+ },
+ "tv:237347": {
+  "title": "End of Summer",
+  "like": "Playing Gracie Darling",
+  "subs": [
+   "nordic",
+   "cold-case",
+   "missing",
+   "small-town"
+  ],
+  "why": "A boy vanished in 1984. Twenty years on, a stranger turns up in his sister's grief group.",
+  "tier": 1
+ },
+ "tv:208932": {
+  "title": "Cell 8",
+  "like": "Dept. Q",
+  "subs": [
+   "nordic",
+   "cold-case"
+  ],
+  "why": "A man arrested on a ferry turns out to have died years ago.",
+  "tier": 2
+ },
+ "tv:98036": {
+  "title": "Box 21",
+  "like": "Dept. Q",
+  "subs": [
+   "nordic",
+   "rot"
+  ],
+  "why": "A trafficked woman plans her revenge, and an old detective faces what his friends did.",
+  "tier": 2
+ },
+ "tv:76098": {
+  "title": "The Dying Detective",
+  "like": "Waking the Dead",
+  "subs": [
+   "nordic",
+   "cold-case"
+  ],
+  "why": "A retired detective, told to rest, solves a 1985 murder from his sickbed. Three episodes.",
+  "tier": 1
+ },
+ "tv:52008": {
+  "title": "Missing",
+  "like": "The Gone",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "A detective goes home to Sweden's Bible Belt just as something awful is found there.",
+  "tier": 2
+ },
+ "tv:32682": {
+  "title": "The Laser Man",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "true-crime",
+   "killer"
+  ],
+  "why": "The real gunman who terrorised Stockholm in 1991 and 1992. Three episodes.",
+  "tier": 2
+ },
+ "tv:322401": {
+  "title": "Till Death Do Us Part",
+  "like": "The Suspect",
+  "subs": [
+   "nordic",
+   "accused"
+  ],
+  "why": "The babysitter is dead and her husband is the suspect. She's a lawyer, and she isn't sure.",
+  "tier": 2
+ },
+ "tv:236787": {
+  "title": "The Lørenskog Disappearance",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "true-crime",
+   "missing"
+  ],
+  "why": "A real Norwegian disappearance told from a new angle each time: police, press, lawyers.",
+  "tier": 2
+ },
+ "tv:249597": {
+  "title": "Detective Hole",
+  "like": "Cross",
+  "subs": [
+   "nordic",
+   "killer",
+   "rot"
+  ],
+  "why": "Harry Hole's Oslo: ritual murders, a corrupt colleague and a detective at war with himself.",
+  "tier": 2
+ },
+ "tv:99612": {
+  "title": "Man in Room 301",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "accused",
+   "small-town"
+  ],
+  "why": "A Finnish family holiday, a dead child, and years later a stranger who looks like the boy they blamed.",
+  "tier": 1
+ },
+ "tv:229221": {
+  "title": "Dear Child",
+  "like": "The Suspect",
+  "subs": [
+   "missing",
+   "killer"
+  ],
+  "why": "A woman escapes captivity and her story doesn't add up. Tight, German, six episodes.",
+  "tier": 1
+ },
+ "tv:113774": {
+  "title": "Dark Woods",
+  "like": "Waking the Dead",
+  "subs": [
+   "cold-case",
+   "true-crime",
+   "missing",
+   "killer"
+  ],
+  "why": "A police chief's sister disappears in 1989. The hunt takes almost thirty years.",
+  "tier": 1
+ },
+ "tv:73661": {
+  "title": "Das Verschwinden",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "missing"
+  ],
+  "why": "A mother searches a Bavarian border town that would rather not talk. Four long episodes.",
+  "tier": 1
+ },
+ "tv:120223": {
+  "title": "Marnow Murders",
+  "like": "Pagan Peak",
+  "subs": [
+   "duo",
+   "killer",
+   "rot"
+  ],
+  "why": "Two detectives in a German heatwave make one bad decision and have to police around it.",
+  "tier": 1
+ },
+ "tv:281616": {
+  "title": "The Black Forest Murders",
+  "like": "Pagan Peak",
+  "subs": [
+   "true-crime",
+   "squad"
+  ],
+  "why": "A real German case followed step by careful step. Four episodes.",
+  "tier": 2
+ },
+ "tv:228866": {
+  "title": "Oderbruch",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "killer"
+  ],
+  "why": "A heap of bodies on the German and Polish border brings a detective home. It goes to strange places.",
+  "tier": 3
+ },
+ "tv:74764": {
+  "title": "Tabula Rasa",
+  "like": "The Suspect",
+  "subs": [
+   "accused",
+   "missing"
+  ],
+  "why": "A woman with amnesia is the last person to have seen a missing man. Belgian, nine episodes.",
+  "tier": 1
+ },
+ "tv:70613": {
+  "title": "Black Spot",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town"
+  ],
+  "why": "A French forest town with six times the usual murders and a police chief who knows why she stays.",
+  "tier": 2
+ },
+ "tv:212609": {
+  "title": "Samber",
+  "like": "Criminal Record",
+  "subs": [
+   "true-crime",
+   "rot"
+  ],
+  "why": "Thirty years of attacks along one French river, and a police force that failed to see it. Tough and superb.",
+  "tier": 1
+ },
+ "tv:237670": {
+  "title": "Dead Water",
+  "like": "High Country",
+  "subs": [
+   "small-town",
+   "cold-case"
+  ],
+  "why": "A scarred Paris captain is sent to a quiet village, just as a twenty-year-old disappearance surfaces from its lake.",
+  "tier": 1
+ },
+ "tv:71967": {
+  "title": "The Forest",
+  "like": "The Gone",
+  "subs": [
+   "small-town",
+   "missing"
+  ],
+  "why": "A teenager calls her teacher from the woods at night, then disappears. Six episodes in the Ardennes.",
+  "tier": 1
+ },
+ "tv:73613": {
+  "title": "La Mante",
+  "like": "Cross",
+  "subs": [
+   "killer"
+  ],
+  "why": "A jailed serial killer will help catch her copycat, but will only speak to her son, a cop.",
+  "tier": 1
+ },
+ "tv:78309": {
+  "title": "The Chalet",
+  "like": "The Red King",
+  "subs": [
+   "small-town"
+  ],
+  "why": "Old friends, one alpine village, one broken bridge, and a crime from twenty years ago.",
+  "tier": 2
+ },
+ "tv:237052": {
+  "title": "The Lost Station Girls",
+  "like": "Karen Pirie",
+  "subs": [
+   "true-crime",
+   "missing",
+   "cold-case"
+  ],
+  "why": "A detective refuses to drop the real murders of young women near Perpignan's station.",
+  "tier": 1
+ },
+ "tv:62641": {
+  "title": "Witnesses",
+  "like": "Marcella",
+  "subs": [
+   "small-town",
+   "killer"
+  ],
+  "why": "Bodies are dug up and arranged in show homes on the Normandy coast. Quiet and unsettling.",
+  "tier": 1
+ },
+ "tv:220043": {
+  "title": "Polar Park",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "killer"
+  ],
+  "why": "A crime writer visits France's coldest town and finds murders staged like paintings. Drier in tone.",
+  "tier": 3
+ },
+ "tv:277752": {
+  "title": "City of Shadows",
+  "like": "Cross",
+  "subs": [
+   "killer",
+   "duo"
+  ],
+  "why": "A burned body hangs from a Gaudí façade in Barcelona, and a suspended inspector is called back.",
+  "tier": 2
+ },
+ "tv:257779": {
+  "title": "The Hunt",
+  "like": "Karen Pirie",
+  "subs": [
+   "true-crime",
+   "cold-case",
+   "small-town"
+  ],
+  "why": "The real Dutch case that split a village for more than a decade.",
+  "tier": 2
+ },
+ "tv:103425": {
+  "title": "The Woods",
+  "like": "Black Snow",
+  "subs": [
+   "cold-case",
+   "missing"
+  ],
+  "why": "A prosecutor learns that his sister, lost 25 years ago at summer camp, may be alive. Polish, six episodes.",
+  "tier": 1
+ },
+ "tv:81686": {
+  "title": "The Mire",
+  "like": "The Shadow Line",
+  "subs": [
+   "small-town",
+   "rot",
+   "period"
+  ],
+  "why": "Two journalists in 1980s Poland don't believe the official story of a double murder.",
+  "tier": 1
+ },
+ "tv:70344": {
+  "title": "Bellevue",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "small-town",
+   "missing"
+  ],
+  "why": "A Canadian mill town, a missing teenager, and a cop who knows every suspect.",
+  "tier": 1
+ },
+ "tv:72744": {
+  "title": "The Disappearance",
+  "like": "The Cry",
+  "subs": [
+   "canada",
+   "missing"
+  ],
+  "why": "A Montreal boy vanishes on his tenth birthday and his family turns on itself. Six episodes.",
+  "tier": 1
+ },
+ "tv:197242": {
+  "title": "Three Pines",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "small-town",
+   "missing"
+  ],
+  "why": "Alfred Molina as Gamache in snowy Quebec. Village murders, with a darker case running underneath.",
+  "tier": 2
+ },
+ "tv:201646": {
+  "title": "Get Millie Black",
+  "like": "Criminal Record",
+  "subs": [
+   "missing",
+   "rot"
+  ],
+  "why": "An ex-Scotland Yard detective works missing persons in Kingston, Jamaica. Five episodes, sharp and sad.",
+  "tier": 1
+ },
+ "tv:156473": {
+  "title": "The Calling",
+  "like": "Task",
+  "subs": [
+   "missing"
+  ],
+  "why": "A deeply spiritual New York detective works a missing boy's case. Slow and gentle for something this grim.",
+  "tier": 3
+ },
+ "tv:244628": {
+  "title": "Long Bright River",
+  "like": "Task",
+  "subs": [
+   "killer",
+   "missing"
+  ],
+  "why": "A Philadelphia patrol officer looks for her sister while women in her district are being killed.",
+  "tier": 1
+ },
+ "tv:75944": {
+  "title": "Mosaic",
+  "like": "The Outsider",
+  "subs": [
+   "small-town",
+   "accused"
+  ],
+  "why": "A children's author disappears from a ski town, and years later the case won't stay closed. Directed by Steven Soderbergh.",
+  "tier": 2
+ },
+ "tv:52158": {
+  "title": "Death of a Pilgrim",
+  "like": "Waking the Dead",
+  "subs": [
+   "nordic",
+   "cold-case",
+   "rot"
+  ],
+  "why": "Four officers quietly reopen the murder of Sweden's prime minister. Four episodes.",
+  "tier": 2
+ },
+ "tv:65672": {
+  "title": "The Break",
+  "like": "High Country",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A Brussels detective moves home to a quiet Ardennes village, and a young footballer turns up in the river. Belgian.",
+  "tier": 1
+ },
+ "tv:66384": {
+  "title": "Public Enemy",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "killer"
+  ],
+  "why": "A child murderer is released to a monastery, and children start disappearing from the village outside.",
+  "tier": 1
+ },
+ "tv:75680": {
+  "title": "13 Commandments",
+  "like": "Cross",
+  "subs": [
+   "killer",
+   "duo"
+  ],
+  "why": "A Belgian killer punishes people by the Ten Commandments, and half the country agrees with him.",
+  "tier": 2
+ },
+ "tv:80210": {
+  "title": "Rig 45",
+  "like": "The Red King",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A death on a North Sea oil rig, a storm coming in, and nobody able to leave.",
+  "tier": 3
+ },
+ "tv:62753": {
+  "title": "Acquitted",
+  "like": "Criminal Record",
+  "subs": [
+   "nordic",
+   "accused",
+   "small-town"
+  ],
+  "why": "A man cleared of murdering his girlfriend returns to his Norwegian home town twenty years later.",
+  "tier": 1
+ },
+ "tv:73315": {
+  "title": "Monster",
+  "like": "High Country",
+  "subs": [
+   "nordic",
+   "small-town",
+   "killer"
+  ],
+  "why": "Northern Norway: a local cop and an outside investigator follow a missing girl into a much older horror.",
+  "tier": 2
+ },
+ "tv:104303": {
+  "title": "The Machinery",
+  "like": "Criminal Record",
+  "subs": [
+   "nordic",
+   "accused"
+  ],
+  "why": "A man wakes on a ferry with a gun, a bag of money and no memory of the robbery he's wanted for.",
+  "tier": 2
+ },
+ "tv:114300": {
+  "title": "Outlier",
+  "like": "Playing Gracie Darling",
+  "subs": [
+   "nordic",
+   "small-town",
+   "profilers"
+  ],
+  "why": "A criminal psychologist looks into a killing at a campsite in northern Norway, sure the police have the wrong man.",
+  "tier": 1
+ },
+ "tv:70618": {
+  "title": "The River",
+  "like": "Scrublands",
+  "subs": [
+   "nordic",
+   "small-town",
+   "rot"
+  ],
+  "why": "A Norwegian girl finds human remains by a river, her family won't speak up, and that same day she disappears.",
+  "tier": 2
+ },
+ "tv:93286": {
+  "title": "DNA",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "missing"
+  ],
+  "why": "Five years after his daughter vanished, a Danish officer learns the police DNA register is flawed, so his case may be open again.",
+  "tier": 1
+ },
+ "tv:94597": {
+  "title": "Face to Face",
+  "like": "River",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A Danish investigator finds his daughter in the morgue. Each short episode is one conversation with one suspect.",
+  "tier": 2
+ },
+ "tv:84000": {
+  "title": "The Hunters",
+  "like": "High Country",
+  "subs": [
+   "nordic",
+   "small-town",
+   "rot"
+  ],
+  "why": "A retired policeman in Sweden's far north can't leave local killings alone.",
+  "tier": 2
+ },
+ "tv:81802": {
+  "title": "The Truth Will Out",
+  "like": "Waking the Dead",
+  "subs": [
+   "nordic",
+   "cold-case",
+   "squad"
+  ],
+  "why": "A mismatched Swedish cold case team doubts that a famous killer did what he confessed to.",
+  "tier": 1
+ },
+ "tv:65344": {
+  "title": "Thicker Than Water",
+  "like": "Deadwater Fell",
+  "subs": [
+   "nordic",
+   "small-town"
+  ],
+  "why": "Three siblings must run the family guesthouse together, in the archipelago where their father vanished.",
+  "tier": 2
+ },
+ "tv:121950": {
+  "title": "Snow Angels",
+  "like": "The Cry",
+  "subs": [
+   "nordic",
+   "missing"
+  ],
+  "why": "A baby goes missing in a Stockholm snowstorm, and a detective, a nurse and a mother each hold a piece.",
+  "tier": 1
+ },
+ "tv:74802": {
+  "title": "Deadwind",
+  "like": "Marcella",
+  "subs": [
+   "nordic"
+  ],
+  "why": "A newly widowed Helsinki detective goes back to work too early, to a woman buried on a building site.",
+  "tier": 1
+ },
+ "tv:99185": {
+  "title": "The Paradise",
+  "like": "The Bridge",
+  "subs": [
+   "nordic",
+   "duo"
+  ],
+  "why": "A Finnish detective works murders among retired Finns on Spain's Costa del Sol.",
+  "tier": 2
+ },
+ "tv:62547": {
+  "title": "The Disappearance",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "A Lyon teenager doesn't come home from a music festival. Eight episodes, one family, no shortcuts.",
+  "tier": 1
+ },
+ "tv:63909": {
+  "title": "Vanished by the Lake",
+  "like": "High Country",
+  "subs": [
+   "small-town",
+   "missing",
+   "cold-case"
+  ],
+  "why": "A detective visits her mother in Provence as a girl disappears, just like her two friends fifteen years before.",
+  "tier": 1
+ },
+ "tv:208691": {
+  "title": "Black Butterflies",
+  "like": "The Suspect",
+  "subs": [
+   "killer",
+   "period"
+  ],
+  "why": "A struggling novelist writes an old man's memoirs, and the love story turns murderous. French, six episodes.",
+  "tier": 2
+ },
+ "tv:93911": {
+  "title": "Paris Police 1900",
+  "like": "Criminal Record",
+  "subs": [
+   "period",
+   "rot",
+   "squad"
+  ],
+  "why": "A headless woman in a suitcase, and a police force as ugly as the city around it. Dark and gorgeous.",
+  "tier": 2
+ },
+ "tv:272466": {
+  "title": "Under a Dark Sun",
+  "like": "The Suspect",
+  "subs": [
+   "accused",
+   "small-town"
+  ],
+  "why": "A young mother on the run takes a job at a French flower farm and is accused of killing the boss.",
+  "tier": 2
+ },
+ "tv:93831": {
+  "title": "Laetitia",
+  "like": "Love & Death",
+  "subs": [
+   "true-crime",
+   "missing"
+  ],
+  "why": "A real French case, told through the twin sister and the investigator who both kept faith with Laetitia.",
+  "tier": 1
+ },
+ "tv:207713": {
+  "title": "Sebastian Fitzek's Therapy",
+  "like": "The Suspect",
+  "subs": [
+   "missing",
+   "profilers"
+  ],
+  "why": "A psychiatrist's daughter vanished two years ago. On a lonely island, a stranger seems to know why.",
+  "tier": 1
+ },
+ "tv:226772": {
+  "title": "Sleeping Dog",
+  "like": "Criminal Record",
+  "subs": [
+   "rot",
+   "accused"
+  ],
+  "why": "A homeless former detective and a young prosecutor reopen a case that was closed too neatly.",
+  "tier": 1
+ },
+ "tv:208855": {
+  "title": "Close to Home: Murder in the Coalfield",
+  "like": "Mystery Road",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A murder in a German mining region brings a detective back to his home town and his own past.",
+  "tier": 2
+ },
+ "tv:68051": {
+  "title": "Pregau",
+  "like": "Pagan Peak",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "One bad decision by an Austrian village policeman, and a whole valley's corruption opens up. Four episodes.",
+  "tier": 2
+ },
+ "tv:230127": {
+  "title": "Hound's Hill",
+  "like": "Black Snow",
+  "subs": [
+   "small-town",
+   "rot"
+  ],
+  "why": "A writer goes back to his Polish home town, and to a girl's death he never really left behind.",
+  "tier": 1
+ },
+ "tv:81987": {
+  "title": "Signs",
+  "like": "The Red King",
+  "subs": [
+   "small-town",
+   "cold-case"
+  ],
+  "why": "A new police chief in a Polish mountain town links a fresh murder to one ten years old.",
+  "tier": 2
+ },
+ "tv:99145": {
+  "title": "The Thaw",
+  "like": "Task",
+  "subs": [
+   "missing"
+  ],
+  "why": "A Szczecin detective, recently widowed, finds a dead young mother and starts looking for the baby.",
+  "tier": 1
+ },
+ "tv:120197": {
+  "title": "Klangor",
+  "like": "The Cry",
+  "subs": [
+   "missing",
+   "small-town"
+  ],
+  "why": "A prison psychologist on the Polish coast searches for his missing daughter. Very dark, very good.",
+  "tier": 1
+ },
+ "tv:217522": {
+  "title": "Detective Forst",
+  "like": "Pagan Peak",
+  "subs": [
+   "killer",
+   "small-town"
+  ],
+  "why": "A stubborn detective hunts a killer in Poland's Tatra mountains after being thrown off the case.",
+  "tier": 2
+ },
+ "tv:230370": {
+  "title": "Feedback",
+  "like": "River",
+  "subs": [
+   "missing"
+  ],
+  "why": "An alcoholic former musician searches Warsaw for his son and can't trust his own memory.",
+  "tier": 2
+ },
+ "tv:94659": {
+  "title": "Giri/Haji",
+  "like": "The Bridge",
+  "subs": [
+   "duo"
+  ],
+  "why": "A Tokyo detective comes to London for the brother he thought was dead. Unlike anything else here.",
+  "tier": 1
+ },
+ "tv:120909": {
+  "title": "The Tourist",
+  "like": "Scrublands",
+  "subs": [
+   "antipodes",
+   "missing"
+  ],
+  "why": "A man wakes in the outback with no memory and someone trying to kill him. Funnier than your usual.",
+  "tier": 2
+ },
+ "tv:66238": {
+  "title": "The Five",
+  "like": "Black Snow",
+  "subs": [
+   "missing",
+   "cold-case"
+  ],
+  "why": "A boy vanished in 1995. His DNA has just turned up at a murder scene.",
+  "tier": 1
+ },
+ "tv:61555": {
+  "title": "The Missing",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "One father who won't stop looking, over eight years and two timelines. Where Baptiste comes from.",
+  "tier": 1
+ },
+ "tv:246386": {
+  "title": "All Her Fault",
+  "like": "The Cry",
+  "subs": [
+   "missing"
+  ],
+  "why": "A mother goes to collect her son from a playdate, and the woman at the door has never heard of him.",
+  "tier": 2
+ },
+ "tv:50664": {
+  "title": "Secrets & Lies",
+  "like": "The Suspect",
+  "subs": [
+   "antipodes",
+   "accused",
+   "small-town"
+  ],
+  "why": "A Brisbane father finds a boy's body and becomes the only suspect. Six episodes, and better than the US remake.",
+  "tier": 1
+ },
+ "tv:62050": {
+  "title": "Winter",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "small-town"
+  ],
+  "why": "A Sydney detective ties a fishing-town murder to a girl hit by a car the same day.",
+  "tier": 2
+ },
+ "tv:275453": {
+  "title": "A Remarkable Place to Die",
+  "like": "The Gulf",
+  "subs": [
+   "antipodes",
+   "small-town"
+  ],
+  "why": "A detective returns to Queenstown and finds her own family in the murder files.",
+  "tier": 2
+ },
+ "tv:67247": {
+  "title": "Victor Lessard",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "killer"
+  ],
+  "why": "A burnt-out Montreal detective and a run of brutal murders. In French, and as dark as Cardinal.",
+  "tier": 1
+ },
+ "tv:92901": {
+  "title": "The Wall",
+  "like": "Cardinal",
+  "subs": [
+   "canada",
+   "small-town"
+  ],
+  "why": "A murder in a Quebec mining town where everyone lives inside one enormous building.",
+  "tier": 1
+ },
+ "tv:81496": {
+  "title": "The Truth About the Harry Quebert Affair",
+  "like": "The Outsider",
+  "subs": [
+   "small-town",
+   "cold-case",
+   "accused"
+  ],
+  "why": "A girl's body is found in a famous writer's garden 33 years after she vanished.",
+  "tier": 2
+ },
+ "tv:155537": {
+  "title": "Black Bird",
+  "like": "Love & Death",
+  "subs": [
+   "true-crime",
+   "killer",
+   "missing"
+  ],
+  "why": "An inmate can walk free if he gets a suspected serial killer to confess. Six episodes.",
+  "tier": 1
+ }
+}

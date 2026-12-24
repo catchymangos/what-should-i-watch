@@ -13,6 +13,7 @@ A watch tracker and suggestion engine tuned for lesser-known detective, procedur
 | File | What it is |
 | --- | --- |
 | `data/traits.json` | Hand-checked micro-genre traits for anchor shows. Edit these to correct the engine. |
+| `data/curated.json` | Lesser-known shows matched by hand to ones already finished, each with a one-line reason. These lead Tonight. |
 | `data/seed_pool.json` | Hand-picked candidates with loglines and reasons. |
 | `data/canon.json` | Well-known shows held back unless "Include well-known" is on. |
 | `data/also_seen.json` | Shows watched before PMDB tracking, never suggested. |

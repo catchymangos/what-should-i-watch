@@ -39,6 +39,12 @@ img{display:block;max-width:100%}
 .tab{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--muted);font-weight:500}
 .tab[aria-selected="true"]{background:var(--raised);color:var(--fg)}
 .sync{color:var(--faint);font-size:.76rem}
+.find{width:44px;height:44px;margin:-6px -10px -6px auto;border:0;background:none;display:grid;place-items:center;color:var(--muted);flex:none}
+.find:hover{color:var(--fg)}
+.sbox{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;gap:8px;padding:14px 16px 10px}
+.sbox input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.sbox .close{position:static;flex:none;width:44px;height:44px;background:none}
+.sres{padding:4px 16px 12px;min-height:50vh;display:flex;flex-direction:column;gap:8px}
 @media (max-width:620px){.top .wrap{flex-wrap:wrap}.tabs{order:3;width:100%;justify-content:stretch}.tab{flex:1}.sync{display:none}}
 
 main{padding-block:22px 72px}
@@ -259,6 +265,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
       <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
       <button class="tab" role="tab" data-tab="taste" aria-selected="false">Taste</button>
     </div>
+    <button class="find" id="find" type="button" aria-label="Search shows"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 4 4"/></svg></button>
     <div class="sync" id="sync">Loading…</div>
   </div>
 </header>
@@ -296,6 +303,7 @@ dialog::backdrop{background:rgba(5,7,10,.7);backdrop-filter:blur(3px)}
   <section class="view wrap" id="v-tracker" hidden>
     <div class="stats" id="stats"></div>
     <section><div class="sechead"><h2>Up next</h2><p>Your in-progress shows, most recent first</p></div><div class="upnext" id="upnext"></div></section>
+    <section id="comingSec" hidden><div class="sechead"><h2>Coming back</h2><p>New seasons of shows you're up to date with</p></div><div class="upnext" id="coming"></div></section>
     <section>
       <div class="sechead"><h2>Library</h2><p id="libCount"></p></div>
       <div class="controls" style="margin-bottom:14px"><div class="row" id="libFilter"></div><button class="toggle" id="detOnly" type="button" aria-pressed="true"><span class="sw" aria-hidden="true"></span>Detective &amp; mystery only</button></div>
@@ -324,7 +332,9 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
 var LENGTHS=[["any","Any length"],["taste","One sitting"],["nights","A few nights"],["allin","All in"]];
-var today=new Date().toISOString().slice(0,10);
+/* the viewer's own day, turning over at 5 AM so Tonight never changes during an evening */
+var night=new Date(Date.now()-5*36e5);
+var today=night.getFullYear()+"-"+("0"+(night.getMonth()+1)).slice(-2)+"-"+("0"+night.getDate()).slice(-2);
 var saved=store("wsiw2-state")||{};
 /* fine-tune picks are a one-night thing: they reset each day so a forgotten filter can't empty Tonight */
 var st={preset:saved.preset||"any",picked:saved.day===today?(saved.picked||[]):[],len:saved.day===today?(saved.len||"any"):"any",canon:!!saved.canon,skip:[],tab:saved.tab||"tonight",lib:"all",det:true,sub:null};
@@ -398,6 +408,7 @@ function becauseHtml(c){
   var a=c.anchor;if(!a)return"";
   var who=a.person?' <strong>'+esc(a.person)+'</strong>':'';
   if(a.type==="watchlist")return '<span class="badge">On your watchlist</span>';
+  if(a.type==="pick")return '<span class="badge credit">Picked for you</span><span>Like <strong>'+esc(a.from)+'</strong></span>';
   return '<span class="badge'+(a.type==="credit"?" credit":"")+'">'+esc(a.label)+'</span><span>'+(a.type==="credit"?who+' from ':'Like ')+'<strong>'+esc(a.from)+'</strong></span>';
 }
 function traitsHtml(c,limit){
@@ -453,10 +464,11 @@ function linkCap(l){
 function whyCap(c){
   var a=c.anchor||{};
   if(a.type==="watchlist")return "On your watchlist";
+  if(a.type==="pick")return "Like "+a.from;
   if(a.type==="credit"&&a.from&&a.person)return ({"Same writer":"Writer ","Same creator":"Creator ","Same director":"Director "}[a.label]||"With ")+a.person+", from "+a.from;
   return a.from&&a.from!=="your history"?"Like "+a.from:lengthCap(c);
 }
-function summary(c,n){return c.logline||clip(c.overview,n||140)}
+function summary(c,n){return c.pitch||c.logline||clip(c.overview,n||140)}
 function sharedSubs(a,b){return (a.subs||[]).filter(function(x){return (b.subs||[]).indexOf(x)>=0})}
 function daily(list,key,n){return list.slice(0,n).sort(function(a,b){return hash(today+key(a))-hash(today+key(b))})}
 function leadFirst(items){
@@ -465,19 +477,34 @@ function leadFirst(items){
 }
 function plain(c){return {c:c,cap:lengthCap(c)}}
 
+/* hand-matched to shows you stuck with; at most two per show so one favourite can't fill the row */
+function rowBest(left){
+  /* all close matches are equals here, so rotate: least recently shown first, then the day's shuffle */
+  var n={},l=left.filter(function(c){return c.tier===1&&c.backdrop}).sort(function(a,b){return staleness(a.key)-staleness(b.key)||hash(today+a.key)-hash(today+b.key)}).filter(function(c){return (n[c.anchor.from]=(n[c.anchor.from]||0)+1)<=2}).slice(0,12);
+  return l.length<4?null:{kind:"best",title:"Start with one of these",sub:"Matched to the shows you stick with.",items:l.map(function(c){return {c:c,cap:whyCap(c),lead:true}})};
+}
+function rowNewSeason(){
+  var l=D.library.filter(function(c){return isDet(c)&&seasonSoon(c)&&!marks["done:"+c.key]});
+  return l.length?{kind:"back",title:"New seasons",sub:"Shows you were up to date with.",items:l.map(function(c){return {c:c,cap:seasonLine(c)}})}:null;
+}
+function dayWord(d){return new Date(d+"T12:00:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"})}
+function seasonLine(c){var s=c.new_season;return "Season "+s.n+(!s.date?" is coming, no date yet":s.date<=today?" is out":" starts "+dayWord(s.date))}
+/* out now, or within two weeks */
+function seasonSoon(c){return c.new_season&&c.new_season.date&&daysAgo(c.new_season.date)>=-14}
 function rowAfter(left){
   var recent=D.library.filter(function(x){return isDet(x)&&x.status==="finished"&&x.last_watched}).sort(function(a,b){return b.last_watched>a.last_watched?1:-1}).slice(0,6);
   for(var i=0;i<recent.length;i++){
     var x=recent[i], near=[];
     left.forEach(function(c){
-      var l=(c.links||[]).filter(function(l){return l.from_key===x.key}).sort(function(a,b){return (b.type==="credit")-(a.type==="credit")})[0];
+      if((c.cosy&&!x.cosy)||(!c.tier&&+c.year<2008))return;
+      var l=(c.links||[]).filter(function(l){return l.from_key===x.key}).sort(function(a,b){return (b.type==="pick")-(a.type==="pick")||(b.type==="credit")-(a.type==="credit")})[0];
       var sh=sharedSubs(x,c), place=c.country===x.country&&["GB","US"].indexOf(c.country)<0;
-      var s=(l?(l.type==="credit"?5:3):0)+(place?2:0)+Math.min(sh.length,3);
-      if(s>=3)near.push({c:c,s:s,cap:linkCap(l)||(sh.length&&subById(sh[0])?subById(sh[0]).name:l?"In the same vein":lengthCap(c))});
+      var s=(l?(l.type==="pick"?7:l.type==="credit"?(l.label==="Same actor"?2:5):3):0)+(place?2:0)+Math.min(sh.length,3);
+      if(s>=3)near.push({c:c,s:s,cap:(l&&l.type==="pick"?"Our closest match":linkCap(l))||(sh.length&&subById(sh[0])?subById(sh[0]).name:l?"In the same vein":lengthCap(c))});
     });
     if(near.length<5)continue;
     near.sort(function(a,b){return b.s-a.s||b.c._r-a.c._r});
-    return {title:"After "+x.title,sub:"You finished it "+ago(x.last_watched)+". These sit closest to it.",items:leadFirst(near.slice(0,10))};
+    return {title:"After "+x.title,sub:"You finished it "+ago(x.last_watched)+". These sit closest to it.",items:leadFirst(near.slice(0,16))};
   }
   return null;
 }
@@ -498,19 +525,19 @@ function rowMaker(left){
     sub:set.length+" more by the same writer"+(most<=8?", none longer than "+most+" episodes.":"."),items:set.map(plain)};
 }
 function rowShort(left){
-  var l=left.filter(function(c){return c.mt==="tv"&&c.seasons===1&&c.episodes>=2&&c.episodes<=6&&c.status!=="Returning Series"&&c.backdrop}).slice(0,10);
-  return l.length<4?null:{kind:"nights",title:new Date().getDay()===0?"Done in a weekend":"Done by Sunday",sub:"The whole story in six episodes or fewer.",
+  var l=left.filter(function(c){return c.mt==="tv"&&c.seasons===1&&c.episodes>=2&&c.episodes<=6&&c.status!=="Returning Series"&&c.backdrop&&(D.likes_cosy||!c.cosy)}).slice(0,16);
+  return l.length<4?null:{kind:"nights",title:night.getDay()===0?"Done in a weekend":"Done by Sunday",sub:"The whole story in six episodes or fewer.",
     items:l.map(function(c){return {c:c,cap:"episodes"+(provider(c)?" · "+provider(c):"")}})};
 }
 function rowUnrated(left){
-  var l=left.filter(function(c){return c.imdb_votes>=100&&c.imdb_votes<1000&&c.score>=72}).slice(0,10);
+  var l=left.filter(function(c){return c.imdb_votes>=100&&c.imdb_votes<1000&&c.score>=66&&c.mt==="tv"&&(D.likes_cosy||!c.cosy)}).slice(0,16);
   if(l.length<4)return null;
   return {kind:"big",title:"Almost nobody has rated these",sub:"Under 1,000 votes on IMDb, and still "+Math.floor(Math.min.apply(null,l.map(function(c){return c.score})))+" or better.",
     items:l.map(function(c){return {c:c,cap:c.imdb_votes+" votes · scores "+Math.round(c.score)}})};
 }
 function rowSub(left,x,min){
   if(!x)return null;
-  var l=left.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0}).slice(0,10);
+  var l=left.filter(function(c){return (c.subs||[]).indexOf(x.id)>=0&&(x.id==="cosy"||D.likes_cosy||!c.cosy)}).slice(0,18);
   return l.length<(min||5)?null:{title:x.name,sub:x.blurb,items:leadFirst(l.map(function(c){return {c:c,cap:whyCap(c)}}))};
 }
 function rowWatchlist(left){
@@ -519,7 +546,7 @@ function rowWatchlist(left){
 }
 function rowBack(){
   var l=backToIt();
-  return l.length?{kind:"back",title:"Pick it back up",sub:"Started, not finished.",items:l.map(function(c){return {c:c,cap:nextLine(c)||ago(c.last_watched)}})}:null;
+  return l.length?{kind:"back",title:"Pick it back up",sub:"Started, not finished.",items:l.map(function(c){var n=c.mt==="tv"&&c.episodes?c.episodes-(c.watched_eps||0):99;return {c:c,cap:n<=3?n+(n===1?" episode":" episodes")+" left":nextLine(c)||ago(c.last_watched)}})}:null;
 }
 function buildRows(){
   var sid=st.preset==="any"?null:st.preset, all=ranked(["discovery","watchlist"]), used={}, rows=[];
@@ -528,17 +555,18 @@ function buildRows(){
   if(sid)add(rowSub(left(),subById(sid),1));
   /* the watchlist claims its shows first so they aren't scattered through other rows, but it sits lower down */
   var wl=rowWatchlist(left());if(wl)wl.items.forEach(function(i){used[i.c.key]=1});
-  var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},8);
+  var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},12);
   function nextSub(){while(subs.length){var r=rowSub(left(),subs.shift());if(r)return r}return null}
+  if(!sid){add(rowNewSeason());add(rowBest(left()))}
   add(rowAfter(left()));add(rowMaker(left()));add(rowShort(left()));
   if(!sid)add(nextSub());
   add(rowUnrated(left()));
   if(!sid)add(nextSub());
   if(wl)rows.push(wl);
-  if(!sid)add(nextSub());
+  if(!sid)for(var i=0;i<4;i++)add(nextSub());
   if(sid){
-    var rest=left().slice(0,12);if(rest.length>=3)add({title:"More like this",sub:"Next best fits for "+subById(sid).name+".",items:rest.map(plain)});
-    var near=all.filter(function(c){return !used[c.key]&&!c._in}).slice(0,10);
+    var rest=left().slice(0,24);if(rest.length>=3)add({title:"More like this",sub:"Next best fits for "+subById(sid).name+".",items:rest.map(plain)});
+    var near=all.filter(function(c){return !used[c.key]&&!c._in}).slice(0,18);
     if(near.length)add({title:"Close matches",sub:"Not quite "+subById(sid).name+", but the same feel.",items:near.map(function(c){return {c:c,cap:whyCap(c)}})});
   }else if(!rows.length&&left().length)add({title:"Best for tonight",sub:"The strongest fits left in the pool.",items:left().slice(0,12).map(function(c){return {c:c,cap:whyCap(c)}})});
   return rows.concat(rowBack()||[]);
@@ -563,7 +591,9 @@ function backToIt(){
   var sid=st.preset==="any"?null:st.preset;
   var list=D.library.filter(function(c){return isDet(c)&&(c.status==="watching"||c.status==="paused"||c.status==="sampled")&&!marks["done:"+c.key]});
   if(sid){var m=list.filter(function(c){return (c.subs||[]).indexOf(sid)>=0});if(m.length)list=m}
-  return list.sort(function(a,b){return (b.status==="watching")-(a.status==="watching")||((b.last_watched||"")>(a.last_watched||"")?1:-1)}).slice(0,6);
+  /* closest to the end first, eased by how long ago you stopped; barely started things sink */
+  function pull(c){var d=c.last_watched?(Date.now()-Date.parse(c.last_watched.replace(" ","T")))/864e5:365;return (c.progress||0)+0.8*Math.pow(.5,d/60)}
+  return list.sort(function(a,b){return pull(b)-pull(a)}).slice(0,8);
 }
 function capFor(c){
   if(!c._in)return '<b>Close match</b>'+(c.anchor&&c.anchor.from?' · like '+esc(c.anchor.from):'');
@@ -619,6 +649,9 @@ function renderTracker(){
   $("upnext").innerHTML=up.length?up.map(function(c){
     var pct=c.progress!=null?c.progress:0;
     return '<button class="un" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><span class="line">'+esc(nextLine(c))+(c.episodes?' · '+(c.watched_eps||0)+' of '+c.episodes+' eps':'')+'</span><span class="bar"><i style="width:'+Math.round(pct*100)+'%"></i></span></span><span class="when">'+ago(c.last_watched)+'</span></button>'}).join(""):'<div class="empty">Nothing in progress.</div>';
+  var back=lib.filter(function(c){return c.new_season&&!marks["done:"+c.key]}).sort(function(a,b){return (a.new_season.date||"9")<(b.new_season.date||"9")?-1:1});
+  $("comingSec").hidden=!back.length;
+  $("coming").innerHTML=back.map(function(c){return '<button class="un" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><span class="line">'+esc(seasonLine(c))+'</span></span></button>'}).join("");
   var F=[["all","All"],["watching","Watching"],["paused","Paused"],["finished","Finished"],["sampled","Tried"]];
   $("libFilter").innerHTML=F.map(function(f){return '<button class="chip sm" type="button" data-lib="'+f[0]+'" aria-pressed="'+(st.lib===f[0])+'">'+f[1]+'</button>'}).join("");
   $("detOnly").setAttribute("aria-pressed",st.det);
@@ -633,12 +666,15 @@ function renderTaste(){
   var t=D.taste, top=function(ax){return (t[ax]||[])[0]};
   var parts=[];
   var c=top("case"),l=top("lead"),f=top("focus"),p=top("place"),to=top("tone"),pa=top("pace");
+  /* the UK is split into three places on the chart; count it as one here so the sentence is true */
+  var uk=0,pl=[];(t.place||[]).forEach(function(x){if(/^UK |^Scotland$/.test(x[0]))uk+=x[1];else pl.push([x[0]==="US"?"the US":x[0],x[1]])});
+  if(uk)pl.push(["the UK",uk]);p=pl.sort(function(a,b){return b[1]-a[1]})[0];
   $("summary").innerHTML='You keep coming back to <em>'+esc((to?to[0]:"").toLowerCase()+" "+(c?c[0]:"").toLowerCase())+'</em> stories led by a <em>'+esc(l?l[0].toLowerCase():"detective")+'</em>, '+(f?'drawn to <em>'+esc(f[0].toLowerCase())+'</em>, ':'')+(p?'most often set in <em>'+esc(p[0])+'</em>':'')+(pa?', at a <em>'+esc(pa[0].toLowerCase())+'</em> pace':'')+'.';
   var names={case:"Case shape",lead:"Lead",focus:"Focus",place:"Place",tone:"Tone",pace:"Pace"};
   $("axes").innerHTML=Object.keys(D.axes).map(function(ax){
     var rows=(t[ax]||[]).slice(0,5),max=rows.length?rows[0][1]:1;
     return '<div class="axis"><h3>'+names[ax]+'</h3>'+(rows.length?rows.map(function(r){return '<div class="hbar"><span>'+esc(r[0])+'</span><span class="tr"><i style="width:'+Math.round(r[1]/max*100)+'%"></i></span></div>'}).join(""):'<p class="empty">Not enough yet</p>')+'</div>'}).join("");
-  $("people").innerHTML=(D.taste_people||[]).map(function(p){return '<span class="trait">'+esc(p[0])+'</span>'}).join("")||'<span class="empty">Credits arrive with the TMDB sync.</span>';
+  $("people").innerHTML=(D.taste_people||[]).map(function(p){return '<span class="trait">'+esc(p[0])+(p[2]>1?' · '+p[2]+' shows':'')+'</span>'}).join("")||'<span class="empty">Credits arrive with the TMDB sync.</span>';
   $("anchors").innerHTML=D.anchors.map(function(key){var c=byKey[key];if(!c)return"";
     return '<button class="anc" type="button" data-open="'+key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4>'+traitsHtml(c)+'</span></button>'}).join("");
 }
@@ -661,6 +697,7 @@ function openShow(key){
   if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).length>1?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
   h+='<div><h5>Micro-genre</h5>'+traitsHtml(c)+(c.trait_note?'<p style="margin-top:6px;color:var(--muted);font-size:.86rem">'+esc(c.trait_note)+'</p>':'')+'</div>';
   if(!inLib&&c.people_hits&&c.people_hits.length)h+='<div><h5>People you follow</h5><p style="font-size:.9rem">'+c.people_hits.map(esc).join(" · ")+'</p></div>';
+  if(inLib&&c.new_season)h+='<p>'+esc(seasonLine(c))+'.</p>';
   if(c.why&&c.why.length)h+='<div><h5>Why it fits you</h5><ul>'+c.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join("")+'</ul></div>';
   if(c.caveat)h+='<p class="caveat"><strong>Worth knowing:</strong> '+esc(c.caveat)+'</p>';
   if(!inLib&&c.imdb_votes){var lv=c.fame==="gem"?4:c.fame==="under-seen"?3:c.fame==="known"?2:1;h+='<div><h5>How hidden</h5><p style="font-size:.9rem">'+esc(fameLabel(c))+' · '+c.imdb_votes.toLocaleString("en-CA")+' IMDb votes'+(c.fame_note?'. '+esc(c.fame_note):'')+'</p><div class="fame">'+[1,2,3,4].map(function(i){return '<i class="'+(i<=lv?"on":"")+'"></i>'}).join("")+'</div></div>'}
@@ -675,6 +712,35 @@ function openShow(key){
 }
 function sheet(h){$("sheet").innerHTML=h;var d=$("dlg");if(!d.open)d.showModal();$("sheet").scrollTop=0}
 $("dlg").addEventListener("click",function(e){if(e.target===this||e.target.closest("[data-close]"))this.close()});
+/* search: everything you've tracked plus everything in the pool, by title or by who made it */
+function fold(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+function openSearch(){
+  sheet('<div class="sbox"><input id="q" type="search" placeholder="Title, writer or actor" aria-label="Search shows" autocomplete="off"><button class="close" type="button" data-close aria-label="Close">✕</button></div><div class="sres" id="sres" aria-live="polite"></div>');
+  $("q").addEventListener("input",runSearch);runSearch();$("q").focus();
+}
+function fitWord(c){
+  if(c.source==="offgenre")return "Outside your detective picks";
+  if(c.cosy&&!D.likes_cosy)return "Cosier than you usually go for";
+  if(c.tier===1)return "Strong match";
+  var all=D.pool.filter(function(x){return x.source!=="offgenre"}),at=all.filter(function(x){return x.rank>c.rank}).length/all.length;
+  return at<.3?"Strong match":at<.65?"Decent match":"Loose match";
+}
+function runSearch(){
+  var q=fold($("q").value), out=$("sres");
+  if(q.length<2){out.innerHTML='<p style="color:var(--muted)">Check whether you\'ve seen something, or how well it fits you.</p>';return}
+  var res=[];
+  D.library.concat(D.pool).forEach(function(c){
+    var t=fold(c.title), s=t===q?4:t.indexOf(q)===0?3:(" "+t).indexOf(" "+q)>=0?2:0, who=null;
+    if(!s&&q.length>=4){who=(c.people||[]).concat(c.cast||[]).filter(function(p){return (" "+fold(p.name)).indexOf(" "+q)>=0})[0];if(who)s=1}
+    if(s)res.push({c:c,s:s,who:who});
+  });
+  res.sort(function(a,b){return b.s-a.s||(b.c.rank||99)-(a.c.rank||99)});
+  out.innerHTML=res.length?res.slice(0,30).map(function(r){var c=r.c,m=marks[c.key];
+    var st=!c.source?({watching:"Watching",paused:"Paused",finished:"Watched",sampled:"Tried"}[c.status]||"")+(c.mt==="tv"&&c.episodes?" · "+(c.watched_eps||0)+" of "+c.episodes+" eps":""):m?(m.state==="seen"?"You marked it seen":"You marked it not for you"):"Not watched · "+fitWord(c);
+    return '<button class="un" type="button" data-open="'+c.key+'">'+thumb(c)+'<span><h4>'+esc(c.title)+'</h4><span class="line">'+esc(st)+(r.who?' · '+esc(r.who.name):'')+'</span></span><span class="when">'+esc(c.year||"")+'</span></button>'}).join(""):
+    '<p style="color:var(--muted)">No match. It isn\'t in your watch history, and it isn\'t in the pool of suggestions.</p>';
+}
+$("find").onclick=function(){if(D)openSearch()};
 function simpleSheet(title,body){sheet('<div class="hero" style="'+grad(title)+';min-height:110px"><button class="close" type="button" data-close aria-label="Close">✕</button><h3>'+esc(title)+'</h3></div><div class="inner">'+body+'</div>')}
 function openHidden(){
   var ids=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0});
@@ -682,13 +748,14 @@ function openHidden(){
 }
 function openHow(){
   simpleSheet("How picks are made",
+  '<div><h5>Picked for you</h5><p>About 150 lesser-known shows were matched by hand to ones you stuck with, each with its reason. They come first, and the engine fills in around them.</p></div>'+
   '<div><h5>Tied to what you watched</h5><p>Every pick links to a show in your history. <span class="badge credit">Same writer</span> or <span class="badge credit">Same actor</span> is a real credit. <span class="badge">Thread</span> means it picks up the same kind of story.</p></div>'+
-  '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. The craving chips narrow picks to the axes you choose.</p></div>'+
+  '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. Length and age count too, learned from what you finish and what you drop. The craving chips narrow picks to the axes you choose.</p></div>'+
   '<div><h5>People you follow</h5><p>Writers, creators and leads who keep turning up in shows you loved add to a pick\'s rank, not just its link.</p></div>'+
-  '<div><h5>Rows that change</h5><p>Each row has its own reason: the last show you finished, a writer you follow, a short run, a micro-genre you love. A show sits in one row at a time, and the writer and micro-genre rows change daily.</p></div>'+
+  '<div><h5>Rows that change</h5><p>Each row has its own reason: the last show you finished, a writer you follow, a short run, a micro-genre you love. The day turns over at 5 AM, never mid-evening. A show sits in one row at a time, and the writer and micro-genre rows change daily.</p></div>'+
   '<div><h5>Never something you\'ve seen</h5><p>Everything in your PMDB history is excluded, plus anything you mark here or in PMDB.</p></div>'+
   '<div><h5>Famous shows wait</h5><p>Well-known titles, and anything with over 60,000 IMDb votes, only appear when you turn on “Include well-known”. Under 8,000 votes counts as a hidden gem.</p></div>'+
-  '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. Fit and the link to your history come first. The score breaks ties.</p></div>'+
+  '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. It only nudges the order, because you finish and drop shows with much the same scores.</p></div>'+
   '<p style="color:var(--faint);font-size:.84rem">Synced from PMDB '+ago(D.synced_at)+(D.has_tmdb?' with TMDB credits and Canadian streaming.':'. TMDB details arrive with the next sync.')+'</p>');
 }
 
