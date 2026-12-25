@@ -100,7 +100,7 @@ h2{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.04;
 .sc{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:3px var(--g);scroll-padding:0 var(--g);scroll-snap-type:x proximity}
 .sc::-webkit-scrollbar{display:none}
 .sc>button{flex:none;scroll-snap-align:start}
-.prow :is(.pt,.ld,.cv,.nt,.bk){text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:2px;line-height:1.25;min-width:0}
+.prow :is(.pt,.ld,.cv,.fr,.nt,.bk){text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:2px;line-height:1.25;min-width:0}
 .prow b{font-weight:700}
 .prow .c{color:var(--muted);font-size:.92rem;line-height:1.35}
 .prow button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -108,7 +108,7 @@ h2{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.04;
 .pt .poster{margin-bottom:8px}
 .ld{width:470px}
 .ld .still{display:block;width:100%;height:264px;overflow:hidden;margin-bottom:8px;background:var(--raised)}
-.ld img,.nt img,.cv img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.ld img,.nt img,.cv img,.fr img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 /* the best matches are set like book covers: title above, picture below */
 .prow .cv{width:290px;background:var(--paper);color:var(--ink);gap:0}
 .cv .ct{padding:14px 14px 12px;min-height:124px;display:flex;flex-direction:column;gap:8px}
@@ -124,6 +124,11 @@ h2{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.04;
 .wt .arrows{margin-top:auto;padding-top:20px}
 .wt .arrows button{border-color:var(--accent-ink)}
 .writer .sc{padding:36px var(--g) 36px 24px;scroll-padding-left:24px}
+/* new shows: the date is the news, so it gets the gold strip */
+.prow .fr{width:380px}
+.fr .date{background:var(--accent);color:var(--accent-ink);font:400 1.3rem/1.1 var(--display);padding:9px 12px 8px}
+.fr .still{display:block;width:100%;height:214px;overflow:hidden;margin-bottom:8px;background:var(--raised)}
+.fr .still .t{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--paper);color:var(--ink);font:400 2.3rem/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
 /* short runs: a printed list, longest number first to the eye */
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 32px;padding:0 var(--g)}
 .prow .nt{display:grid;grid-template-columns:44px minmax(0,1fr) 108px;gap:12px;align-items:center;border-top:2px solid var(--line);padding:12px 0}
@@ -141,6 +146,7 @@ h2{font-family:var(--display);font-weight:600;font-size:1.9rem;line-height:1.04;
   .sc{gap:14px}
   .pt{width:138px}
   .ld{width:300px}.ld .still{height:207px}
+  .prow .fr{width:300px}.fr .still{height:169px}
   .prow .cv{width:264px}.cv .still{height:190px}
   .pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
   .writer{display:block;padding-bottom:36px}
@@ -564,7 +570,27 @@ function rowNewSeason(){
   return l.length?{kind:"back",title:"New seasons",sub:"Shows you were up to date with.",items:l.map(function(c){return {c:c,cap:seasonLine(c)}})}:null;
 }
 function dayWord(d){return new Date(d+"T12:00:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"})}
+function shortDay(d){return new Date(d+"T12:00:00").toLocaleDateString("en-CA",{month:"short",day:"numeric"})}
 function seasonLine(c){var s=c.new_season;return "Season "+s.n+(!s.date?" is coming, no date yet":s.date<=today?" is out":" starts "+dayWord(s.date))}
+/* brand-new and announced shows. The sync only sends ones close to your taste, so some weeks there is no row */
+function freshDate(c){
+  var p=c.premiere,d=p?-daysAgo(p):0,wd=function(x){return new Date(x+"T12:00:00").toLocaleDateString("en-CA",{weekday:"long"})};
+  if(!p)return "Announced, no date yet";
+  if(d>0)return "Starts "+(d===1?"tomorrow":d<7?wd(p):shortDay(p));
+  if(!d)return "Starts tonight";
+  if(c.next_ep===today)return "New episode tonight";
+  if(c.next_ep>today)return "Next episode "+(-daysAgo(c.next_ep)===1?"tomorrow":shortDay(c.next_ep));
+  return c.episodes>1?"All "+c.episodes+" episodes out":"Out now";
+}
+function rowFresh(sid){
+  /* the closest few of each: out, dated, announced. Then in the order you could watch them: tonight, already out, soonest to come, no date */
+  function when(c){return !c.premiere?1e4:c.premiere===today||c.next_ep===today?-1e4:c.premiere<today?daysAgo(c.premiere)-1e3:-daysAgo(c.premiere)}
+  var room={out:4,soon:3,none:1};
+  var l=D.fresh.filter(function(c){return eligible(c)&&(!sid||(c.subs||[]).indexOf(sid)>=0)&&room[!c.premiere?"none":c.premiere<=today?"out":"soon"]-->0}).sort(function(a,b){return when(a)-when(b)});
+  if(!l.length)return null;
+  var out=l.some(function(c){return c.premiere&&c.premiere<=today}),soon=l.some(function(c){return !c.premiere||c.premiere>today});
+  return {kind:"fresh",title:out&&soon?"New and on the way":out?"Just out":"On the way",sub:"New shows close to what you watch.",items:l.map(function(c){return {c:c,cap:freshDate(c)}})};
+}
 /* out now, or within two weeks */
 function seasonSoon(c){return c.new_season&&c.new_season.date&&daysAgo(c.new_season.date)>=-14}
 function rowAfter(left){
@@ -628,12 +654,15 @@ function buildRows(){
   var sid=st.preset==="any"?null:st.preset, all=ranked(["discovery","watchlist"]), used={}, rows=[];
   function left(){return all.filter(function(c){return !used[c.key]&&(!sid||c._in)})}
   function add(r){if(!r)return;r.items=r.items.filter(function(i){return i.c.poster}).concat(r.items.filter(function(i){return !i.c.poster})); /* missing posters go last */r.items.forEach(function(i){used[i.c.key]=1});rows.push(r)}
+  /* new shows are news, so they claim their place before the other rows pick */
+  var fresh=rowFresh(sid);if(fresh)fresh.items.forEach(function(i){used[i.c.key]=1});
   if(sid)add(rowSub(left(),subById(sid),1));
   /* the watchlist claims its shows first so they aren't scattered through other rows, but it sits lower down */
   var wl=rowWatchlist(left());if(wl)wl.items.forEach(function(i){used[i.c.key]=1});
   var subs=daily(chipSubs().filter(function(x){return x.id!==sid}).sort(function(a,b){return b.affinity-a.affinity}),function(x){return x.id},12);
   function nextSub(){while(subs.length){var r=rowSub(left(),subs.shift());if(r)return r}return null}
   if(!sid){add(rowNewSeason());add(rowBest(left()))}
+  if(fresh)rows.push(fresh);
   add(rowAfter(left()));add(rowMaker(left()));add(rowShort(left()));
   if(!sid)add(nextSub());
   add(rowUnrated(left()));
@@ -652,6 +681,10 @@ function rowItem(i,kind){
   var still='<span class="still">'+(c.backdrop?'<img src="'+esc(c.backdrop)+'" alt="" loading="lazy">':'')+'</span>';
   if(kind==="nights")return '<button class="nt" '+open+'><span class="num">'+c.episodes+'</span><span class="tx"><b>'+esc(c.title)+'</b>'+cap+'</span>'+still+'</button>';
   if(kind==="best")return '<button class="cv" '+open+'><span class="ct"><span class="from">'+esc(i.cap)+'</span><b>'+esc(c.title)+'</b></span>'+still+'<span class="c">'+esc(summary(c))+'</span></button>';
+  if(kind==="fresh"){
+    var img=c.backdrop||c.poster,a=c.anchor||{},by=a.type==="credit"&&a.from?whyCap(c)+". ":"";
+    return '<button class="fr" '+open+'><span class="date">'+esc(i.cap)+'</span><span class="still">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="t" aria-hidden="true">'+esc(c.title)+'</span>')+'</span><b>'+esc(c.title)+'</b><span class="c">'+esc(by+summary(c,170))+'</span></button>';
+  }
   if(kind==="back")return '<button class="bk" '+open+'>'+thumb(c)+'<span class="tx"><b>'+esc(c.title)+'</b>'+cap+'</span></button>';
   if(i.lead)return '<button class="ld" '+open+'>'+still+'<b>'+esc(c.title)+'</b><span class="c">'+esc(i.cap)+". "+esc(summary(c))+'</span></button>';
   return '<button class="pt" '+open+'><span class="poster" style="'+grad(c.key)+'">'+(c.poster?'<img src="'+esc(c.poster)+'" alt="" loading="lazy">':'<span class="fallback"><span class="t">'+esc(c.title)+'</span></span>')+'</span><b>'+esc(c.title)+'</b>'+cap+'</button>';
@@ -692,7 +725,7 @@ function renderTonightView(){
   document.querySelectorAll("#rows .sc").forEach(function(s){s.scrollLeft=at[s.closest(".prow").querySelector("h2").textContent]||0});
   fitArrows();
   /* only what's visible without scrolling a row counts as shown */
-  logShown([].concat.apply([],rows.filter(function(r){return r.kind!=="back"}).map(function(r){return r.items.slice(0,FLAT[r.kind]?FLAT_N:4).map(function(i){return i.c.key})})));
+  logShown([].concat.apply([],rows.filter(function(r){return r.kind!=="back"&&r.kind!=="fresh"}).map(function(r){return r.items.slice(0,FLAT[r.kind]?FLAT_N:4).map(function(i){return i.c.key})})));
   var n=Object.keys(marks).filter(function(x){return x.indexOf("done:")!==0}).length;
   var pool=D.pool.filter(function(c){return c.source!=="offgenre"}).length;
   $("footCounts").textContent=pool+" unseen shows in the pool · "+D.library.length+" you've watched never appear"+(n?" · "+n+" you've marked":"");
@@ -842,6 +875,7 @@ function openShow(key){
   } else {
     h+='<div class="meta">'+scoreHtml(c)+whereHtml(c)+'</div>';
   }
+  if(!inLib&&c.premiere!==undefined)h+='<p><b>'+esc(freshDate(c))+'.</b></p>';
   if(c.logline||c.overview)h+='<p class="logline">'+esc(c.logline||clip(c.overview,360))+'</p>';
   if(c.anchor&&c.anchor.from)h+='<div class="anchorbox"><div class="because">'+becauseHtml(c)+'</div>'+(c.anchor.text?'<p>'+esc(c.anchor.text)+'</p>':'')+((c.links||[]).slice(1,4).some(function(l){return l.from})?'<p class="delta" style="color:var(--faint);font-size:.82rem">Also linked: '+c.links.slice(1,4).filter(function(l){return l.from}).map(function(l){return esc((l.person?l.person+" · ":"")+(l.from||""))}).join("; ")+'</p>':'')+'</div>';
   h+='<div id="revs" data-key="'+key+'" hidden></div>';
@@ -855,7 +889,7 @@ function openShow(key){
   if(!inLib&&c.score!=null)h+='<div><h5>Score breakdown</h5><div class="bars">'+bar("IMDb","40",c.imdb,10)+bar("TMDB","20",c.tmdb_votes>=20?c.tmdb_vote*10:sc.tmdb,100)+bar("Rotten T.","15",sc.rt,100)+bar("Metacritic","10",sc.mc,100)+bar("Trakt","10",sc.trakt,100)+bar("Letterboxd","5",sc.lb,100)+'</div></div>';
   var ppl=(c.people||[]).slice(0,4).map(function(p){return esc(p.name)+' <small style="color:var(--faint)">'+esc(p.job)+'</small>'}).concat((c.cast||[]).slice(0,4).map(function(p){return esc(p.name)}));
   if(ppl.length)h+='<div><h5>Made by and starring</h5><p style="font-size:.9rem;color:var(--muted)">'+ppl.join(" · ")+'</p></div>';
-  if(!inLib)h+='<div class="actions">'+(marks[key]?'<button class="btn" data-unmark="'+key+'">Bring it back</button>':'<button class="btn" data-mark="seen" data-id="'+key+'">Seen it</button><button class="btn" data-next="'+key+'">Not tonight</button><button class="btn quiet" data-mark="skip" data-id="'+key+'">Not for me</button>')+'</div>';
+  if(!inLib)h+='<div class="actions">'+(marks[key]?'<button class="btn" data-unmark="'+key+'">Bring it back</button>':(c.premiere===undefined||c.premiere&&c.premiere<=today?'<button class="btn" data-mark="seen" data-id="'+key+'">Seen it</button>':'')+'<button class="btn" data-next="'+key+'">Not tonight</button><button class="btn quiet" data-mark="skip" data-id="'+key+'">Not for me</button>')+'</div>';
   else if(c.status==="watching"||c.status==="paused")h+='<div class="actions"><button class="btn quiet" data-mark="done" data-id="'+key+'">Hide from Up next</button></div>';
   h+='</div>';
   sheet(h);
@@ -870,6 +904,7 @@ function openSearch(){
   $("q").addEventListener("input",runSearch);runSearch();$("q").focus();
 }
 function fitWord(c){
+  if(c.source==="fresh")return "New show, "+freshDate(c).replace(/^[A-Z]/,function(x){return x.toLowerCase()});
   if(c.source==="offgenre")return "Outside your detective picks";
   if(c.cosy&&!D.likes_cosy)return "Cosier than you usually go for";
   if(c.tier===1)return "Strong match";
@@ -880,7 +915,7 @@ function runSearch(){
   var q=fold($("q").value), out=$("sres");
   if(q.length<2){out.innerHTML='<p style="color:var(--muted)">Check whether you\'ve seen something, or how well it fits you.</p>';return}
   var res=[];
-  D.library.concat(D.pool).forEach(function(c){
+  D.library.concat(D.pool,D.fresh.filter(function(c){return c.source==="fresh"})).forEach(function(c){
     var t=fold(c.title), s=t===q?4:t.indexOf(q)===0?3:(" "+t).indexOf(" "+q)>=0?2:0, who=null;
     if(!s&&q.length>=4){who=(c.people||[]).concat(c.cast||[]).filter(function(p){return (" "+fold(p.name)).indexOf(" "+q)>=0})[0];if(who)s=1}
     if(s)res.push({c:c,s:s,who:who});
@@ -904,6 +939,7 @@ function openHow(){
   '<div><h5>Micro-genre fit</h5><p>Each show is described on six axes: case shape, lead, focus, place, tone and pace. Your fingerprint weighs each show by how far you got, how fast you watched it (bingeing counts as love), and how recently. A finished binge from this year counts most; a sampled show from years ago counts least. Length and age count too, learned from what you finish and what you drop. The craving chips narrow picks to the axes you choose.</p></div>'+
   '<div><h5>People you follow</h5><p>Writers, creators and leads who keep turning up in shows you loved add to a pick\'s rank, not just its link.</p></div>'+
   '<div><h5>Rows that change</h5><p>Each row has its own reason: the last show you finished, a writer you follow, a short run, a micro-genre you love. The day turns over at 5 AM, never mid-evening. A show sits in one row at a time, and the writer and micro-genre rows change daily.</p></div>'+
+  '<div><h5>New and on the way</h5><p>Shows from the last two months, the next three, and announced ones from writers you follow. Few people have rated them, so they are picked on premise and makers alone. When nothing fits, the row goes away.</p></div>'+
   '<div><h5>Never something you\'ve seen</h5><p>Everything in your PMDB history is excluded, plus anything you mark here or in PMDB.</p></div>'+
   '<div><h5>Famous shows wait</h5><p>Well-known titles, and anything with over 60,000 IMDb votes, only appear when you turn on “Include well-known”. Under 8,000 votes counts as a hidden gem.</p></div>'+
   '<div><h5>One score out of 100</h5><p>IMDb (40), TMDB (20), Rotten Tomatoes (15), Metacritic (10), Trakt (10) and Letterboxd (5), using whichever a show has. It only nudges the order, because you finish and drop shows with much the same scores.</p></div>'+
@@ -961,6 +997,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   D=d;
   d.library.forEach(function(c){byKey[c.key]=c});
   d.pool.forEach(function(c){c.source=c.source||"discovery";byKey[c.key]=c});
+  /* a new show can already be in the pool: keep one card for it, with its dates */
+  d.fresh=(d.fresh||[]).map(function(c){var p=byKey[c.key];if(!p)return byKey[c.key]=c;p.premiere=c.premiere;p.next_ep=c.next_ep;return p});
   // a show you've since watched in PMDB drops out of the pool automatically; tidy stale marks
   $("sync").textContent=d.library.length+" tracked · synced "+ago(d.synced_at);
   showTab();

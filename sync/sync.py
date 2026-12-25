@@ -25,11 +25,17 @@ TMDB_KEY = os.environ.get("TMDB_API_KEY", "")
 UA = {"User-Agent": "what-should-i-watch-sync/1.0 (+github.com/catchymangos/what-should-i-watch)"}
 REGION = "CA"
 CRIME, MYSTERY = 80, 9648
+FRESH_BACK, FRESH_AHEAD, FRESH_MAX = 60, 90, 12   # days since / until a premiere to count as new, and how many to send
 # animation, kids, sci-fi & fantasy, reality, documentary, soap, talk, news; and film sci-fi/fantasy/family/animation
 OFF_GENRES = {16, 10762, 10765, 10764, 99, 10766, 10767, 10763, 878, 14, 10751}
 MAKER_JOBS = {"Writer", "Screenplay", "Teleplay", "Story", "Novel", "Creator", "Showrunner", "Director", "Characters"}
 DETECTIVE_RX = re.compile(r"detective|police|investigat|murder|inspector|killer|cold case|missing|disappear|crime|forensic|"
                           r"whodunit|mystery|homicide|sergeant|\bdci\b|\bdi\b|sleuth|corrupt|killing", re.I)
+# a new show has no track record, so its premise must have a death, a disappearance or a killer in it,
+# and none of the things that share the crime shelf without being a case to solve
+CASE_RX = re.compile(r"murder|killer|killings?\b|\bkilled\b|\bbody\b|\bbodies\b|human remains|\bdeaths?\b|found dead|homicide|"
+                     r"missing (person|child|girl|boy|woman|man|teen)|reported missing|disappear|vanish|cold case", re.I)
+NOT_A_CASE = re.compile(r"supernatural|horror|vampire|demon|\bghost|heist|bank robber|terroris|podcast|plot (is )?(tba|unknown|under wraps)|\bTBA\b", re.I)
 log = []
 
 
@@ -152,6 +158,8 @@ def tmdb_title(mt, tid):
         "recs": [{"id": r["id"], "mt": r.get("media_type", mt)} for r in (d.get("recommendations") or {}).get("results", [])[:12]],
         "seasons_eps": [s.get("episode_count") for s in d.get("seasons", []) if s.get("season_number", 0) > 0] if mt == "tv" else None,
         "seasons_air": {str(s["season_number"]): s.get("air_date") for s in d.get("seasons", []) if s.get("season_number", 0) > 0} if mt == "tv" else None,
+        "first_air": d.get("first_air_date") or None,
+        "next_ep": (d.get("next_episode_to_air") or {}).get("air_date"),
     }
 
 
@@ -942,6 +950,76 @@ def main():
     pool = [c for c in pool if c["source"] != "skip"]
     pool.sort(key=lambda c: -c["rank"])
 
+    # brand-new and announced shows. Almost nobody has rated these yet, so nothing here leans on a score:
+    # a show has to have a case in its premise and sit as close to his taste as the better half of the pool.
+    # Some weeks nothing does, and the page then shows no row.
+    def closeness(c):
+        """The part of rank that needs no audience: length, age, kind of story, and who made it."""
+        label = (c.get("anchor") or {}).get("label")
+        return 14 * shape_fit(c) + 25 * c["fit"] + 6 * c["people_fit"] + {"Same creator": 4, "Same writer": 4, "Same director": 2}.get(label, 0)
+    fresh = []
+    if TMDB_KEY:
+        day = lambda n: time.strftime("%Y-%m-%d", time.gmtime(time.time() + n * 86400))
+        lo, hi = day(-FRESH_BACK), day(FRESH_AHEAD)
+        found = {}
+        for cc in DISCOVER_COUNTRIES + ["PL", "US", "AT"]:
+            for part, a, b in (("out", lo, day(0)), ("soon", day(1), hi)):
+                r = cached(f"disc:tv:fresh:{cc}:{part}", lambda: tmdb("discover/tv", with_origin_country=cc,
+                           with_genres=f"{CRIME}|{MYSTERY}", without_genres="16,10762,10765,10764,99,10766,10767,10763",
+                           sort_by="popularity.desc", **{"first_air_date.gte": a, "first_air_date.lte": b}), max_age_days=0.8) or {}
+                found.update({x["id"]: x.get("first_air_date") for x in r.get("results", [])})
+        # announced shows have no date to search by; they surface through the writers and creators he follows
+        for (mt, tid), links in cands.items():
+            if mt == "tv" and tid not in found and any(l.get("label") in ("Same writer", "Same creator") for l in links):
+                m = meta(mt, tid)
+                if m.get("status") in ("Planned", "In Production", "Post Production"):
+                    found[tid] = None
+        bar = sorted(closeness(c) for c in pool if c["mt"] == "tv" and c["source"] == "discovery")
+        bar = bar[len(bar) // 2] if bar else 0
+        in_pool = {c["key"]: c for c in pool}
+        for tid in found:
+            if ("tv", tid) in seen or ("tv", tid) in blocked:
+                continue
+            m = meta("tv", tid, max_age_days=0.8)
+            if "first_air" not in m:
+                m = meta("tv", tid, max_age_days=0)
+            first = m.get("first_air")
+            if not m.get("title") or m["title"].lower() in also_seen or len(m.get("overview") or "") < 80 or \
+                    (first and not lo <= first <= hi) or m.get("status") == "Canceled":
+                continue
+            genres = set(m.get("genres") or [])
+            text = " ".join(m.get("keywords") or []) + " " + m["overview"]
+            if genres & (OFF_GENRES | {35}) or not genres & {CRIME, MYSTERY} or not CASE_RX.search(text) or \
+                    NOT_A_CASE.search(text) or CAPER.search(text):
+                continue
+            if first and first <= day(0) and (m.get("episodes") or 0) < 2:
+                continue  # one-off specials
+            if (m.get("tmdb_votes") or 0) >= 20 and (m.get("tmdb_vote") or 0) < 6:
+                continue  # out long enough for viewers to have turned on it
+            m = dict(m, year=m.get("year") or day(0)[:4])  # undated shows are still new ones
+            c = dict(in_pool.get(f"tv:{tid}") or card("tv", tid, m))
+            if c["cosy"] and not likes_cosy:
+                continue
+            if not c.get("source"):
+                links = [l for l in cands.get(("tv", tid), []) if l["type"] == "credit"]
+                c.update(links=links[:6], source="fresh", det=True, fit=fit(c), fame="new", score=None, rank=0)
+                c["people_fit"], c["people_hits"] = people_fit(c)
+                a, sc = nearest_anchor(c)
+                shared = [n for sid, n, _, _ in SUBGENRES if a and sid in set(a.get("subs") or []) & set(c["subs"])]
+                # a likeness is only claimed when it can be named
+                c["anchor"] = links[0] if links and links[0]["label"] != "Same actor" else \
+                    {"type": "thread", "label": "Thread", "from": a["title"], "from_key": a["key"],
+                     "text": "Both are " + ", ".join(x.lower() for x in shared[:2]) + "."} if shared and sc >= 5 else None
+            c.update(premiere=first, next_ep=m.get("next_ep"), close=round(closeness(c), 2))
+            if not first:
+                c["year"] = None
+            if c["source"] == "fresh" and (c.get("episodes") or 0) < 2:
+                c.update(episodes=None, seasons=None)  # TMDB lists one placeholder episode until a run is announced
+            if c["close"] >= bar:
+                fresh.append(c)
+        fresh = sorted(fresh, key=lambda c: -c["close"])[:FRESH_MAX]
+        say(f"new and upcoming: {len(found)} found, {len(fresh)} close enough to show: " + ", ".join(c["title"] for c in fresh))
+
     # micro-genre stats: how much of each you've watched, how many unseen picks wait
     def lib_weight(c):
         return weight(c) if c["det"] else 0
@@ -974,6 +1052,7 @@ def main():
         "anchors": [c["key"] for c in anchors[:30]],
         "library": sorted(library, key=lambda c: c.get("last_watched") or "", reverse=True),
         "pool": pool,
+        "fresh": fresh,
         "blocked": [f"{x['media_type']}:{x['tmdb_id']}" for x in dropped + ni],
         "log": log,
     }
