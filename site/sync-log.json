@@ -1,9 +1,9 @@
 [
  "TMDB key: yes",
- "PMDB: 110 shows, 811 watch entries, 151 in progress, 52 on lists, 0 dropped, 1 not interested",
+ "PMDB: 110 shows, 811 watch entries, 152 in progress, 52 on lists, 0 dropped, 1 not interested",
  "micro-genre discovery: 1667 titles",
- "candidates before filtering: 2436",
+ "candidates before filtering: 2437",
  "finish rate vs usual: era:mid -0.10, era:new +0.05, era:old -0.16, len:16 +0.15, len:30 -0.14, len:8 +0.08, len:long -0.28",
- "audience reviews: {'The Killing Times': 104, 'Trakt': 3099, 'TMDB': 615} across 841 titles",
- "wrote 161 library titles, 1357 candidates"
+ "audience reviews: {'The Killing Times': 104, 'Trakt': 3111, 'TMDB': 619} across 843 titles",
+ "wrote 161 library titles, 1358 candidates"
 ]
