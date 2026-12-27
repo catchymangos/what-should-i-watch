@@ -1,10 +1,10 @@
 [
  "TMDB key: yes",
- "PMDB: 111 shows, 818 watch entries, 154 in progress, 52 on lists, 0 dropped, 1 not interested",
- "micro-genre discovery: 1667 titles",
+ "PMDB: 111 shows, 825 watch entries, 153 in progress, 52 on lists, 0 dropped, 1 not interested",
+ "micro-genre discovery: 1666 titles",
  "candidates before filtering: 2437",
  "finish rate vs usual: era:mid -0.10, era:new +0.05, era:old -0.16, len:16 +0.15, len:30 -0.14, len:8 +0.08, len:long -0.28",
- "new and upcoming: 5 found, 1 close enough to show: Mushroom Murders",
- "audience reviews: {'The Killing Times': 105, 'Trakt': 3093, 'TMDB': 619} across 839 titles",
- "wrote 162 library titles, 1353 candidates"
+ "new and upcoming: 66 found, 12 close enough to show: Mushroom Murders, Nocturne, The Murder of JonBen\u00e9t Ramsey, Gon, The Spot, Tainted, Caldas: El \u00faltimo barco, Cold Country, Silent Night, Ritus, Matar a un oso, The Galway Bay Murders",
+ "audience reviews: {'The Killing Times': 106, 'Trakt': 3110, 'TMDB': 616} across 844 titles",
+ "wrote 162 library titles, 1359 candidates"
 ]
