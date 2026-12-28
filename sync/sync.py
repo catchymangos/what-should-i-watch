@@ -9,6 +9,9 @@ Inputs in data/:
   seed_pool.json   hand-picked candidate shows (from v1/v2), with loglines and anchors
   curated.json     hand-picked shows matched to ones Sameer finished, keyed like traits.json:
                    like (the finished show), subs, why (one line), tier (1 = closest match)
+  detectives.json  detectives and franchises: who wrote the books, and which shows belong together
+  standalone.json  long series where each story ends in its own episode (or two), so one can be watched alone
+  procedural.json  corrections to the "strict procedural" guess: shows that are ("yes") or aren't ("no")
   canon.json       well-known titles held back unless "Include well-known" is on
   cache.json       metadata cache (committed so nightly runs stay fast)
 Output: site/data.json, site/reviews.json (audience reviews, loaded when a show is opened)
@@ -114,6 +117,10 @@ def tmdb_title(mt, tid):
     kw = [k["name"] for k in (d.get("keywords") or {}).get("results" if mt == "tv" else "keywords", [])]
     prov = ((d.get("watch/providers") or {}).get("results") or {}).get(REGION) or {}
     people = []
+    # whose book it comes from
+    credits = (d.get("aggregate_credits" if mt == "tv" else "credits") or {}).get("crew", [])
+    authors = list(dict.fromkeys(c["name"] for c in credits
+                                 if {"Novel", "Book"} & ({j["job"] for j in c.get("jobs", [])} | {c.get("job")})))
     if mt == "tv":
         for c in d.get("created_by", []):
             people.append({"id": c["id"], "name": c["name"], "job": "Creator"})
@@ -145,7 +152,10 @@ def tmdb_title(mt, tid):
         "companies": [c["name"] for c in d.get("production_companies", [])[:4]],
         "seasons": d.get("number_of_seasons"),
         "episodes": d.get("number_of_episodes"),
-        "runtime": (d.get("episode_run_time") or [None])[0] if mt == "tv" else d.get("runtime"),
+        # many shows leave episode_run_time empty; the latest episode's own length is the next best thing
+        "runtime": ((d.get("episode_run_time") or [None])[0] or (d.get("last_episode_to_air") or {}).get("runtime"))
+                   if mt == "tv" else d.get("runtime"),
+        "authors": authors[:2],
         "tmdb_vote": d.get("vote_average"), "tmdb_votes": d.get("vote_count"), "popularity": d.get("popularity"),
         "poster": f"https://image.tmdb.org/t/p/w342{d['poster_path']}" if d.get("poster_path") else None,
         "backdrop": f"https://image.tmdb.org/t/p/w780{d['backdrop_path']}" if d.get("backdrop_path") else None,
@@ -211,6 +221,17 @@ def meta(mt, tid, max_age_days=14):
     return v or {}
 
 
+def prefetch(keys, max_age_days=14):
+    """Refresh stale titles side by side, so the loops that follow read from the cache."""
+    def one(k):
+        old = (cache.get(f"tmdb:{k[0]}:{k[1]}") or {}).get("v")
+        # records saved before authors and episode lengths were kept need one refetch
+        meta(*k, max_age_days=0 if old and "authors" not in old else max_age_days)
+    if TMDB_KEY:
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(one, keys))
+
+
 def new_season(m, got, last_watched):
     """The season after the one you finished, if it arrived since you last watched or is on the way.
     got: {(season, episode)} watched. Returns {"n": 3, "date": "2027-01-09"} (date None when only announced) or None."""
@@ -241,6 +262,111 @@ def imdb_ratings(wanted):
             out[tt] = [float(r), int(v)]
     cache["imdb_ratings"] = {"v": out, "_t": time.time()}
     return out
+
+
+# ---------- standalone episodes ----------
+PART_RX = re.compile(r"[\s:,\-\u2013(]*\b(?:part|pt\.?)?\s*\(?(?:([1-4])|(one|two|three|four)|(i{1,3}|iv))\)?\s*$", re.I)
+GENERIC_RX = re.compile(r"^(episode|folge|afsnit|avsnitt|series \d+)?[\s#.,\-\u2013]*\d*$", re.I)
+PART_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "i": 1, "ii": 2, "iii": 3, "iv": 4}
+
+
+def split_part(name):
+    """'Final Cut (2)' -> ('Final Cut', 2). A number that isn't clearly a part stays in the title."""
+    m = PART_RX.search(name)
+    if not m or not (re.search(r"part|pt|\(", m[0], re.I)) or not name[:m.start()].strip():
+        return name, None
+    return name[:m.start()].strip(), int(m[1]) if m[1] else PART_WORDS[(m[2] or m[3]).lower()]
+
+
+def stories(eps):
+    """Episodes in order -> stories. Numbered parts that follow on from each other are one story."""
+    out = []
+    for e in eps:
+        stem, part = split_part(e["name"])
+        prev = out[-1] if out else None
+        if part and part > 1 and prev and prev["s"] == e["s"] and prev["part"] == part - 1 and squash(prev["title"]) == squash(stem):
+            prev["eps"].append(e); prev["part"] = part
+        else:
+            out.append({"title": stem if part else e["name"], "s": e["s"], "part": part, "eps": [e]})
+    return out
+
+
+def show_episodes(tid, seasons):
+    """Every aired episode with its name, premise, length and TMDB rating."""
+    out = []
+    for i in range(1, (seasons or 0) + 1, 20):   # TMDB appends at most 20 seasons to one call
+        d = tmdb(f"tv/{tid}", append_to_response=",".join(f"season/{n}" for n in range(i, min(i + 20, seasons + 1))))
+        if not d:
+            return None
+        for n in range(i, min(i + 20, seasons + 1)):
+            for e in (d.get(f"season/{n}") or {}).get("episodes", []):
+                if e.get("air_date") and e["air_date"] <= time.strftime("%Y-%m-%d"):
+                    out.append({"s": n, "e": e["episode_number"], "name": e.get("name") or "", "text": e.get("overview") or "",
+                                "min": e.get("runtime"), "tmdb": [e.get("vote_average") or 0, e.get("vote_count") or 0]})
+    return out
+
+
+def imdb_episode_ratings(parents):
+    """{show tt: {"season x episode": [rating, votes]}} from IMDb's public datasets, refreshed weekly."""
+    hit = cache.get("imdb_episodes")
+    if hit and time.time() - hit["_t"] < 7 * 86400 and hit.get("n") == len(parents):
+        return hit["v"]
+    eps, ratings = http("https://datasets.imdbws.com/title.episode.tsv.gz"), http("https://datasets.imdbws.com/title.ratings.tsv.gz")
+    if not isinstance(eps, bytes) or not isinstance(ratings, bytes):
+        return hit["v"] if hit else {}
+    where = {}
+    for line in io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(eps)), "utf-8"):
+        tt, parent, s, e = line.rstrip("\n").split("\t")
+        if parent in parents and s != "\\N":
+            where[tt] = (parent, f"{s}x{e}")
+    out = defaultdict(dict)
+    for line in io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(ratings)), "utf-8"):
+        tt, r, v = line.rstrip("\n").split("\t")
+        if tt in where:
+            out[where[tt][0]][where[tt][1]] = [float(r), int(v)]
+    cache["imdb_episodes"] = {"v": out, "n": len(parents), "_t": time.time()}
+    return out
+
+
+def best_stories(eps, rated, seen, limit=6):
+    """The best-rated stories you haven't seen, in a series where any one can be watched alone.
+
+    Long seasons open and close on running plots, and a last-ever episode is a goodbye, so those are left out. The first pick for
+    someone new comes from the first three seasons, before the regulars have much history."""
+    seasons = defaultdict(list)
+    for e in eps:
+        seasons[e["s"]].append(e)
+    # the two sites sometimes number a season differently; only trust IMDb's rating where the counts agree
+    count = Counter(k.split("x")[0] for k in rated)
+    agrees = {s: count[str(s)] == len(v) for s, v in seasons.items()}
+    def rating(e):
+        r = rated.get(f"{e['s']}x{e['e']}") if agrees[e["s"]] else None
+        return (r[0], r[1]) if r and r[1] >= 40 else (e["tmdb"][0], e["tmdb"][1] * 40) if e["tmdb"][1] >= 4 else None
+    rows = []
+    for s, v in seasons.items():
+        told = stories(v)
+        for i, x in enumerate(told):
+            if len(v) >= 13 and i in (0, len(told) - 1) or (s == max(seasons) and i == len(told) - 1) or GENERIC_RX.match(x["title"].strip()) or len(x["eps"]) > 3 or \
+                    x["part"] and len(x["eps"]) == 1 or any((s, e["e"]) in seen for e in x["eps"]):
+                continue
+            got = [r for r in map(rating, x["eps"]) if r]
+            if len(got) < len(x["eps"]):
+                continue
+            rows.append({"t": x["title"], "s": s, "e": x["eps"][0]["e"], "n": len(x["eps"]),
+                         "min": sum(e["min"] or 0 for e in x["eps"]) if all(e["min"] for e in x["eps"]) else None,
+                         "r": round(sum(r for r, _ in got) / len(got), 1), "v": min(v for _, v in got), "text": x["eps"][0]["text"][:240]})
+    if len(rows) < 3:
+        return None
+    mean = sum(x["r"] for x in rows) / len(rows)
+    for x in rows:   # few votes pull a rating towards the show's average
+        x["w"] = (x["r"] * x["v"] + mean * 150) / (x["v"] + 150)
+    rows.sort(key=lambda x: -x["w"])
+    best = rows[:limit]
+    if not seen:
+        start = next((x for x in rows if x["s"] <= 3), None)
+        if start:
+            best = [dict(start, start=True)] + [x for x in rows if x is not start][:limit - 1]
+    return [{k: v for k, v in x.items() if k not in ("w", "v")} for x in best]
 
 
 # ---------- audience reviews ----------
@@ -461,6 +587,18 @@ def is_detective(m, forced=False):
     return strong >= 1 or MYSTERY in g
 
 
+POLICE_RX = re.compile(r"detective|police|inspector|homicide|sergeant|\bdc?i\b|\bds\b|\bdcs\b|\bfbi\b|\bcops?\b|constable|"
+                       r"investigators?\b|sleuth|private eye|forensic|coroner|pathologist|profiler|cold case|murder squad", re.I)
+PRIVATE_RX = re.compile(r"private (detective|eye|investigator)|sleuth", re.I)
+
+
+def is_procedural(m, traits):
+    """Someone whose job is solving cases leads the show. Spies, the killer's side and trials fall away."""
+    text = " ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")
+    on_the_job = set(traits.get("lead") or []) - {"Civilian sleuth", "Undercover"}
+    return bool(POLICE_RX.search(text) and (on_the_job or PRIVATE_RX.search(text)))
+
+
 # Micro-genres for the Tonight chips and the deep-dive tab. A show belongs if any test matches.
 # Tests: ("t", axis, value) on traits; ("k", regex) on keywords+overview; ("c", "GB IE ...") on country.
 SUBGENRES = [
@@ -618,24 +756,27 @@ def main():
     seen = {("tv", s["tmdb_id"]) for s in shows} | {("movie", m) for m in movies}
     blocked = {(x["media_type"], x["tmdb_id"]) for x in dropped + ni}
     wl_keys = {(x["media_type"], x["tmdb_id"]) for x in wl}
+    procedural = load(D("procedural.json"), {"yes": {}, "no": {}})
 
     def card(mt, tid, m):
         key = f"{mt}:{tid}"
         tr = traits_manual.get(key, {}).get("traits") or infer_traits(m, mt)
         text = " ".join(m.get("keywords") or []) + " " + (m.get("overview") or "")
-        return {"subs": subgenres_of(tr, text, m.get("country")), "det": is_detective(m, key in traits_manual),"key": key, "mt": mt, "tmdb_id": tid, "title": m.get("title"), "year": m.get("year"),
+        return {"subs": subgenres_of(tr, text, m.get("country")), "det": is_detective(m, key in traits_manual),
+                "proc": key in procedural["yes"] or key not in procedural["no"] and is_procedural(m, tr), "key": key, "mt": mt, "tmdb_id": tid, "title": m.get("title"), "year": m.get("year"),
                 "ended": m.get("ended"), "status": m.get("status"), "overview": m.get("overview"),
                 "country": m.get("country"), "network": m.get("network"), "runtime": m.get("runtime"),
                 "seasons": m.get("seasons"), "episodes": m.get("episodes"), "seasons_eps": m.get("seasons_eps"),
                 "poster": m.get("poster"), "backdrop": m.get("backdrop"), "genres": m.get("genres") or [],
                 "imdb_id": m.get("imdb_id"), "tmdb_vote": m.get("tmdb_vote"), "tmdb_votes": m.get("tmdb_votes"),
-                "where": m.get("where") or [], "where_free": m.get("where_free") or [],
+                "where": m.get("where") or [], "where_free": m.get("where_free") or [], "authors": m.get("authors") or [],
                 "people": m.get("people") or [], "cast": (m.get("cast") or [])[:6],
                 "traits": tr, "cosy": is_cosy(tr, m), "traits_checked": bool(traits_manual.get(key, {}).get("checked_by_sameer")),
                 "trait_note": traits_manual.get(key, {}).get("note")}
 
     # tracker
     library = []
+    prefetch([("tv", s["tmdb_id"]) for s in shows], 0.8)
     for s in shows:
         m = meta("tv", s["tmdb_id"], max_age_days=0.8)  # refreshed nightly so new seasons show up at once
         c = card("tv", s["tmdb_id"], m)
@@ -821,6 +962,7 @@ def main():
         cands[k] = tidy(cands[k])
     top = sorted(cands.items(), key=lambda kv: -link_strength(kv[1]))[:2400]
     pool = []
+    prefetch([k for k, _ in top])
     for (mt, tid), links in top:
         m = meta(mt, tid)
         if not m.get("title") or m["title"].lower() in also_seen:
@@ -1020,6 +1162,17 @@ def main():
         fresh = sorted(fresh, key=lambda c: -c["close"])[:FRESH_MAX]
         say(f"new and upcoming: {len(found)} found, {len(fresh)} close enough to show: " + ", ".join(c["title"] for c in fresh))
 
+    # one-off stories from long series, and the families of shows that share a detective
+    alone = load(D("standalone.json"), {})
+    long_runs = [c for c in library + pool if c["key"] in alone and c.get("seasons")]
+    if TMDB_KEY:
+        with ThreadPoolExecutor(6) as ex:
+            guides = list(ex.map(lambda c: show_episodes(c["tmdb_id"], c["seasons"]), long_runs))
+        by_imdb = imdb_episode_ratings({c["imdb_id"] for c in long_runs if c.get("imdb_id")})
+        for c, guide in zip(long_runs, guides):
+            c["stories"] = best_stories(guide or [], by_imdb.get(c.get("imdb_id")) or {}, eps_by_show.get(c["tmdb_id"], set()))
+        say(f"standalone episodes: {sum(bool(c['stories']) for c in long_runs)} of {len(long_runs)} long series")
+
     # micro-genre stats: how much of each you've watched, how many unseen picks wait
     def lib_weight(c):
         return weight(c) if c["det"] else 0
@@ -1045,6 +1198,7 @@ def main():
         "fav_baseline": round(sum(fav) / len(fav), 1) if fav else None,
         "axes": TRAIT_AXES,
         "subgenres": subs_out,
+        "detectives": load(D("detectives.json"), []),
         "taste": {ax: [[v, round(n, 2)] for v, n in cnt.most_common() if n > 0] for ax, cnt in taste_traits.items()},
         "likes_cosy": likes_cosy,
         "taste_people": [[people_names[p], round(n, 2), people_shows[p]] for p, n in
